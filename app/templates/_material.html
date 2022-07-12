@@ -1,0 +1,23 @@
+  <tr>
+    <td width="80px">
+      {% if title == 'Material' %}
+        {{ material.id }}
+      {% else %}
+        <a href="{{ url_for('main.material', id=material.id) }}">
+          {{ material.id }}
+        </a>
+      {% endif %}
+    </td>
+    <td width="200px">
+      {{ material.reference|truncate(reference_length, True) }}
+    </td>
+    <td width="30px">
+      {{ material.type }}
+    </td>
+    <td>
+      {{ material.brand }}
+    </td>
+    <td>
+      {{ material.status }}
+    </td>
+  </tr>

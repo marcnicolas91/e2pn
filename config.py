@@ -1,0 +1,75 @@
+# -*- coding: utf-8 -*-
+"""Flask config class."""
+
+import os
+from dotenv import load_dotenv
+
+
+basedir = os.path.abspath(os.path.dirname(__file__))
+load_dotenv(os.path.join(basedir, '.env'))
+
+
+class Config():
+    """Set Base Flask configuration vars.
+
+    Each variable in the Config class is a reserved Flask config variable name
+    """
+
+    SECRET_KEY = os.environ.get('SECRET_KEY') or 'e2pn-secret-key'
+
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+
+    MAIL_SERVER = os.environ.get('MAIL_SERVER') or 'lalrelay.in2p3.fr'
+    MAIL_PORT = int(os.environ.get('MAIL_PORT') or 465)
+    MAIL_USE_TLS = False
+    MAIL_USE_SSL = True
+    # TODO Pourquoi les 2 lignes suivantes ne fonctionnent pas ?
+    # MAIL_USE_TLS = os.environ.get('MAIL_USE_TLS')  # is not None
+    # MAIL_USE_SSL = os.environ.get('MAIL_USE_SSL')  # is not None
+    MAIL_USERNAME = os.environ.get('MAIL_USERNAME')
+    MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
+    ADMINS = ['antoine.perus@ijclab.in2p3.fr']
+
+    ELASTICSEARCH_URL = os.environ.get('ELASTICSEARCH_URL')
+
+    MATERIALS_PER_PAGE = 5
+    REFERENCE_LENGTH = 100
+
+    @staticmethod
+    def init_app(app):  # noqa: D102
+        pass
+
+
+class ProductionConfig(Config):
+    """Production config vars."""
+
+    DEBUG = False
+    TESTING = False
+    SQLALCHEMY_DATABASE_URI = os.environ.get('PROD_SQLALCHEMY_DATABASE_URI')
+
+
+class DevelopmentConfig(Config):
+    """Development config vars.
+
+    If the setting TESTING is set to True, emails will be suppressed.
+    See https://flask-mail.readthedocs.io/en/latest/#unit-tests-and-suppressing-emails
+    Environment variable FLASK_MAIL_TESTING is set in .env file.
+    """
+
+    DEBUG = True
+    # TESTING = not os.environ.get('FLASK_MAIL_TESTING') or True
+    if os.environ.get('FLASK_MAIL_TESTING'):
+        TESTING = False
+    else:
+        TESTING = True
+
+    SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL') or \
+        'sqlite:///' + os.path.join(basedir, 'db/e2pn.db')
+
+
+config = {
+    'development': DevelopmentConfig,
+    'production': ProductionConfig,
+
+    'default': DevelopmentConfig
+}

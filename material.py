@@ -1,0 +1,31 @@
+# -*- coding: utf-8 -*-
+"""Material entry point."""
+
+import os
+from app import create_app, db
+from app.models import (
+    User,
+    Material,
+    # Brand, Type,
+    # Repair, Comment,
+    # Stored, Place
+)
+
+
+app = create_app(os.getenv('FLASK_ENV') or 'default')
+
+
+@app.shell_context_processor
+def make_shell_context():
+    """Create a shell context that adds the DB instance and models to the shell session."""
+    return {
+        'db': db,
+        'User': User,
+        'Material': Material,
+        # 'Brand': Brand,
+        # 'Type': Type,
+        # 'Repair': Repair,
+        # 'Comment': Comment,
+        # 'Stored': Stored,
+        # 'Place': Place
+    }

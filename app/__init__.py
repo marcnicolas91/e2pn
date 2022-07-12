@@ -1,0 +1,124 @@
+# -*- coding: utf-8 -*-
+"""Material Application Factory."""
+
+import logging
+import os
+from logging.handlers import SMTPHandler, RotatingFileHandler
+
+from elasticsearch import Elasticsearch
+from flask import Flask
+from flask_bootstrap import Bootstrap
+from flask_login import LoginManager
+from flask_mail import Mail
+from flask_migrate import Migrate
+from flask_sqlalchemy import SQLAlchemy
+from flask_admin import Admin
+from flask_admin.menu import MenuLink
+from flask_admin.contrib.sqla import ModelView
+
+from config import config
+
+# Globally accessible libraries
+db = SQLAlchemy()  # pylint: disable=invalid-name
+migrate = Migrate()  # pylint: disable=invalid-name
+
+login = LoginManager()  # pylint: disable=invalid-name
+# The name of the view to redirect to when the user needs to log in
+login.login_view = 'auth.login'
+
+bootstrap = Bootstrap()  # pylint: disable=invalid-name
+mail = Mail()  # pylint: disable=invalid-name
+
+admin = Admin(name='E2PN Materials', template_mode='bootstrap3')  # pylint: disable=invalid-name
+
+
+def create_app(config_name) -> Flask:
+    """Create an application instance to run.
+
+    :return: a Flask object
+    """
+    app = Flask(__name__, instance_relative_config=False)
+    app.config.from_object(config[config_name])
+    config[config_name].init_app(app)
+
+    if not app.config['SQLALCHEMY_DATABASE_URI']:
+        raise ValueError("No SQLALCHEMY_DATABASE_URI set.")
+
+    # Initialize Plugins
+    db.init_app(app)
+    migrate.init_app(app, db)
+    login.init_app(app)
+    bootstrap.init_app(app)
+    mail.init_app(app)
+
+    app.elasticsearch = Elasticsearch([app.config['ELASTICSEARCH_URL']]) \
+        if app.config['ELASTICSEARCH_URL'] else None
+
+    # customized admin views
+    # pylint: disable=import-outside-toplevel
+    from app.models import MaterialsAdminIndexView
+    from app.models import Material
+    admin.init_app(app, index_view=MaterialsAdminIndexView())
+    admin.add_link(MenuLink(name='Logout', url='/auth/logout'))
+    admin.add_view(ModelView(Material, db.session))
+
+    # Register Blueprints
+    # pylint: disable=import-outside-toplevel
+    from app.errors import errors_bp
+    app.register_blueprint(errors_bp)
+
+    # pylint: disable=import-outside-toplevel
+    from app.auth import auth_bp
+    app.register_blueprint(auth_bp, url_prefix='/auth')
+
+    # pylint: disable=import-outside-toplevel
+    from app.main import main_bp
+    app.register_blueprint(main_bp)
+
+    # pylint: disable=no-member
+    if not app.debug and not app.testing:
+        if app.config['MAIL_SERVER']:
+            auth = None
+            if app.config['MAIL_USERNAME'] or app.config['MAIL_PASSWORD']:
+                auth = (app.config['MAIL_USERNAME'],
+                        app.config['MAIL_PASSWORD'])
+            secure = None
+            if app.config['MAIL_USE_TLS']:
+                secure = ('',)
+            mail_handler = SMTPHandler(
+                mailhost=(app.config['MAIL_SERVER'], app.config['MAIL_PORT']),
+                fromaddr='no-reply@' + app.config['MAIL_SERVER'],
+                toaddrs=app.config['ADMINS'],
+                subject='E2PN Materials Failure',
+                credentials=auth,
+                secure=secure
+            )
+            mail_handler.setLevel(logging.ERROR)
+            app.logger.addHandler(mail_handler)
+
+        if not os.path.exists('logs'):
+            os.mkdir('logs')
+        file_handler = RotatingFileHandler(
+            'logs/materials.log',
+            maxBytes=10240,
+            backupCount=10
+        )
+        file_handler.setFormatter(
+            logging.Formatter(
+                '%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]'
+            )
+        )
+        file_handler.setLevel(logging.INFO)
+        app.logger.addHandler(file_handler)
+        app.logger.setLevel(logging.INFO)
+        app.logger.info('E2PN Materials startup')
+
+    return app
+
+
+# Bottom import is a workaround to circular imports, a common problem with Flask applications.
+# The model module needs to import the app variable defined in this script, so putting one
+# of the reciprocal imports at the bottom avoids the error that results from the mutual
+# references between these two files.
+# pylint: disable=wrong-import-position
+from app import models  # noqa: E402, F401
