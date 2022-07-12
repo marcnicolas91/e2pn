@@ -71,7 +71,7 @@ def new_material():
 def material(id):  # pylint: disable=redefined-builtin, invalid-name
     """Handle the Material display."""
     reference_max_length = 250  # See models.Material
-    _material = material.query.filter_by(id=id).first()
+    _material = Material.query.filter_by(id=id).first()
     return render_template(
         'material.html',
         title='Material',
