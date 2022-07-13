@@ -249,7 +249,14 @@ class Place(SearchableMixin, db.Model):
 
 
 class Stored(db.Model):
-    """Associate a Material with a Place."""
+    """Associate a Material with a Place.
+
+    A Material can be used in many Places, and a Place can store many Materials.
+    'Stored.id_material' is the foreign key of the relationship between Material
+    and Stored.
+    'Stored.id_place' is the foreign key of the relationship between Place
+    and Stored.
+    """
 
     __tablename__ = "Stored"
 
@@ -286,17 +293,22 @@ class Stored(db.Model):
 
 # pylint: disable=too-few-public-methods
 class Comment(db.Model):
-    """Define a Comment."""
+    """Define a Comment.
+
+    A Material has many Comments, and a Comment has one Material.
+    'Comment.id_material' is the foreign key of the relationship between Material
+    and Comment.
+    """
 
     __tablename__ = "Comment"
 
-    id = db.Column(
+    id = db.Column(db.Integer, primary_key=True)
+    id_material = db.Column(
         db.Integer,
         db.ForeignKey(
             'Material.id', ondelete='CASCADE', onupdate='CASCADE'
         )
     )
-    id_material = db.Column(db.Integer, nullable=False)
     comment_txt = db.Column(db.Text, nullable=False)
     ens_name = db.Column(db.String(25))
     ens_mail = db.Column(db.String(45))
@@ -306,7 +318,6 @@ class Comment(db.Model):
     # material = db.relationship('Material', back_populates='comments')
 
     __table_args__ = (
-        db.PrimaryKeyConstraint('id'),
         db.CheckConstraint("status IN ('', 'validé', 'archivé')"),
     )
 
@@ -316,17 +327,22 @@ class Comment(db.Model):
 
 # pylint: disable=too-few-public-methods
 class Repair(db.Model):
-    """Define a Repair."""
+    """Define a Repair.
+
+    A Material has many Repairs, and a Repair is for one Material.
+    'Repair.id_material' is the foreign key of the relationship between Material
+    and Repair.
+    """
 
     __tablename__ = "Repair"
 
-    id = db.Column(
+    id = db.Column(db.Integer, primary_key=True)
+    id_material = db.Column(
         db.Integer,
         db.ForeignKey(
             'Material.id', ondelete='CASCADE', onupdate='CASCADE'
         )
     )
-    id_material = db.Column(db.Integer, nullable=False)
     added = db.Column(db.DateTime, nullable=False, default='2022-01-01')
     repaired = db.Column(db.DateTime, nullable=True)
     status = db.Column(db.String(15), nullable=False, default='')
@@ -334,7 +350,6 @@ class Repair(db.Model):
     # material = db.relationship('Material', back_populates='repairs')
 
     __table_args__ = (
-        db.PrimaryKeyConstraint('id'),
         db.CheckConstraint("status IN ('', 'en panne', 'en réparation', 'réparé')"),
         db.CheckConstraint("added < repaired"),
     )
@@ -345,7 +360,12 @@ class Repair(db.Model):
 
 # pylint: disable=too-few-public-methods
 class Brand(db.Model):
-    """Define a Repair."""
+    """Define a Brand.
+
+    Each Material is sold by a Brand and a Brand builds many Materials.
+    'Material.id_brand' is the foreign key of the relationship between Material
+    and Brand.
+    """
 
     __tablename__ = "Brand"
 
@@ -364,7 +384,12 @@ class Brand(db.Model):
 
 # pylint: disable=too-few-public-methods
 class Type(db.Model):
-    """Define a material Type."""
+    """Define a material Type.
+
+    Each Material is characterised by a Type and a Type specify many Materials.
+    'Material.id_type' is the foreign key of the relationship between Material
+    and Type.
+    """
 
     __tablename__ = "Type"
 
