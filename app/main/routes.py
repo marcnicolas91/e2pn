@@ -72,11 +72,16 @@ def material(id):  # pylint: disable=redefined-builtin, invalid-name
     """Handle the Material display."""
     reference_max_length = 250  # See models.Material
     _material = Material.query.filter_by(id=id).first()
+    all_ty = db.session.query(Type.id_type, Type.name).all()
+    all_br = db.session.query(Brand.id_brand, Brand.name).all()
+
     return render_template(
         'material.html',
         title='Material',
         material=_material,
-        reference_length=reference_max_length
+        reference_length=reference_max_length,
+        all_t=all_ty,
+        all_b=all_br
     )
 
 
@@ -91,8 +96,8 @@ def materials():
         current_app.config['MATERIALS_PER_PAGE'],
         False
     )
-    types = db.session.query(Type.id_type, Type.name).all()
-    brands = db.session.query(Brand.id_brand, Brand.name).all()
+    all_ty = db.session.query(Type.id_type, Type.name).all()
+    all_br = db.session.query(Brand.id_brand, Brand.name).all()
 
     next_url = url_for('main.materials', page=_materials.next_num) \
         if _materials.has_next else None
@@ -106,8 +111,8 @@ def materials():
         reference_length=reference_length,
         next_url=next_url,
         prev_url=prev_url,
-        types=types,
-        brands=brands
+        all_t=all_ty,
+        all_b=all_br
     )
 
 
