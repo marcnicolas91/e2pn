@@ -10,7 +10,7 @@ from flask_login import current_user, login_required
 from app import db
 from app.main import main_bp
 from app.main.forms import MaterialForm, SearchForm
-from app.models import Material
+from app.models import Material, Type
 
 
 @main_bp.before_app_request
@@ -51,14 +51,9 @@ def new_material():
     """Handle the Material form creation."""
     form = MaterialForm()
     if form.validate_on_submit():
-        _material = Material(
-            id=form.id.data,
-            nomenclature=form.nomenclature.data,
-            description=form.description.data,
-            localisation=form.localisation.data,
-            manager=form.manager.data,
-            status=form.status.data
-        )
+        _material = Material()
+        _material.reference = form.reference.data
+        _material.status = form.status.data
         db.session.add(_material)
         db.session.commit()
         flash('A new material is now in database!')

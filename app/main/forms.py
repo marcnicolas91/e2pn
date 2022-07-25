@@ -6,38 +6,41 @@ from flask_wtf import FlaskForm
 from wtforms import StringField, IntegerField, SubmitField, TextAreaField, SelectField
 from wtforms.validators import DataRequired, Length, URL
 
+TYPE_CHOICES = [
+    ("1",  ""),
+    ("2",  "Alimentation"),
+    ("3",  "Amplificator"),
+    ("4",  "Timing"),
+    ("6",  "Alimentation HT G"),
+    ("7",  "Alimentation HT J"),
+    ("9",  "Amplificator Delay Line"),
+    ("10", "Amplificator Spectro"),
+    ("11", "Amplificator Quad"),
+    ("13", "Timing Filters"),
+    ("14", "Timing Amp"),
+    ("15", "Timing SCA")
+]
 
 STATUS_CHOICES = [
-    ("fonctionel", "Fonctionnel"),
-    ("partiel", "Partiellement Fonctionnel"),
-    ("hs", "Hors-service"),
-    ("absent", "Absent"),
-    ("reparation", "En réparation"),
+    ("fonctionnel", "fonctionnel"),
+    ("inconnu", "inconnu"),
+    ("défectueux", "défectueux"),
+    ("défaillant", "défaillant")
 ]
 
 
 class MaterialForm(FlaskForm):
     """Create a new Material form."""
 
-    id = StringField(
-        'Id',
-        validators=[DataRequired(), Length(min=1, max=40)])
-    nomenclature = IntegerField('Nomenclature')
-    description = TextAreaField(
-        'Description',
-        validators=[DataRequired(), Length(min=1, max=250)])
-    documentation = StringField(
-        'Documentation',
-        validators=[URL(), Length(min=0, max=100)])
-    localisation = StringField(
-        'Localisation',
-        validators=[DataRequired(), Length(min=1, max=50)])
-    picture = StringField(
-        'Photo',
-        validators=[URL()])
-    manager = StringField(
-        'Manager(s)',
-        validators=[DataRequired(), Length(min=1, max=30)])
+    reference = StringField(
+        "Reference",
+        validators=[DataRequired()]
+    )
+    type = SelectField(
+         'Type',
+         [DataRequired()],
+         choices=TYPE_CHOICES
+     )
     status = SelectField(
         'Status',
         choices=STATUS_CHOICES
