@@ -21,6 +21,32 @@ TYPE_CHOICES = [
     ("15", "Timing SCA")
 ]
 
+BRAND_CHOICES = [
+    ("1", "ORTEC"),
+    ("2", "SCHLUM B"),
+    ("3", "SAIP"),
+    ("4", "CAEN"),
+    ("5", "HARSHAW"),
+    ("6", "CRC"),
+    ("7", "CAMBERRA"),
+    ("8", "EG&G"),
+    ("9", "LPNHE"),
+    ("10", "LECROY"),
+    ("11", "BOITIER"),
+    ("12", "LRS"),
+    ("13", "CAMAC"),
+    ("14", "CERN"),
+    ("15", "IPN"),
+    ("16", "BERER"),
+    ("17", "SIN"),
+    ("18", "SEP"),
+    ("19", "INEL"),
+    ("20", "PHILIPS"),
+    ("21", "SEN"),
+    ("22", "IPN-SEN"),
+    ("23", "TEKTRONIX")
+]
+
 STATUS_CHOICES = [
     ("fonctionnel", "fonctionnel"),
     ("inconnu", "inconnu"),
@@ -41,6 +67,11 @@ class MaterialForm(FlaskForm):
          [DataRequired()],
          choices=TYPE_CHOICES
      )
+    brand = SelectField(
+        'Brand',
+        [DataRequired()],
+        choices=BRAND_CHOICES
+    )
     status = SelectField(
         'Status',
         choices=STATUS_CHOICES
