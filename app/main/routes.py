@@ -10,7 +10,7 @@ from flask_login import current_user, login_required
 from app import db
 from app.main import main_bp
 from app.main.forms import MaterialForm, SearchForm
-from app.models import Material, Type
+from app.models import Material, Type, Brand
 
 
 @main_bp.before_app_request
@@ -54,6 +54,11 @@ def new_material():
         _material = Material()
         _material.reference = form.reference.data
         _material.status = form.status.data
+        _material.id_brand = form.brand.data
+        _material.type = form.type.data
+
+        print(_material)
+
         db.session.add(_material)
         db.session.commit()
         flash('A new material is now in database!')
@@ -86,6 +91,9 @@ def materials():
         current_app.config['MATERIALS_PER_PAGE'],
         False
     )
+    types = db.session.query(Type.id_type, Type.name).all()
+    brands = db.session.query(Brand.id_brand, Brand.name).all()
+
     next_url = url_for('main.materials', page=_materials.next_num) \
         if _materials.has_next else None
     prev_url = url_for('main.materials', page=_materials.prev_num) \
@@ -97,7 +105,9 @@ def materials():
         materials=_materials.items,
         reference_length=reference_length,
         next_url=next_url,
-        prev_url=prev_url
+        prev_url=prev_url,
+        types=types,
+        brands=brands
     )
 
 

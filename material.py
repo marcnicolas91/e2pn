@@ -6,7 +6,7 @@ from app import create_app, db
 from app.models import (
     User,
     Material,
-    # Brand, Type,
+    Brand, Type,
     # Repair, Comment,
     # Stored, Place
 )
@@ -22,13 +22,14 @@ def make_shell_context():
         'db': db,
         'User': User,
         'Material': Material,
-        # 'Brand': Brand,
-        # 'Type': Type,
+        'Brand': Brand,
+        'Type': Type,
         # 'Repair': Repair,
         # 'Comment': Comment,
         # 'Stored': Stored,
         # 'Place': Place
     }
+
 
 if __name__ == '__main__':
     app.run(host=os.environ['FLASK_HOST'] , port=os.environ['FLASK_PORT'])
