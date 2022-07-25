@@ -12,10 +12,12 @@
       {{ material.reference|truncate(reference_length, True) }}
     </td>
     <td width="30px">
-      {{ material.type }}
+      {% set id_type = material.type-1 | int %}
+      {{ types[id_type].name }}
     </td>
     <td>
-      {{ material.brand }}
+      {% set id_brand = material.id_brand-1| int %}
+      {{ brands[id_brand].name }}
     </td>
     <td>
       {{ material.status }}
