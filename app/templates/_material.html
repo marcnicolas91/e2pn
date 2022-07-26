@@ -13,11 +13,11 @@
     </td>
     <td width="30px">
       {% set id_type = material.type-1 | int %}
-      {{ all_t[id_type].name }}
+      {{ all_types[id_type].name }}
     </td>
     <td>
       {% set id_brand = material.id_brand-1| int %}
-      {{ all_b[id_brand].name }}
+      {{ all_brands[id_brand].name }}
     </td>
     <td>
       {{ material.status }}
