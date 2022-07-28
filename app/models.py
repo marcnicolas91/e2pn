@@ -10,7 +10,7 @@ from flask_admin import AdminIndexView
 from flask_admin.contrib.sqla import ModelView
 from flask_login import UserMixin, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
-
+from sqlalchemy import inspect
 from app import db, login
 from app.search import add_to_index, remove_from_index, query_index
 
@@ -201,7 +201,7 @@ class Material(SearchableMixin, db.Model):
     """
 
     __tablename__ = "Material"
-    __searchable__ = ['reference', 'status']
+    __searchable__ = ['reference', 'status', 'type']
 
     id = db.Column(db.Integer, primary_key=True)
     reference = db.Column(db.String(15), nullable=False)
@@ -215,6 +215,12 @@ class Material(SearchableMixin, db.Model):
     id_brand = db.Column(
         db.Integer,
         db.ForeignKey('Brand.id_brand'),
+        nullable=False,
+        default=''
+    )
+    id_place = db.Column(
+        db.Integer,
+        db.ForeignKey('Place.id'),
         nullable=False,
         default=''
     )
@@ -424,3 +430,11 @@ class PlaceView(ModelView):
     """Customized Place View in order not to allow delete placesq"""
 
     can_delete = False  # disable model deletion
+
+
+class MaterialView(ModelView):
+    column_display_pk = True # optional, but I like to see the IDs in the list
+    column_hide_backrefs = False
+    column_list = [c_attr.key for c_attr in inspect(Material).mapper.column_attrs]
+    column_sortable_list = [col for col in column_list]
+
