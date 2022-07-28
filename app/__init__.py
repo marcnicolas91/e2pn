@@ -57,10 +57,14 @@ def create_app(config_name) -> Flask:
     # customized admin views
     # pylint: disable=import-outside-toplevel
     from app.models import MaterialsAdminIndexView
-    from app.models import Material
+    from app.models import Material, MaterialView, Brand, BrandView,  \
+        Type, TypeView, Place, PlaceView
     admin.init_app(app, index_view=MaterialsAdminIndexView())
     admin.add_link(MenuLink(name='Logout', url='/auth/logout'))
-    admin.add_view(ModelView(Material, db.session))
+    admin.add_view(MaterialView(Material, db.session))
+    admin.add_view(BrandView(Brand, db.session))
+    admin.add_view(TypeView(Type, db.session))
+    admin.add_view(PlaceView(Place, db.session))
 
     # Register Blueprints
     # pylint: disable=import-outside-toplevel
