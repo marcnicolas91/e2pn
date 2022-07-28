@@ -16,7 +16,8 @@ help:
 	@echo " run                run server application"
 	@echo " elastic            run elasticsearch server"
 	@echo " check              run static and coding rules checkers"
-	@echo " getdb              get database file from VM with filename : e2pn_from_app.db"
+	@echo " bddvm2local        get database file from VM with filename : e2pn_from_app.db"
+	@echo " bddlocal2vm	   push new database file to VM"
 
 elastic:
 	$(ELASTICSEARCH) &>/dev/null &
@@ -91,6 +92,10 @@ pycycle:
 	@echo "=== Checking with pycycle… ==="
 	./venv/bin/pycycle --here
 
-# Get the database file from E2PN APP
-getdb:
+# Download database file from E2PN APP
+bddvm2local:
 	scp debian@134.158.74.198:/usr/local/project/e2pn/db/e2pn.db db/e2pn_from_app.db
+
+# Upload database file to E2PN APP
+bddlocal2vm:
+	scp db/e2pn.db debian@134.158.74.198:/usr/local/project/e2pn/db/
