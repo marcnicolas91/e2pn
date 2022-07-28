@@ -218,6 +218,12 @@ class Material(SearchableMixin, db.Model):
         nullable=False,
         default=''
     )
+    id_place = db.Column(
+        db.Integer,
+        db.ForeignKey('Place.id'),
+        nullable=False,
+        default=''
+    )
     added_on = db.Column(db.DateTime, nullable=False, default=datetime.now)
 
     # brand = db.relationship('Brand', back_populates='materials')

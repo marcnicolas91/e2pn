@@ -10,7 +10,7 @@ from flask_login import current_user, login_required
 from app import db
 from app.main import main_bp
 from app.main.forms import MaterialForm, SearchForm
-from app.models import Material, Type, Brand
+from app.models import Material, Type, Brand, Place
 
 
 @main_bp.before_app_request
@@ -71,8 +71,8 @@ def material(id):  # pylint: disable=redefined-builtin, invalid-name
     reference_max_length = 250  # See models.Material
     _material = Material.query.filter_by(id=id).first()
     all_types = db.session.query(Type.id_type, Type.name).all()
-
     all_brands = db.session.query(Brand.id_brand, Brand.name).all()
+    all_places = db.session.query(Place.id, Place.room, Place.building).all()
 
     return render_template(
         'material.html',
@@ -80,7 +80,8 @@ def material(id):  # pylint: disable=redefined-builtin, invalid-name
         material=_material,
         reference_length=reference_max_length,
         all_types=all_types,
-        all_brands=all_brands
+        all_brands=all_brands,
+        all_places=all_places
     )
 
 
@@ -97,6 +98,7 @@ def materials():
     )
     all_types = db.session.query(Type.id_type, Type.name).all()
     all_brands = db.session.query(Brand.id_brand, Brand.name).all()
+    all_places = db.session.query(Place.id, Place.room, Place.building).all()
 
     next_url = url_for('main.materials', page=_materials.next_num) \
         if _materials.has_next else None
@@ -111,7 +113,8 @@ def materials():
         next_url=next_url,
         prev_url=prev_url,
         all_types=all_types,
-        all_brands=all_brands
+        all_brands=all_brands,
+        all_places=all_places
     )
 
 

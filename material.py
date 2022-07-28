@@ -7,6 +7,7 @@ from app.models import (
     User,
     Material,
     Brand, Type,
+    Place
     # Repair, Comment,
     # Stored, Place
 )
@@ -27,10 +28,10 @@ def make_shell_context():
         # 'Repair': Repair,
         # 'Comment': Comment,
         # 'Stored': Stored,
-        # 'Place': Place
+        'Place': Place
     }
 
 
 if __name__ == '__main__':
-    app.run(host=os.environ['FLASK_HOST'] , port=os.environ['FLASK_PORT'])
+    app.run(host=os.environ['FLASK_HOST'], port=os.environ['FLASK_PORT'])
 
