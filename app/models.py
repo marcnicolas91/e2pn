@@ -428,16 +428,23 @@ class MaterialsAdminIndexView(AdminIndexView):
 
 class PlaceView(ModelView):
     """Customized Place View in order not to allow delete placesq"""
-
     can_delete = False  # disable model deletion
+    column_display_pk = False
+    column_hide_backrefs = False
 
 
 class MaterialView(ModelView):
-    column_display_pk = True
-    column_hide_backrefs = False
+    column_display_pk = False
+    column_hide_backrefs = True
     column_list = [c_attr.key for c_attr in inspect(Material).mapper.column_attrs]
     column_sortable_list = [col for col in column_list]
 
 
 class BrandView(ModelView):
-    column_display_pk = True
+    column_display_pk = False
+    column_hide_backrefs = True
+
+
+class TypeView(ModelView):
+    column_display_pk = False
+    column_hide_backrefs = True
