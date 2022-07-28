@@ -433,8 +433,11 @@ class PlaceView(ModelView):
 
 
 class MaterialView(ModelView):
-    column_display_pk = True # optional, but I like to see the IDs in the list
+    column_display_pk = True
     column_hide_backrefs = False
     column_list = [c_attr.key for c_attr in inspect(Material).mapper.column_attrs]
     column_sortable_list = [col for col in column_list]
 
+
+class BrandView(ModelView):
+    column_display_pk = True
