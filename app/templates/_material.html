@@ -22,4 +22,8 @@
     <td>
       {{ material.status }}
     </td>
+    <td>
+      {% set id_place = material.id_place | int %}
+      {{ all_places[id_place].building }} - {{ all_places[id_place].room }}
+    </td>
   </tr>
