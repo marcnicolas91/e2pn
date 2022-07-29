@@ -51,11 +51,19 @@ def new_material():
     """Handle the Material form creation."""
     form = MaterialForm()
     if form.validate_on_submit():
+        # print("ROOM data = ", form.room.data)
+        # print("ROOM Label ", form.room.label)
+        # print("ROOM id = ", form.room.id)
+        # print('ROOM name = ', form.room.name)
+        id_place_dict = db.session.execute(db.session.query(Place.id).filter(Place.building == form.building.data,
+                                                                             Place.room == form.room.data))
+        id_place = [dict(row) for row in id_place_dict][0]['Place_id']
         _material = Material()
         _material.reference = form.reference.data
         _material.status = form.status.data
         _material.id_brand = form.brand.data
         _material.type = form.type.data
+        _material.id_place = id_place
 
         db.session.add(_material)
         db.session.commit()
