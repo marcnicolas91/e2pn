@@ -2,6 +2,11 @@ MESSAGE ?= $(shell bash -c 'read -p "Migration message: " msg; echo $$msg')
 
 ELASTICSEARCH = /usr/local/elasticsearch-7.1.0/bin/elasticsearch
 
+E2PNVM = debian@134.158.74.198
+
+E2PNDBDIR = /usr/local/project/e2pn/db/
+
+
 .PHONY: help run migrate upgrade db test elastic
 .PHONY: check flake8 pylint mypy pytype pycycle black
 
@@ -16,6 +21,8 @@ help:
 	@echo " run                run server application"
 	@echo " elastic            run elasticsearch server"
 	@echo " check              run static and coding rules checkers"
+	@echo " bddvm2local        get database file from VM with filename : e2pn_from_app.db"
+	@echo " bddlocal2vm	   push new database file to VM"
 
 elastic:
 	$(ELASTICSEARCH) &>/dev/null &
@@ -89,3 +96,11 @@ pycycle:
 	@echo " "
 	@echo "=== Checking with pycycle… ==="
 	./venv/bin/pycycle --here
+
+# Download database file from E2PN APP
+bddvm2local:
+	scp $(E2PNVM):$(E2PNDBDIR)e2pn.db db/e2pn_from_app.db
+
+# Upload database file to E2PN APP
+bddlocal2vm:
+	cp db/e2pn.db $(E2PNVM):$(E2PNDBDIR)
