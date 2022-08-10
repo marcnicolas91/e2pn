@@ -374,6 +374,7 @@ class Brand(db.Model):
     """
 
     __tablename__ = "Brand"
+    __searchable__ = ['name']
 
     id_brand = db.Column(db.Integer)
     name = db.Column(db.String(20), nullable=False, default='')
