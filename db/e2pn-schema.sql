@@ -41,6 +41,9 @@ CREATE UNIQUE INDEX ix_user_username ON user (username);
 
 -- -----------------------------------------------------
 -- Table E2PN.Material
+-- 
+-- Temporary adding id_place; will be dropped when Stored
+-- association will be implemented.
 -- -----------------------------------------------------
 DROP TABLE IF EXISTS Material;
 CREATE TABLE IF NOT EXISTS Material (
@@ -49,6 +52,7 @@ CREATE TABLE IF NOT EXISTS Material (
 , type               INT         NOT NULL  DEFAULT 1
 , status             VARCHAR(45) NOT NULL  DEFAULT 'inconnu'
 , id_brand           INT         NULL
+, id_place           INT         NULL
 , added_on           DATETIME    NOT NULL  DEFAULT CURRENT_TIMESTAMP
 
 , CONSTRAINT pk_material PRIMARY KEY (id)

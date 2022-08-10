@@ -188,16 +188,16 @@ def load_user(user_id):
 
 
 class Material(SearchableMixin, db.Model):
-    """Define an Material with some searchable attributs.
+    """Define a Material with some searchable attributs.
 
-    Many to One relations:
-    - Material <- 1..* ----- 1 -> Brand
-    - Material <- 1..* ----- 1 -> Type
-    One to Many relations:
-    - Material <- 1 ------1..* -> Repair
-    - Material <- 1 ------1..* -> Comment
-    Many to Many relations (Association Object):
-    - Material <- 1 --- 1..* - Stored - 1..* --- 1 -> Place
+    - Many to One relations:
+      + Material <- 1..* ----- 1 -> Brand
+      + Material <- 1..* ----- 1 -> Type
+    - One to Many relations:
+      + Material <- 1 ------1..* -> Repair
+      + Material <- 1 ------1..* -> Comment
+    - Many to Many relations (Association Object):
+      + Material <- 1 --- 1..* - Stored - 1..* --- 1 -> Place
     """
 
     __tablename__ = "Material"
@@ -427,7 +427,7 @@ class MaterialsAdminIndexView(AdminIndexView):
 
 
 class PlaceView(ModelView):
-    """Customized Place View in order not to allow delete placesq"""
+    """Customized Place View in order not to allow delete places"""
     can_delete = False  # disable model deletion
     column_display_pk = False
     column_hide_backrefs = False
