@@ -427,25 +427,32 @@ class MaterialsAdminIndexView(AdminIndexView):
         return redirect(url_for('main.index'))
 
 
-class PlaceView(ModelView):
-    """Customized Place View in order not to allow delete places"""
-    can_delete = False  # disable model deletion
+class MaterialModelView(ModelView):
     column_display_pk = False
+    column_list = [c_attr.key for c_attr in inspect(Material).mapper.column_attrs]
+    column_sortable_list = [col for col in column_list]
     column_hide_backrefs = False
 
 
-class MaterialView(ModelView):
+class PlaceModelView(ModelView):
+    """Customized Place View in order not to allow delete places"""
+    can_delete = False  # disable model deletion
     column_display_pk = False
-    column_hide_backrefs = True
-    column_list = [c_attr.key for c_attr in inspect(Material).mapper.column_attrs]
+    column_list = [c_attr.key for c_attr in inspect(Place).mapper.column_attrs]
     column_sortable_list = [col for col in column_list]
+    column_hide_backrefs = False
 
 
-class BrandView(ModelView):
+class BrandModelView(ModelView):
+    page_size = 10
     column_display_pk = False
+    column_list = [c_attr.key for c_attr in inspect(Brand).mapper.column_attrs]
+    column_sortable_list = [col for col in column_list]
     column_hide_backrefs = True
 
 
-class TypeView(ModelView):
+class TypeModelView(ModelView):
     column_display_pk = False
+    column_list = [c_attr.key for c_attr in inspect(Type).mapper.column_attrs]
+    column_sortable_list = [col for col in column_list]
     column_hide_backrefs = True

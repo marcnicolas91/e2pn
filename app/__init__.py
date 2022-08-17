@@ -14,7 +14,6 @@ from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_admin import Admin
 from flask_admin.menu import MenuLink
-from flask_admin.contrib.sqla import ModelView
 
 from config import config
 
@@ -57,14 +56,14 @@ def create_app(config_name) -> Flask:
     # customized admin views
     # pylint: disable=import-outside-toplevel
     from app.models import MaterialsAdminIndexView
-    from app.models import Material, MaterialView, Brand, BrandView,  \
-        Type, TypeView, Place, PlaceView
+    from app.models import Material, MaterialModelView, Brand, BrandModelView,  \
+        Type, TypeModelView, Place, PlaceModelView
     admin.init_app(app, index_view=MaterialsAdminIndexView())
     admin.add_link(MenuLink(name='Logout', url='/auth/logout'))
-    admin.add_view(MaterialView(Material, db.session))
-    admin.add_view(BrandView(Brand, db.session))
-    admin.add_view(TypeView(Type, db.session))
-    admin.add_view(PlaceView(Place, db.session))
+    admin.add_view(MaterialModelView(Material, db.session))
+    admin.add_view(BrandModelView(Brand, db.session))
+    admin.add_view(TypeModelView(Type, db.session))
+    admin.add_view(PlaceModelView(Place, db.session))
 
     # Register Blueprints
     # pylint: disable=import-outside-toplevel
