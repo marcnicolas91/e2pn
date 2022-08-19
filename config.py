@@ -1,5 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Flask config class."""
+"""Flask config classes.
+
+There are two configuration classes,
+- ProductionConfig
+- DevelopmentConfig (default)
+used via a `config` dictionary as argument in `app.create_app`.
+"""
 
 import os
 from dotenv import load_dotenv

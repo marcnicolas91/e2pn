@@ -1,0 +1,16 @@
+# E2PN Material .env configuration file
+# Rename this file as .env
+
+export FLASK_APP=material.py
+export FLASK_ENVIRONMENT=development
+
+export ELASTICSEARCH_URL=http://localhost:9200
+
+export MAIL_SERVER="lalrelay.in2p3.fr"
+export MAIL_USE_TLS=False
+export MAIL_USE_SSL=True
+export MAIL_USERNAME="your.admin@your.lab"
+export MAIL_PASSWORD=""
+
+# Put True in order to test mail stuff in development environment:
+export FLASK_MAIL_TESTING=True
