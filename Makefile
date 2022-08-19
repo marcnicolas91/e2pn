@@ -45,7 +45,7 @@ test:
 black:
 	./venv/bin/black app
 
-check: flake8 pylint mypy pycycle
+check: flake8 pylint mypy pytype pycycle
 
 # flake8 is a coding rules checker
 # ignore D202 No blank lines allowed after function docstring
@@ -84,6 +84,13 @@ mypy:
 	@echo " "
 	@echo "=== Checking with mypy… ==="
 	-mypy --ignore-missing-imports -p app
+
+
+# Pytype is a static analyzer from Google (https://pypi.org/project/pytype/)
+pytype:
+	@echo " "
+	@echo "=== Checking with pytype… ="
+	-pytype app
 
 # pycycle analyzes the imports and looks for imports that may cause 
 # a circular dependency problem. See https://github.com/bndr/pycycle
