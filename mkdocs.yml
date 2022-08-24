@@ -3,6 +3,9 @@ site_name: Documentation du projet E2PN
 theme:
   name: "material"
 
+plugins:
+  - mkdocstrings:
+
 nav:
   - E2PN : index.md
   - Tutoriels : tutorials.md
