@@ -51,6 +51,13 @@ poe2req:
   " > requirements.txt
 	poetry export --without-hashes | sed "s/;.*$$//" >> requirements.txt
 
+doc:
+	mkdocs serve
+
+site:
+	mkdocs build
+
+
 check: flake8 pylint mypy pytype pycycle
 
 # flake8 is a coding rules checker
