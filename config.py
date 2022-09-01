@@ -38,7 +38,7 @@ class Config():
 
     ELASTICSEARCH_URL = os.environ.get('ELASTICSEARCH_URL')
 
-    MATERIALS_PER_PAGE = 5
+    MATERIALS_PER_PAGE = 15
     REFERENCE_LENGTH = 100
 
     @staticmethod
