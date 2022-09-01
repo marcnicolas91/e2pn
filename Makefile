@@ -48,8 +48,15 @@ black:
 poe2req:
 	echo "# Generated with \
   #  poetry export --without-hashes | sed 's/;.*$$//' >> requirements.txt \
-  " >! requirements.txt
+  " > requirements.txt
 	poetry export --without-hashes | sed "s/;.*$$//" >> requirements.txt
+
+doc:
+	mkdocs serve
+
+site:
+	mkdocs build
+
 
 check: flake8 pylint mypy pytype pycycle
 
