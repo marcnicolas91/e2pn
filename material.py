@@ -13,7 +13,7 @@ from app.models import (
 )
 
 
-app = create_app(os.getenv('FLASK_ENV') or 'default')
+app = create_app(os.getenv('FLASK_ENVIRONMENT') or 'default')
 
 
 @app.shell_context_processor
