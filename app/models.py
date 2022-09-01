@@ -420,6 +420,9 @@ class MaterialsAdminIndexView(AdminIndexView):
     Default administrative interface index page when visiting the /admin/ URL.
     """
 
+    # Flask-Login integration
+    # TODO migrate to Flask-Security?
+    #  (https://flask-admin.readthedocs.io/en/v1.6.0/introduction/#using-flask-security)
     def is_accessible(self):
         return current_user.is_authenticated
 
