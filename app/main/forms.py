@@ -55,9 +55,7 @@ STATUS_CHOICES = [
 ]
 
 BUILDING_CHOICES = [
-    ("Bat.100", "Batiment 100"),
-    ("Bat.200", "Batiment 200"),
-    ("Université", "Université")
+    ("Bat.100", "Batiment 100")
 ]
 
 ROOM_CHOICES = [
