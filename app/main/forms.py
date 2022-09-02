@@ -54,6 +54,17 @@ STATUS_CHOICES = [
     ("défaillant", "défaillant")
 ]
 
+BUILDING_CHOICES = [
+    ("Bat.100", "Batiment 100")
+]
+
+ROOM_CHOICES = [
+    ("réserve", "réserve"),
+    ("réparation", "réparation"),
+    ("salle de manip 1", "salle de manip 1"),
+    ("salle de manip 2", "salle de manip 2")
+]
+
 
 class MaterialForm(FlaskForm):
     """Create a new Material form."""
@@ -75,6 +86,15 @@ class MaterialForm(FlaskForm):
     status = SelectField(
         'Status',
         choices=STATUS_CHOICES
+    )
+
+    building = SelectField(
+        'Building',
+        choices=BUILDING_CHOICES
+    )
+    room = SelectField(
+        'Room',
+        choices=ROOM_CHOICES
     )
 
     submit = SubmitField('Submit')
