@@ -52,8 +52,10 @@ def new_material():
     form = MaterialForm()
     if form.validate_on_submit():
         id_place_dict = db.session.execute(db.session.query(Place.id).filter(Place.building == form.building.data,
-                                                                             Place.room == form.room.data))
-        id_place = [dict(row) for row in id_place_dict][0]['Place_id']
+                                                                             Place.room == form.room.data)).fetchone()
+        for row in id_place_dict:
+            id_place = row
+
         _material = Material()
         _material.reference = form.reference.data
         _material.status = form.status.data
