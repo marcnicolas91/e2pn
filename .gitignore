@@ -2,3 +2,6 @@
 
 # Documentation site
 site
+
+# Database file
+db/e2pn.db
