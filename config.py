@@ -23,6 +23,8 @@ class Config():
 
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'e2pn-secret-key'
 
+    VERSION = "0.0.1"
+
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
     MAIL_SERVER = os.environ.get('MAIL_SERVER') or 'lalrelay.in2p3.fr'

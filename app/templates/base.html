@@ -35,6 +35,7 @@
                     <li> <p style="margin-top: revert;">{{ current_user.username }}</p></li>
                     <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
                     {% endif %}
+                    <li><p style="margin-top: revert;">v.{{ config.VERSION }}</p></li>
                 </ul>
             </div>
         </div>
