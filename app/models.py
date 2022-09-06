@@ -4,6 +4,8 @@
 from datetime import datetime
 from time import time
 
+from wtforms import validators
+
 import jwt
 from flask import current_app, flash, redirect, url_for
 from flask_admin import AdminIndexView
@@ -436,6 +438,12 @@ class MaterialModelView(ModelView):
     column_sortable_list = [col for col in column_list]
     column_hide_backrefs = False
 
+    form_args = {
+        'reference': {
+            'label': 'Reference',
+            'validators': [validators.DataRequired()]
+        }
+    }
 
 class PlaceModelView(ModelView):
     """Customized Place View in order not to allow delete places"""
