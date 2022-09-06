@@ -444,6 +444,7 @@ class MaterialModelView(ModelView):
             'validators': [validators.DataRequired()]
         }
     }
+    column_searchable_list = ['reference', 'status']
 
 class PlaceModelView(ModelView):
     """Customized Place View in order not to allow delete places"""
@@ -453,6 +454,7 @@ class PlaceModelView(ModelView):
     column_sortable_list = [col for col in column_list]
     column_hide_backrefs = False
 
+    column_searchable_list = ['room']
 
 class BrandModelView(ModelView):
     page_size = 10
@@ -461,9 +463,12 @@ class BrandModelView(ModelView):
     column_sortable_list = [col for col in column_list]
     column_hide_backrefs = True
 
+    column_searchable_list = ['name']
+
 
 class TypeModelView(ModelView):
     column_display_pk = False
     column_list = [c_attr.key for c_attr in inspect(Type).mapper.column_attrs]
     column_sortable_list = [col for col in column_list]
     column_hide_backrefs = True
+    column_searchable_list = ['name']
