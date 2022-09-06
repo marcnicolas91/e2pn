@@ -125,14 +125,15 @@ INSERT INTO Type VALUES(13,'Filters',4);
 INSERT INTO Type VALUES(14,'Amp',13);
 INSERT INTO Type VALUES(15,'SCA',4);
 CREATE TABLE Material (
-  id                 INT         NOT NULL
-, reference          CHAR(15)    NOT NULL
-, type               INT         NOT NULL  DEFAULT 1
-, status             VARCHAR(45) NOT NULL  DEFAULT 'inconnu'
-, id_brand           INT         NULL
-, id_place           INT         NULL 
-, added_on           DATETIME    NOT NULL  DEFAULT CURRENT_TIMESTAMP
-
+  id                 INT           NOT NULL
+, reference          CHAR(15)      NOT NULL
+, type               INT           NOT NULL  DEFAULT 1
+, status             VARCHAR(45)   NOT NULL  DEFAULT 'inconnu'
+, id_brand           INT           NULL
+, comment            VARCHAR(100)  NULL
+, serial_id          CHAR(35)      NULL
+, id_place           INT
+, added_on           DATETIME      NOT NULL  DEFAULT CURRENT_TIMESTAMP
 , CONSTRAINT pk_material PRIMARY KEY (id)
 , CONSTRAINT fk_material_type
     FOREIGN KEY (type) 
@@ -142,11 +143,11 @@ CREATE TABLE Material (
     REFERENCES Brand(id_brand)
 , CONSTRAINT ck_status CHECK (status IN ('inconnu', 'défectueux', 'défaillant', 'fonctionnel'))
 );
-INSERT INTO Material VALUES(1,'XY-33-AB',12,'fonctionnel',7,NULL,'2022-07-08 17:59:38');
-INSERT INTO Material VALUES(2,'RT-10-VB',3,'fonctionnel',23,NULL,'2022-07-08 17:59:38');
-INSERT INTO Material VALUES(3,'AZER-77',15,'inconnu',5,NULL,'2022-07-08 17:59:38');
-INSERT INTO Material VALUES(4,'RT-2000',10,'fonctionnel',7,NULL,'2022-07-08 17:59:38');
-INSERT INTO Material VALUES(5,'WX-CV-44',8,'défaillant',11,NULL,'2022-07-08 17:59:38');
+INSERT INTO Material VALUES(1,'XY-33-AB',12,'fonctionnel',7,NULL,NULL,1,'2022-07-08 17:59:38');
+INSERT INTO Material VALUES(2,'RT-10-VB',3,'fonctionnel',23,NULL,NULL,2,'2022-07-08 17:59:38');
+INSERT INTO Material VALUES(3,'AZER-77',15,'inconnu',5,'Un commentaire',NULL,1,'2022-07-08 17:59:38');
+INSERT INTO Material VALUES(4,'RT-2000',10,'fonctionnel',7,'','AZERTY-1234',4,'2022-07-08 17:59:38');
+INSERT INTO Material VALUES(5,'WX-CV-44',8,'défaillant',11,'','QWERTY-9876',3,'2022-07-08 17:59:38');
 CREATE TABLE user (
 id INTEGER NOT NULL,
 username VARCHAR(64),
