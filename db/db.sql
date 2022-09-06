@@ -133,7 +133,7 @@ CREATE TABLE Material (
 , id_place           INT         NULL 
 , added_on           DATETIME    NOT NULL  DEFAULT CURRENT_TIMESTAMP
 
-CONSTRAINT pk_material PRIMARY KEY (id)
+, CONSTRAINT pk_material PRIMARY KEY (id)
 , CONSTRAINT fk_material_type
     FOREIGN KEY (type) 
     REFERENCES Type(id_type)
