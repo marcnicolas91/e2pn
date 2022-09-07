@@ -192,65 +192,6 @@ def load_user(user_id):
     return User.query.get(int(user_id))
 
 
-
-class Material(SearchableMixin, db.Model):
-    """Define a Material with some searchable attributs.
-
-    - Many to One relations:
-      + Material <- 1..* ----- 1 -> Brand
-      + Material <- 1..* ----- 1 -> Type
-    - One to Many relations:
-      + Material <- 1 ------1..* -> Repair
-      + Material <- 1 ------1..* -> Comment
-    - Many to Many relations (Association Object):
-      + Material <- 1 --- 1..* - Stored - 1..* --- 1 -> Place
-    """
-
-    __tablename__ = "Material"
-    __searchable__ = ['reference', 'status', 'type']
-
-    id = db.Column(db.Integer, primary_key=True)
-    reference = db.Column(db.String(15), nullable=False)
-
-    type = db.Column(
-        db.Integer,
-        db.ForeignKey('Type.id_type'),
-        nullable=False,
-        default=1
-    )
-    types = db.relationship('Type', backref='Material')
-
-    status = db.Column(db.String(45), nullable=False, default='inconnu')
-
-    id_brand = db.Column(
-        db.Integer,
-        db.ForeignKey('Brand.id_brand'),
-        nullable=False,
-        default='')
-    brand = db.relationship('Brand', backref='Material')
-
-    comment = db.Column(db.String(100), nullable=True)
-    serial_id = db.Column(db.String(35), nullable=True)
-
-    id_place = db.Column(
-        db.Integer,
-        db.ForeignKey('Place.id'),
-        nullable=False,
-        default='')
-    places = db.relationship('Place', backref='Material')
-
-    added_on = db.Column(db.DateTime, nullable=False, default=datetime.now)
-
-    # repairs = db.relationship('Repair', back_populates='material')
-    # comments = db.relationship('Comment', back_populates='material')
-
-    def __repr__(self):  # noqa: D105
-        return f"<Material {self.reference} - {self.status}>"
-
-    def __str__(self):
-        return self.reference
-
-
 class Place(SearchableMixin, db.Model):
     """Define a Place with some searchable attributs."""
 
@@ -396,22 +337,13 @@ class Brand(db.Model):
     __tablename__ = "Brand"
     __searchable__ = ['name']
 
-    id_brand = db.Column(db.Integer)
+    id_brand = db.Column(db.Integer,  primary_key=True)
     name = db.Column(db.String(20), nullable=False, default='')
 
-    # materials = db.relationship('Material', back_populates='brand')
-
-    __table_args__ = (
-        db.PrimaryKeyConstraint('id_brand'),
-    )
-
-    def __repr__(self):  # noqa: D105
-        return f"<Brand {self.id_brand}-{self.name}>"
+#    def __repr__(self):  # noqa: D105
+#        return f"<Brand {self.id_brand}-{self.name}>"
 
     def __str__(self):
-        return self.name
-
-    def __unicode__(self):
         return self.name
 
 
@@ -440,6 +372,60 @@ class Type(db.Model):
         return self.name
 
 
+class Material(SearchableMixin, db.Model):
+    """Define a Material with some searchable attributs.
+
+    - Many to One relations:
+      + Material <- 1..* ----- 1 -> Brand
+      + Material <- 1..* ----- 1 -> Type
+    - One to Many relations:
+      + Material <- 1 ------1..* -> Repair
+      + Material <- 1 ------1..* -> Comment
+    - Many to Many relations (Association Object):
+      + Material <- 1 --- 1..* - Stored - 1..* --- 1 -> Place
+    """
+
+    __tablename__ = "Material"
+    __searchable__ = ['reference', 'status', 'type']
+
+    id = db.Column(db.Integer, primary_key=True)
+    reference = db.Column(db.String(15), nullable=False)
+    type = db.Column(
+        db.Integer,
+        db.ForeignKey(Type.id_type),
+        nullable=False,
+        default=1
+    )
+    types = db.relationship(Type, backref='materials')
+
+    status = db.Column(db.String(45), nullable=False, default='inconnu')
+
+    id_brand = db.Column(
+        db.Integer,
+        db.ForeignKey(Brand.id_brand),
+        nullable=False,
+        default='')
+    brand = db.relationship(Brand, backref='materials')
+
+    comment = db.Column(db.String(100), nullable=True)
+    serial_id = db.Column(db.String(35), nullable=True)
+
+    id_place = db.Column(
+        db.Integer,
+        db.ForeignKey(Place.id),
+        nullable=False,
+        default='')
+    places = db.relationship(Place, backref='materials')
+
+    added_on = db.Column(db.DateTime, nullable=False, default=datetime.now)
+
+    # repairs = db.relationship('Repair', back_populates='material')
+    # comments = db.relationship('Comment', back_populates='material')
+
+    def __str__(self):
+        return self.reference
+
+
 class MaterialsAdminIndexView(AdminIndexView):
     """Customized admin index view for Materials application
 
@@ -459,9 +445,10 @@ class MaterialsAdminIndexView(AdminIndexView):
 class MaterialModelView(ModelView):
 
     column_display_pk = False
-    column_list = [c_attr.key for c_attr in inspect(Material).mapper.column_attrs]
-    column_sortable_list = [col for col in column_list]
-    column_hide_backrefs = True
+    column_sortable_list = ['reference',  ('brand', 'brand.name'), ('types', 'types.name'), ('places', 'places.room'),
+                            'status',  'added_on']
+    column_list = ['reference', 'brand', 'types', 'places', 'status', 'added_on']
+    column_hide_backrefs = False
 
     form_args = {
         'reference': {
@@ -478,18 +465,12 @@ class MaterialModelView(ModelView):
     can_export = True
     column_searchable_list = ['reference', 'status', 'comment', 'serial_id']
 
-    def __init__(self, session):
-        # Just call parent class with predefined model.
-        super(MaterialModelView, self).__init__(Material, session)
-
 
 class PlaceModelView(ModelView):
     """Customized Place View in order not to allow delete places"""
     can_delete = False  # disable model deletion
     column_display_pk = False
-    column_list = [c_attr.key for c_attr in inspect(Place).mapper.column_attrs]
-    column_sortable_list = [col for col in column_list]
-    column_hide_backrefs = False
+    column_hide_backrefs = True
 
     can_export = True
     column_searchable_list = ['room']
@@ -498,9 +479,7 @@ class PlaceModelView(ModelView):
 class BrandModelView(ModelView):
     page_size = 10
     column_display_pk = False
-    column_list = [c_attr.key for c_attr in inspect(Brand).mapper.column_attrs]
-    column_sortable_list = [col for col in column_list]
-    column_hide_backrefs = True
+    column_hide_backrefs = False
 
     can_export = True
     column_searchable_list = ['name']
