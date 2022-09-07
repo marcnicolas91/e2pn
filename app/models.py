@@ -220,6 +220,8 @@ class Material(SearchableMixin, db.Model):
         nullable=False,
         default=''
     )
+    comment = db.Column(db.String(100), nullable=True),
+    serial_id = db.Columndb(db.String(35), nullable=True),
     id_place = db.Column(
         db.Integer,
         db.ForeignKey('Place.id'),
@@ -445,7 +447,7 @@ class MaterialModelView(ModelView):
         }
     }
     can_export = True
-    column_searchable_list = ['reference', 'status']
+    column_searchable_list = ['reference', 'status', 'comment', 'serial_id']
 
 
 class PlaceModelView(ModelView):
