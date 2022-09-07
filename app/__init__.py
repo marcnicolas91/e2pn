@@ -58,7 +58,8 @@ def create_app(config_name) -> Flask:
     from app.models import MaterialsAdminIndexView
     from app.models import Material, MaterialModelView, Brand, BrandModelView,  \
         Type, TypeModelView, Place, PlaceModelView
-    admin.init_app(app, index_view=MaterialsAdminIndexView())
+    admin.init_app(app, index_view=MaterialsAdminIndexView(), url='/')
+
     admin.add_link(MenuLink(name='Logout', url='/auth/logout'))
     admin.add_view(MaterialModelView(Material, db.session))
     admin.add_view(BrandModelView(Brand, db.session))

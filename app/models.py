@@ -4,6 +4,8 @@
 from datetime import datetime
 from time import time
 
+from wtforms import validators
+
 import jwt
 from flask import current_app, flash, redirect, url_for
 from flask_admin import AdminIndexView
@@ -436,6 +438,15 @@ class MaterialModelView(ModelView):
     column_sortable_list = [col for col in column_list]
     column_hide_backrefs = False
 
+    form_args = {
+        'reference': {
+            'label': 'Reference',
+            'validators': [validators.DataRequired()]
+        }
+    }
+    can_export = True
+    column_searchable_list = ['reference', 'status']
+
 
 class PlaceModelView(ModelView):
     """Customized Place View in order not to allow delete places"""
@@ -445,6 +456,9 @@ class PlaceModelView(ModelView):
     column_sortable_list = [col for col in column_list]
     column_hide_backrefs = False
 
+    can_export = True
+    column_searchable_list = ['room']
+
 
 class BrandModelView(ModelView):
     page_size = 10
@@ -453,9 +467,15 @@ class BrandModelView(ModelView):
     column_sortable_list = [col for col in column_list]
     column_hide_backrefs = True
 
+    can_export = True
+    column_searchable_list = ['name']
+
 
 class TypeModelView(ModelView):
     column_display_pk = False
     column_list = [c_attr.key for c_attr in inspect(Type).mapper.column_attrs]
     column_sortable_list = [col for col in column_list]
     column_hide_backrefs = True
+
+    can_export = True
+    column_searchable_list = ['name']
