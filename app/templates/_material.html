@@ -17,6 +17,12 @@
       {{ all_brands[id_brand].name }}
     </td>
     <td>
+      {{ material.comment|truncate(comment_lenght, True) }}
+    </td>
+    <td>
+      {{ material.serial_id }}
+    </td>
+    <td>
       {{ material.status }}
     </td>
     <td>
