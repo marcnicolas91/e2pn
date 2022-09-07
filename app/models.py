@@ -177,6 +177,9 @@ class User(UserMixin, db.Model):
             return
         return User.query.get(user_id)
 
+    def __str__(self):
+        return self.username
+
 
 @login.user_loader
 def load_user(user_id):
@@ -187,6 +190,7 @@ def load_user(user_id):
     so databases that use numeric IDs need to convert the string to integer.
     """
     return User.query.get(int(user_id))
+
 
 
 class Material(SearchableMixin, db.Model):
@@ -207,39 +211,44 @@ class Material(SearchableMixin, db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     reference = db.Column(db.String(15), nullable=False)
+
     type = db.Column(
         db.Integer,
         db.ForeignKey('Type.id_type'),
         nullable=False,
         default=1
     )
+    types = db.relationship('Type', backref='Material')
+
     status = db.Column(db.String(45), nullable=False, default='inconnu')
+
     id_brand = db.Column(
         db.Integer,
         db.ForeignKey('Brand.id_brand'),
         nullable=False,
-        default=''
-    )
+        default='')
+    brand = db.relationship('Brand', backref='Material')
+
     comment = db.Column(db.String(100), nullable=True)
     serial_id = db.Column(db.String(35), nullable=True)
+
     id_place = db.Column(
         db.Integer,
         db.ForeignKey('Place.id'),
         nullable=False,
-        default=''
-    )
+        default='')
+    places = db.relationship('Place', backref='Material')
+
     added_on = db.Column(db.DateTime, nullable=False, default=datetime.now)
-
-    # brand = db.relationship('Brand', back_populates='materials')
-    # type = db.relationship('Type', back_populates='materials')
-
-    # places = db.relationship('Stored', back_populates='material')
 
     # repairs = db.relationship('Repair', back_populates='material')
     # comments = db.relationship('Comment', back_populates='material')
 
     def __repr__(self):  # noqa: D105
         return f"<Material {self.reference} - {self.status}>"
+
+    def __str__(self):
+        return self.reference
 
 
 class Place(SearchableMixin, db.Model):
@@ -255,7 +264,10 @@ class Place(SearchableMixin, db.Model):
     # materials = db.relationship('Stored', back_populates='place')
 
     def __repr__(self):  # noqa: D105
-        return f"<Place {self.id} - {self.room}>"
+        return f"<Place {self.id} - {self.building  } - {self.room}>"
+
+    def __str__(self):
+        return self.building + " - " + self.room
 
 
 class Stored(db.Model):
@@ -319,6 +331,7 @@ class Comment(db.Model):
             'Material.id', ondelete='CASCADE', onupdate='CASCADE'
         )
     )
+
     comment_txt = db.Column(db.Text, nullable=False)
     ens_name = db.Column(db.String(25))
     ens_mail = db.Column(db.String(45))
@@ -333,6 +346,9 @@ class Comment(db.Model):
 
     def __repr__(self):  # noqa: D105
         return f"<Comment {self.id}-{self.status}>"
+
+    def __str__(self):
+        return self.id
 
 
 # pylint: disable=too-few-public-methods
@@ -392,6 +408,12 @@ class Brand(db.Model):
     def __repr__(self):  # noqa: D105
         return f"<Brand {self.id_brand}-{self.name}>"
 
+    def __str__(self):
+        return self.name
+
+    def __unicode__(self):
+        return self.name
+
 
 # pylint: disable=too-few-public-methods
 class Type(db.Model):
@@ -414,8 +436,8 @@ class Type(db.Model):
         db.PrimaryKeyConstraint('id_type'),
     )
 
-    def __repr__(self):  # noqa: D105
-        return f"<Brand {self.id_type}-{self.name}>"
+    def __str__(self):
+        return self.name
 
 
 class MaterialsAdminIndexView(AdminIndexView):
@@ -435,10 +457,11 @@ class MaterialsAdminIndexView(AdminIndexView):
 
 
 class MaterialModelView(ModelView):
+
     column_display_pk = False
     column_list = [c_attr.key for c_attr in inspect(Material).mapper.column_attrs]
     column_sortable_list = [col for col in column_list]
-    column_hide_backrefs = False
+    column_hide_backrefs = True
 
     form_args = {
         'reference': {
@@ -446,8 +469,18 @@ class MaterialModelView(ModelView):
             'validators': [validators.DataRequired()]
         }
     }
+
+    form_ajax_refs = {
+        'brand': {
+            'fields': (Brand.name,)
+        }
+    }
     can_export = True
     column_searchable_list = ['reference', 'status', 'comment', 'serial_id']
+
+    def __init__(self, session):
+        # Just call parent class with predefined model.
+        super(MaterialModelView, self).__init__(Material, session)
 
 
 class PlaceModelView(ModelView):
