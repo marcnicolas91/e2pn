@@ -10,7 +10,7 @@ import jwt
 from flask import current_app, flash, redirect, url_for
 from flask_admin import AdminIndexView
 from flask_admin.contrib.sqla import ModelView
-from flask_admin.contrib.sqla.filters import FilterNotEqual, FilterEqual
+from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import UserMixin, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy import inspect
@@ -427,6 +427,17 @@ class Material(SearchableMixin, db.Model):
         return self.reference
 
 
+class FilterStatusNotDefaillant(BaseSQLAFilter):
+    def apply(self, query, value, alias=None):
+        if value != '0':
+            return query.filter(self.column == "défaillant")
+        else:
+            return query.filter(self.column != "défaillant")
+
+    def operation(self):
+        return 'défaillant ?'
+
+
 class MaterialsAdminIndexView(AdminIndexView):
     """Customized admin index view for Materials application
 
@@ -466,7 +477,12 @@ class MaterialModelView(ModelView):
     }
     can_export = True
     column_searchable_list = ['reference', 'status', 'comment', 'serial_id']
-    column_filters = ('reference', 'status', 'serial_id', 'types.name', 'places')
+    column_filters = (FilterStatusNotDefaillant(
+                    Material.status, "status défailllant", options=(('1', 'Oui'), ('0', 'Non'))),
+                    'reference',
+                    'serial_id',
+                    'types.name',
+                    'places',)
 
 
 class PlaceModelView(ModelView):
@@ -489,9 +505,7 @@ class BrandModelView(ModelView):
 
 
 class TypeModelView(ModelView):
-    column_display_pk = False
-    column_list = [c_attr.key for c_attr in inspect(Type).mapper.column_attrs]
-    column_sortable_list = [col for col in column_list]
+    column_display_pk = True
     column_hide_backrefs = True
 
     can_export = True
