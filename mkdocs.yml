@@ -12,3 +12,4 @@ nav:
   - How-To Guides : how-to-guides.md
   - Références : reference.md
   
+site_dir: public
