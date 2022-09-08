@@ -84,7 +84,7 @@ def material(id):  # pylint: disable=redefined-builtin, invalid-name
         'material.html',
         title='Material',
         material=_material,
-        reference_length=reference_max_length,
+        text_length=reference_max_length,
         all_types=all_types,
         all_brands=all_brands,
         all_places=all_places
@@ -95,7 +95,7 @@ def material(id):  # pylint: disable=redefined-builtin, invalid-name
 @login_required
 def materials():
     """Handle the Materials list display with pagination."""
-    reference_length = current_app.config['REFERENCE_LENGTH']
+    text_length = current_app.config['TEXT_LENGTH']
     page = request.args.get('page', 1, type=int)
     _materials = Material.query.paginate(
         page,
@@ -115,7 +115,7 @@ def materials():
         'materials.html',
         title='Materials',
         materials=_materials.items,
-        reference_length=reference_length,
+        text_length=text_length,
         next_url=next_url,
         prev_url=prev_url,
         all_types=all_types,
@@ -128,7 +128,7 @@ def materials():
 @login_required
 def search():
     """Handle the Material search result display with pagination."""
-    reference_length = current_app.config['REFERENCE_LENGTH']
+    text_length = current_app.config['TEXT_LENGTH']
     if not g.search_form.validate():
         return redirect(url_for('main.materials'))
     page = request.args.get('page', 1, type=int)
@@ -146,7 +146,7 @@ def search():
         'search.html',
         title='Search',
         materials=_materials,
-        reference_length=reference_length,
+        text_length=text_length,
         next_url=next_url,
         prev_url=prev_url
     )
