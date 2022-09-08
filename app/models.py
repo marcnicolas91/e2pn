@@ -220,8 +220,8 @@ class Material(SearchableMixin, db.Model):
         nullable=False,
         default=''
     )
-    comment = db.Column(db.String(100), nullable=True),
-    serial_id = db.Columndb(db.String(35), nullable=True),
+    comment = db.Column(db.String(100), nullable=True)
+    serial_id = db.Column(db.String(35), nullable=True)
     id_place = db.Column(
         db.Integer,
         db.ForeignKey('Place.id'),
