@@ -466,6 +466,7 @@ class MaterialModelView(ModelView):
     }
     can_export = True
     column_searchable_list = ['reference', 'status', 'comment', 'serial_id']
+    column_filters = ('reference', 'status', 'serial_id', 'types.name', 'places')
 
 
 class PlaceModelView(ModelView):
