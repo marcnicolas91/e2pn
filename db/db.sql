@@ -8,6 +8,7 @@
 -- 
 PRAGMA foreign_keys=OFF;
 BEGIN TRANSACTION;
+DROP TABLE IF EXISTS Place;
 CREATE TABLE Place (
   id         INT       NOT NULL
 , building   CHAR(10)   NOT NULL DEFAULT 'Bat.100'
@@ -26,6 +27,8 @@ INSERT INTO Place VALUES(1,'Bat.100','réserve');
 INSERT INTO Place VALUES(2,'Bat.100','réparation');
 INSERT INTO Place VALUES(3,'Bat.100','salle de manip 1');
 INSERT INTO Place VALUES(4,'Bat.100','salle de manip 2');
+
+DROP TABLE IF EXISTS Stored;
 CREATE TABLE Stored (
   id_material INT       NOT NULL
 , id_place    INT       NOT NULL
@@ -45,6 +48,8 @@ INSERT INTO Stored VALUES(1,2,'2022-10-10','','');
 INSERT INTO Stored VALUES(3,1,'2022-01-01','','');
 INSERT INTO Stored VALUES(4,4,'2022-09-05','Pierre','TD L2');
 INSERT INTO Stored VALUES(5,4,'2022-09-15','Pierre','TD L2');
+
+DROP TABLE IF EXISTS Comment;
 CREATE TABLE Comment (
   id            INT       NOT NULL
 , id_material   INT       NOT NULL
@@ -60,6 +65,8 @@ CREATE TABLE Comment (
     REFERENCES Material(id)
 );
 INSERT INTO Comment VALUES(1,1,'Marche un coup sur deux','Marie','marie.tournelle@ipno.in2p3.fr','','2022-09-30');
+
+DROP TABLE IF EXISTS Repair;
 CREATE TABLE Repair (
   id            INT
 , id_material   INT       NOT NULL
@@ -75,6 +82,8 @@ CREATE TABLE Repair (
 );
 INSERT INTO Repair VALUES(1,2,'2022-09-01',NULL,'en panne');
 INSERT INTO Repair VALUES(2,2,'2022-09-01','2022-09-10','réparé');
+
+DROP TABLE IF EXISTS Brand;
 CREATE TABLE Brand (
   id_brand    INT
 , name        CHAR(20)  NOT NULL DEFAULT ''
@@ -103,6 +112,8 @@ INSERT INTO Brand VALUES(20,'PHILIPS');
 INSERT INTO Brand VALUES(21,'SEN');
 INSERT INTO Brand VALUES(22,'IPN-SEP');
 INSERT INTO Brand VALUES(23,'TEKTRONIX');
+
+DROP TABLE IF EXISTS Type;
 CREATE TABLE Type (
   id_type     INT
 , name        CHAR(20)  NOT NULL DEFAULT ''
@@ -124,6 +135,8 @@ INSERT INTO Type VALUES(12,'',4);
 INSERT INTO Type VALUES(13,'Filters',4);
 INSERT INTO Type VALUES(14,'Amp',13);
 INSERT INTO Type VALUES(15,'SCA',4);
+
+DROP TABLE IF EXISTS Material;
 CREATE TABLE Material (
   id                 INT           NOT NULL
 , reference          CHAR(15)      NOT NULL
@@ -148,6 +161,8 @@ INSERT INTO Material VALUES(2,'RT-10-VB',3,'fonctionnel',23,NULL,NULL,2,'2022-07
 INSERT INTO Material VALUES(3,'AZER-77',15,'inconnu',5,'Un commentaire',NULL,1,'2022-07-08 17:59:38');
 INSERT INTO Material VALUES(4,'RT-2000',10,'fonctionnel',7,'','AZERTY-1234',4,'2022-07-08 17:59:38');
 INSERT INTO Material VALUES(5,'WX-CV-44',8,'défaillant',11,'','QWERTY-9876',3,'2022-07-08 17:59:38');
+
+DROP TABLE IF EXISTS user;
 CREATE TABLE user (
 id INTEGER NOT NULL,
 username VARCHAR(64),
@@ -158,10 +173,15 @@ PRIMARY KEY (id)
 INSERT INTO user VALUES(1,'antoine','antoine.perus@gmail.com','pbkdf2:sha256:260000$mEfRBJs2XzGoC9jg$99d071505e9bd88bfa7749df6f23ad1fbb2712b6750f041604004eb301f89f9f');
 INSERT INTO user VALUES(2,'marc','marc@gmail.com','pbkdf2:sha256:260000$Emor2Mujc6yPZGId$c3a3e31459ab139cf8cccc0a1b350227ae2ff32955227e36668ec0351353ac8f');
 INSERT INTO user VALUES(3,'thibaut','thibaut@gmail.com','pbkdf2:sha256:260000$wU8hvkEBzmANG6YD$b09387695327a06f7e8d6eef9a1a82ec5a474d20c402c5ac1f4a18340401499d');
+
+DROP TABLE IF EXISTS alembic_version;
 CREATE TABLE alembic_version (
 	version_num VARCHAR(32) NOT NULL, 
 	CONSTRAINT alembic_version_pkc PRIMARY KEY (version_num)
 );
+
+
+DROP VIEW IF EXISTS Type_view;
 CREATE VIEW Type_view AS
   WITH RECURSIVE Type_hierarchy AS (
     SELECT    
@@ -191,6 +211,7 @@ CREATE VIEW Type_view AS
     Type_hierarchy
   WHERE
     subtype_of IS NOT NULL;
+
 CREATE UNIQUE INDEX ix_user_email ON user (email);
 CREATE UNIQUE INDEX ix_user_username ON user (username);
 COMMIT;
