@@ -41,7 +41,7 @@ class Config():
     ELASTICSEARCH_URL = os.environ.get('ELASTICSEARCH_URL')
 
     MATERIALS_PER_PAGE = 15
-    REFERENCE_LENGTH = 100
+    TEXT_LENGTH = 100
 
     @staticmethod
     def init_app(app):  # noqa: D102

@@ -1,10 +1,10 @@
   <tr>
     <td width="200px">
       {% if title == 'Material' %}
-        {{ material.reference|truncate(reference_length, True) }}
+        {{ material.reference|truncate(text_length, True) }}
       {% else %}
         <a href="{{ url_for('main.material', id=material.id) }}">
-          {{ material.reference|truncate(reference_length, True) }}
+          {{ material.reference|truncate(text_length, True) }}
         </a>
       {% endif %}
     </td>
@@ -15,6 +15,14 @@
     <td>
       {% set id_brand = material.id_brand-1| int %}
       {{ all_brands[id_brand].name }}
+    </td>
+    <td>
+      {% if material.comment is not none %}
+        {{ material.comment|truncate(text_length, True) }}
+      {% endif %}
+    </td>
+    <td>
+      {{ material.serial_id }}
     </td>
     <td>
       {{ material.status }}
