@@ -17,6 +17,12 @@ pages:
   stage: deploy
   script:
   - mkdocs build --strict --verbose
+  only:
+    refs:
+      - merge_requests
+    changes:
+      - docs/*.md
+      - app/models.py
   artifacts:
     paths:
     - public
