@@ -445,12 +445,11 @@ class MaterialsAdminIndexView(AdminIndexView):
 
 class MaterialModelView(ModelView):
 
-    FilterEqual(Material.status, u'défaillant')
-
     column_display_pk = False
     column_sortable_list = ['reference',  ('brand', 'brand.name'), ('types', 'types.name'), ('places', 'places.room'),
                             'status',  'added_on', 'serial_id', 'comment']
     column_list = ['reference', 'brand', 'types', 'status', 'serial_id', 'comment', 'places', 'added_on']
+
     column_hide_backrefs = False
 
     form_args = {
