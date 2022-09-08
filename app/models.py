@@ -10,6 +10,7 @@ import jwt
 from flask import current_app, flash, redirect, url_for
 from flask_admin import AdminIndexView
 from flask_admin.contrib.sqla import ModelView
+from flask_admin.contrib.sqla.filters import FilterNotEqual, FilterEqual
 from flask_login import UserMixin, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy import inspect
@@ -444,10 +445,12 @@ class MaterialsAdminIndexView(AdminIndexView):
 
 class MaterialModelView(ModelView):
 
+    FilterEqual(Material.status, u'défaillant')
+
     column_display_pk = False
     column_sortable_list = ['reference',  ('brand', 'brand.name'), ('types', 'types.name'), ('places', 'places.room'),
-                            'status',  'added_on']
-    column_list = ['reference', 'brand', 'types', 'places', 'status', 'added_on']
+                            'status',  'added_on', 'serial_id', 'comment']
+    column_list = ['reference', 'brand', 'types', 'status', 'serial_id', 'comment', 'places', 'added_on']
     column_hide_backrefs = False
 
     form_args = {
