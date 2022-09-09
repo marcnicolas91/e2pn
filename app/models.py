@@ -397,16 +397,16 @@ class Material(SearchableMixin, db.Model):
         nullable=False,
         default=1
     )
-    types = db.relationship(Type, backref='materials')
+    types = db.relationship(Type)
 
-    status = db.Column(db.String(45), nullable=False, default='inconnu')
+    status = db.Column(db.String(45), nullable=False)
 
     id_brand = db.Column(
         db.Integer,
         db.ForeignKey(Brand.id_brand),
         nullable=False,
         default='')
-    brand = db.relationship(Brand, backref='materials')
+    brand = db.relationship(Brand)
 
     comment = db.Column(db.String(100), nullable=True)
     serial_id = db.Column(db.String(35), nullable=True)
@@ -416,7 +416,7 @@ class Material(SearchableMixin, db.Model):
         db.ForeignKey(Place.id),
         nullable=False,
         default='')
-    places = db.relationship(Place, backref='materials')
+    places = db.relationship(Place)
 
     added_on = db.Column(db.DateTime, nullable=False, default=datetime.now)
 
@@ -486,8 +486,8 @@ class MaterialModelView(ModelView):
 
 
 class PlaceModelView(ModelView):
-    """Customized Place View in order not to allow delete places"""
-    can_delete = False  # disable model deletion
+    """Customized Place View in order to allow delete places"""
+    can_delete = True  # enable model deletion
     column_display_pk = False
     column_hide_backrefs = True
 
@@ -498,13 +498,14 @@ class PlaceModelView(ModelView):
 class BrandModelView(ModelView):
     page_size = 10
     column_display_pk = False
-    column_hide_backrefs = False
+    column_hide_backrefs = True
 
     can_export = True
     column_searchable_list = ['name']
 
 
 class TypeModelView(ModelView):
+    can_delete = True  # enable model deletion
     column_display_pk = True
     column_hide_backrefs = True
 
