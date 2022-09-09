@@ -14,14 +14,6 @@ CREATE TABLE Place (
 , building   CHAR(10)   NOT NULL DEFAULT 'Bat.100'
 , room       CHAR(25)   NOT NULL DEFAULT 'réserve'
 , CONSTRAINT pk_place PRIMARY KEY (id)
-, CONSTRAINT ck_place_room CHECK (
-    room IN (
-      'réserve'
-    , 'réparation'
-    , 'salle de manip 1'
-    , 'salle de manip 2'
-    )
-  )
 );
 INSERT INTO Place VALUES(1,'Bat.100','réserve');
 INSERT INTO Place VALUES(2,'Bat.100','réparation');
