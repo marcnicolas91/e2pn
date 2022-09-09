@@ -486,8 +486,8 @@ class MaterialModelView(ModelView):
 
 
 class PlaceModelView(ModelView):
-    """Customized Place View in order not to allow delete places"""
-    can_delete = True  # disable model deletion
+    """Customized Place View in order to allow delete places"""
+    can_delete = True  # enable model deletion
     column_display_pk = False
     column_hide_backrefs = True
 
@@ -505,7 +505,7 @@ class BrandModelView(ModelView):
 
 
 class TypeModelView(ModelView):
-    can_delete = True  # disable model deletion
+    can_delete = True  # enable model deletion
     column_display_pk = True
     column_hide_backrefs = True
 
