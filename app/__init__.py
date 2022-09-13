@@ -28,7 +28,11 @@ login.login_view = 'auth.login'
 bootstrap = Bootstrap()  # pylint: disable=invalid-name
 mail = Mail()  # pylint: disable=invalid-name
 
-admin = Admin(name='E2PN Materials', template_mode='bootstrap3')  # pylint: disable=invalid-name
+admin = Admin(
+    name='Example: Auth',
+    base_template='my_master.html',
+    template_mode='bootstrap3'
+)
 
 
 def create_app(config_name) -> Flask:
@@ -61,7 +65,6 @@ def create_app(config_name) -> Flask:
     admin.name = "E2PN Materials - " + app.config['VERSION']
     admin.init_app(app, index_view=MaterialsAdminIndexView(), url='/')
 
-    admin.add_link(MenuLink(name='Logout', url='/auth/logout'))
     admin.add_view(MaterialModelView(Material, db.session))
     admin.add_view(BrandModelView(Brand, db.session))
     admin.add_view(TypeModelView(Type, db.session))
