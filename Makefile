@@ -1,12 +1,10 @@
 MESSAGE ?= $(shell bash -c 'read -p "Migration message: " msg; echo $$msg')
 
-ELASTICSEARCH = /usr/local/elasticsearch-7.1.0/bin/elasticsearch
-
 E2PNVM = debian@134.158.74.198
 E2PNDBDIR = /usr/local/project/e2pn/db/
 E2PNDBNAME = e2pn_from_app.db
 
-.PHONY: help run migrate upgrade db test elastic
+.PHONY: help run migrate upgrade db test
 .PHONY: check flake8 pylint mypy pytype pycycle black
 
 .DEFAULT :
@@ -18,14 +16,10 @@ help:
 	@echo " db                 edit database"
 	@echo " test               run unit tests"
 	@echo " run                run server application"
-	@echo " elastic            run elasticsearch server"
 	@echo " check              run static and coding rules checkers"
 	@echo " bddvm2local        get database file from VM with filename : ${E2PNDBNAME}"
 	@echo " bddlocal2vm        push new database file to VM"
 	@echo " poe2req            generate requirements.txt file"
-
-elastic:
-	$(ELASTICSEARCH) &>/dev/null &
 
 run:
 	flask run --reload
