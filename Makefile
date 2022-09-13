@@ -40,9 +40,9 @@ black:
 	./venv/bin/black app
 
 poe2req:
-	echo "# Generated with \
-  #  poetry export --without-hashes | sed 's/;.*$$//' >> requirements.txt \
-  " > requirements.txt
+	echo "# Generated with\n\
+#  poetry export --without-hashes | sed 's/;.*$$//' >> requirements.txt\
+" > requirements.txt
 	poetry export --without-hashes | sed "s/;.*$$//" >> requirements.txt
 
 doc:
