@@ -13,7 +13,6 @@ from flask_mail import Mail
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_admin import Admin
-from flask_admin.menu import MenuLink
 
 from config import config
 
@@ -29,7 +28,6 @@ bootstrap = Bootstrap()  # pylint: disable=invalid-name
 mail = Mail()  # pylint: disable=invalid-name
 
 admin = Admin(
-    name='Example: Auth',
     base_template='my_master.html',
     template_mode='bootstrap3'
 )
