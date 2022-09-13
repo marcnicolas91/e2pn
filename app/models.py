@@ -15,7 +15,6 @@ from flask_login import UserMixin, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy import inspect
 from app import db, login
-from app.search import add_to_index, remove_from_index, query_index
 
 
 class User(UserMixin, db.Model):
