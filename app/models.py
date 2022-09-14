@@ -15,102 +15,6 @@ from flask_login import UserMixin, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from sqlalchemy import inspect
 from app import db, login
-from app.search import add_to_index, remove_from_index, query_index
-
-
-class SearchableMixin:
-    """Act as a "glue" layer between the SQLAlchemy and Elasticsearch worlds.
-
-    All functions are class methods. Once attached to a model 'X' for example,
-    the search() method above would be invoked as X.search(), without having
-    to have an actual instance of class X.
-    When attached to a model, this will give it the ability to automatically
-    manage a full-text index associated with a SQLAlchemy model.
-    """
-
-    @classmethod
-    def search(cls, expression: str, page: int, per_page: int):
-        """Search a model expression in Elasticsearch database.
-
-        Wraps the 'query_index()' function from app/search.py to replace
-        the list of object IDs with actual objects.
-
-        Returns the query that replaces the list of IDs, and also passes through
-        the total number of search results as a second return value.
-        """
-        ids, total = query_index(cls.__tablename__, expression, page, per_page)
-        if total == 0:
-            return cls.query.filter_by(id=0), 0
-        when = []
-        for i, _ in enumerate(ids):
-            when.append((ids[i], i))
-        return cls.query.filter(cls.id.in_(ids)).order_by(
-            db.case(when, value=cls.id)), total
-
-    @classmethod
-    def before_commit(cls, session):
-        """Respond to events from SQLAlchemy, triggered before a commit takes place.
-
-        The before handler is useful because the session hasn’t been committed yet,
-        so we can look at it and figure out what objects are going to be added,
-        modified and deleted, available as
-        - session.new,
-        - session.dirty and
-        - session.deleted
-        respectively.
-        These objects are not going to be available anymore after the session is committed,
-        so we need to save them before the commit takes place.
-        We're using a session._changes dictionary to write these objects in a place that
-        is going to survive the session commit, because as soon as the session is committed
-        we will be using them to update the Elasticsearch index.
-        """
-        # pylint: disable=protected-access
-        session._changes = {
-            'add': list(session.new),
-            'update': list(session.dirty),
-            'delete': list(session.deleted)
-        }
-
-    @classmethod
-    def after_commit(cls, session):
-        """Respond to events from SQLAlchemy, triggered after a commit takes place.
-
-        When the after_commit() handler is invoked, the session has been successfully committed,
-        so this is the proper time to make changes on the Elasticsearch side. The session object
-        has the _changes variable added in before_commit(), so now we can iterate over the added,
-        modified and deleted objects and make the corresponding calls to the indexing functions
-        in app/search.py.
-        Once done we reset the _changes variable.
-        """
-        # pylint: disable=protected-access
-        for obj in session._changes['add']:
-            if isinstance(obj, SearchableMixin):
-                add_to_index(obj.__tablename__, obj)
-        for obj in session._changes['update']:
-            if isinstance(obj, SearchableMixin):
-                add_to_index(obj.__tablename__, obj)
-        for obj in session._changes['delete']:
-            if isinstance(obj, SearchableMixin):
-                remove_from_index(obj.__tablename__, obj)
-        session._changes = None
-
-    @classmethod
-    def reindex(cls):
-        """Initialize the index from all the objects currently in the database.
-
-        When the after_commit() handler is invoked, the session has been successfully committed,
-        so this is the proper time to make changes on the Elasticsearch side.
-        The session object has the _changes variable that I added in before_commit(), so now
-        we can iterate over the added, modified and deleted objects and make the corresponding
-        calls to the indexing functions in app/search.py.
-        """
-        for obj in cls.query:
-            add_to_index(cls.__tablename__, obj)
-
-
-# pylint: disable=no-member
-db.event.listen(db.session, 'before_commit', SearchableMixin.before_commit)
-db.event.listen(db.session, 'after_commit', SearchableMixin.after_commit)
 
 
 class User(UserMixin, db.Model):
@@ -193,11 +97,10 @@ def load_user(user_id):
     return User.query.get(int(user_id))
 
 
-class Place(SearchableMixin, db.Model):
-    """Define a Place with some searchable attributs."""
+class Place(db.Model):
+    """Define a Place."""
 
     __tablename__ = "Place"
-    __searchable__ = ['room']
 
     id = db.Column(db.Integer, primary_key=True)
     building = db.Column(db.String(10), nullable=False, default='Bat.100')
@@ -336,7 +239,6 @@ class Brand(db.Model):
     """
 
     __tablename__ = "Brand"
-    __searchable__ = ['name']
 
     id_brand = db.Column(db.Integer,  primary_key=True)
     name = db.Column(db.String(20), nullable=False, default='')
@@ -373,7 +275,7 @@ class Type(db.Model):
         return self.name
 
 
-class Material(SearchableMixin, db.Model):
+class Material(db.Model):
     """Define a Material with some searchable attributs.
 
     - Many to One relations:
@@ -387,7 +289,6 @@ class Material(SearchableMixin, db.Model):
     """
 
     __tablename__ = "Material"
-    __searchable__ = ['reference', 'status', 'type']
 
     id = db.Column(db.Integer, primary_key=True)
     reference = db.Column(db.String(15), nullable=False)

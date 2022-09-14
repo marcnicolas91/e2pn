@@ -9,32 +9,8 @@ from flask_login import current_user, login_required
 
 from app import db
 from app.main import main_bp
-from app.main.forms import MaterialForm, SearchForm
+from app.main.forms import MaterialForm
 from app.models import Material, Type, Brand, Place
-
-
-@main_bp.before_app_request
-def before_request():
-    """Create an instance of the search form class for an authenticated user.
-
-    Instantiate the search form in the before_request handler.
-    The @before_request decorator from Flask registers the decorated function
-    to be executed right before the view function.
-
-    We need this form object to persist until it can be rendered at the end of the request,
-    so we store it in the g container, provided by Flask. This g variable provided by Flask
-    is a place where the application can store data that needs to persist through the life
-    of a request. Here we are storing the form in g.search_form, so then when the before
-    request handler ends and Flask invokes the view function that handles the requested URL,
-    the g object is going to be the same, and will still have the form attached to it.
-
-    It’s important to note that this g variable is specific to each request and each client,
-    so even if the web server is handling multiple requests at a time for different clients,
-    we can still rely on g to work as private storage for each request, independently of what
-    goes on in other requests that are handled concurrently.
-    """
-    if current_user.is_authenticated:
-        g.search_form = SearchForm()
 
 
 @main_bp.route('/')
@@ -121,32 +97,4 @@ def materials():
         all_types=all_types,
         all_brands=all_brands,
         all_places=all_places
-    )
-
-
-@main_bp.route('/search')
-@login_required
-def search():
-    """Handle the Material search result display with pagination."""
-    text_length = current_app.config['TEXT_LENGTH']
-    if not g.search_form.validate():
-        return redirect(url_for('main.materials'))
-    page = request.args.get('page', 1, type=int)
-    _materials, total = material.search(
-        g.search_form.q.data,
-        page,
-        current_app.config['MATERIALS_PER_PAGE']
-    )
-    next_url = url_for('main.search', q=g.search_form.q.data, page=page + 1) \
-        if total > page * current_app.config['MATERIALS_PER_PAGE'] else None
-    prev_url = url_for('main.search', q=g.search_form.q.data, page=page - 1) \
-        if page > 1 else None
-
-    return render_template(
-        'search.html',
-        title='Search',
-        materials=_materials,
-        text_length=text_length,
-        next_url=next_url,
-        prev_url=prev_url
     )

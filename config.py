@@ -38,8 +38,6 @@ class Config():
     MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
     ADMINS = ['antoine.perus@ijclab.in2p3.fr']
 
-    ELASTICSEARCH_URL = os.environ.get('ELASTICSEARCH_URL')
-
     MATERIALS_PER_PAGE = 15
     TEXT_LENGTH = 100
 

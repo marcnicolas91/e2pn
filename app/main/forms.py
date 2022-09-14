@@ -98,16 +98,3 @@ class MaterialForm(FlaskForm):
     )
 
     submit = SubmitField('Submit')
-
-
-class SearchForm(FlaskForm):
-    """Create a search form."""
-
-    q = StringField('Search', validators=[DataRequired()])
-
-    def __init__(self, *args, **kwargs):  # noqa: D107
-        if 'formdata' not in kwargs:
-            kwargs['formdata'] = request.args
-        if 'csrf_enabled' not in kwargs:
-            kwargs['csrf_enabled'] = False
-        super().__init__(*args, **kwargs)
