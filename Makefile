@@ -69,7 +69,6 @@ flake8:
             ./app/auth/routes.py \
             ./app/__init__.py \
             ./app/email.py \
-            ./app/search.py \
             ./app/errors/handlers.py \
             ./app/errors/__init__.py \
             ./app/main/__init__.py \
