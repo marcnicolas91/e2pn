@@ -32,6 +32,21 @@ class Roles(db.Model):
     description = db.Column(db.String(255))
 
 
+roles_users_table = db.Table('roles_users',
+                             db.Column('users_id', db.Integer(),
+                                       db.ForeignKey('users.id')),
+                             db.Column('roles_id', db.Integer(),
+                                       db.ForeignKey('roles.id'))
+                             )
+
+
+# Define models for the users and user roles
+class Roles(db.Model):
+    id = db.Column(db.Integer(), primary_key=True)
+    name = db.Column(db.String(80), unique=True)
+    description = db.Column(db.String(255))
+
+
 class User(UserMixin, db.Model):
     """Define a User with its password management.
 
