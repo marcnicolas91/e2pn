@@ -13,7 +13,7 @@ from flask_admin.contrib.sqla import ModelView
 from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import UserMixin, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
-from sqlalchemy import inspect
+from flask_security import Security, SQLAlchemyUserDatastore
 from app import db, login
 from app.search import add_to_index, remove_from_index, query_index
 
@@ -111,6 +111,21 @@ class SearchableMixin:
 # pylint: disable=no-member
 db.event.listen(db.session, 'before_commit', SearchableMixin.before_commit)
 db.event.listen(db.session, 'after_commit', SearchableMixin.after_commit)
+
+
+roles_users_table = db.Table('roles_users',
+                             db.Column('users_id', db.Integer(),
+                                       db.ForeignKey('users.id')),
+                             db.Column('roles_id', db.Integer(),
+                                       db.ForeignKey('roles.id'))
+                             )
+
+
+# Define models for the users and user roles
+class Roles(db.Model):
+    id = db.Column(db.Integer(), primary_key=True)
+    name = db.Column(db.String(80), unique=True)
+    description = db.Column(db.String(255))
 
 
 class User(UserMixin, db.Model):
