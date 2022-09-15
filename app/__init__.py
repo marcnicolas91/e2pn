@@ -40,6 +40,7 @@ def create_app(config_name) -> Flask:
     app = Flask(__name__, instance_relative_config=False)
     app.config.from_object(config[config_name])
     config[config_name].init_app(app)
+    app.config['SECURITY_PASSWORD_SALT'] = "AZERTYSDFRT"
 
     if not app.config['SQLALCHEMY_DATABASE_URI']:
         raise ValueError("No SQLALCHEMY_DATABASE_URI set.")
@@ -55,7 +56,7 @@ def create_app(config_name) -> Flask:
     # pylint: disable=import-outside-toplevel
     from app.models import MaterialsAdminIndexView
     from app.models import Material, MaterialModelView, Brand, BrandModelView,  \
-        Type, TypeModelView, Place, PlaceModelView
+        Type, TypeModelView, Place, PlaceModelView, User, UserModelView
     admin.name = "E2PN Materials - " + app.config['VERSION']
     admin.init_app(app, index_view=MaterialsAdminIndexView(), url='/')
 
@@ -63,6 +64,8 @@ def create_app(config_name) -> Flask:
     admin.add_view(BrandModelView(Brand, db.session))
     admin.add_view(TypeModelView(Type, db.session))
     admin.add_view(PlaceModelView(Place, db.session))
+    # Add administrative views to Flask-Admin
+    admin.add_view(UserModelView(User, db.session))
 
     # Register Blueprints
     # pylint: disable=import-outside-toplevel
