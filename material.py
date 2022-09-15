@@ -2,18 +2,26 @@
 """Material entry point."""
 
 import os
+
+from flask_security import Security,  SQLAlchemyUserDatastore
+
 from app import create_app, db
 from app.models import (
     User,
     Material,
     Brand, Type,
-    Place
+    Place,
+    Role
     # Repair, Comment,
     # Stored, Place
 )
 
 
 app = create_app(os.getenv('FLASK_ENVIRONMENT') or 'default')
+
+# Setup Flask-Security
+user_datastore = SQLAlchemyUserDatastore(db, User, Role)
+security = Security(app, user_datastore)
 
 
 @app.shell_context_processor
