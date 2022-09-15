@@ -433,7 +433,8 @@ class TypeModelView(ModelView):
 class UserModelView(ModelView):
     def is_accessible(self):
         return (current_user.is_active and
-                current_user.is_authenticated and current_user.has_role('superadmin'))
+                current_user.is_authenticated and (current_user.has_role('superadmin')
+                                                   or current_user.has_role('admin')))
 
     def _handle_view(self, name):
         if not self.is_accessible():
