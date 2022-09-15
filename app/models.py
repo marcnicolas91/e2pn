@@ -11,37 +11,16 @@ from flask import current_app, flash, redirect, url_for
 from flask_admin import AdminIndexView
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.contrib.sqla.filters import BaseSQLAFilter
-from flask_login import UserMixin, current_user
+from flask_login import current_user
+from flask_security import UserMixin, RoleMixin
+
 from werkzeug.security import generate_password_hash, check_password_hash
-from flask_security import Security, SQLAlchemyUserDatastore
+
 from app import db, login
 
 
-roles_users_table = db.Table('roles_users',
-                             db.Column('users_id', db.Integer(),
-                                       db.ForeignKey('users.id')),
-                             db.Column('roles_id', db.Integer(),
-                                       db.ForeignKey('roles.id'))
-                             )
-
-
 # Define models for the users and user roles
-class Roles(db.Model):
-    id = db.Column(db.Integer(), primary_key=True)
-    name = db.Column(db.String(80), unique=True)
-    description = db.Column(db.String(255))
-
-
-roles_users_table = db.Table('roles_users',
-                             db.Column('users_id', db.Integer(),
-                                       db.ForeignKey('users.id')),
-                             db.Column('roles_id', db.Integer(),
-                                       db.ForeignKey('roles.id'))
-                             )
-
-
-# Define models for the users and user roles
-class Roles(db.Model):
+class Role(RoleMixin, db.Model):
     id = db.Column(db.Integer(), primary_key=True)
     name = db.Column(db.String(80), unique=True)
     description = db.Column(db.String(255))
@@ -59,14 +38,13 @@ class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(64), index=True, unique=True)
     email = db.Column(db.String(120), index=True, unique=True)
-    password_hash = db.Column(db.String(128))
+    password = db.Column(db.String(255))
+    active = db.Column(db.Boolean())
+
+    roles = db.relationship('Role', secondary='roles_users', backref=db.backref('users', lazy='dynamic'))
 
     def __repr__(self):  # noqa: D105
         return f"<User {self.username}>"
-
-    def set_password(self, password):
-        """Generate a password hash with a Werkzeug utility."""
-        self.password_hash = generate_password_hash(password)
 
     def check_password(self, password):
         """Check a password against its hash value using a Werkzeug utility."""
@@ -125,6 +103,13 @@ def load_user(user_id):
     so databases that use numeric IDs need to convert the string to integer.
     """
     return User.query.get(int(user_id))
+
+
+class RolesUsers(db.Model):
+    __tablename__ = 'roles_users'
+    id = db.Column(db.Integer(), primary_key=True)
+    user_id = db.Column('user_id', db.Integer(), db.ForeignKey(User.id))
+    role_id = db.Column('role_id', db.Integer(), db.ForeignKey(Role.id))
 
 
 class Place(db.Model):
@@ -442,3 +427,16 @@ class TypeModelView(ModelView):
 
     can_export = True
     column_searchable_list = ['name']
+
+
+# Create a ModelView to add to our administrative interface
+class UserModelView(ModelView):
+    def is_accessible(self):
+        return (current_user.is_active and
+                current_user.is_authenticated and current_user.has_role('superadmin'))
+
+    def _handle_view(self, name):
+        if not self.is_accessible():
+            return redirect(url_for('security.login'))
+
+    column_list = ['email', 'password']
