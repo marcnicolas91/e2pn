@@ -10,7 +10,7 @@ PRAGMA foreign_keys=OFF;
 BEGIN TRANSACTION;
 DROP TABLE IF EXISTS Place;
 CREATE TABLE Place (
-  id         INT       NOT NULL
+  id         INTEGER    NOT NULL
 , building   CHAR(10)   NOT NULL DEFAULT 'Bat.100'
 , room       CHAR(25)   NOT NULL DEFAULT 'réserve'
 , CONSTRAINT pk_place PRIMARY KEY (id)
@@ -22,7 +22,7 @@ INSERT INTO Place VALUES(4,'Bat.100','salle de manip 2');
 
 DROP TABLE IF EXISTS Stored;
 CREATE TABLE Stored (
-  id_material INT       NOT NULL
+  id_material INTEGER   NOT NULL
 , id_place    INT       NOT NULL
 , booked_on   DATE      NOT NULL
 , who         CHAR(25)
@@ -43,7 +43,7 @@ INSERT INTO Stored VALUES(5,4,'2022-09-15','Pierre','TD L2');
 
 DROP TABLE IF EXISTS Comment;
 CREATE TABLE Comment (
-  id            INT       NOT NULL
+  id            INTEGER   NOT NULL
 , id_material   INT       NOT NULL
 , comment_txt   TEXT      NOT NULL
 , ens_name      CHAR(25)
@@ -60,7 +60,7 @@ INSERT INTO Comment VALUES(1,1,'Marche un coup sur deux','Marie','marie.tournell
 
 DROP TABLE IF EXISTS Repair;
 CREATE TABLE Repair (
-  id            INT
+  id            INTEGER
 , id_material   INT       NOT NULL
 , added         DATE      NOT NULL DEFAULT '2022-01-01'
 , repaired      DATE      NULL
@@ -77,7 +77,7 @@ INSERT INTO Repair VALUES(2,2,'2022-09-01','2022-09-10','réparé');
 
 DROP TABLE IF EXISTS Brand;
 CREATE TABLE Brand (
-  id_brand    INT
+  id_brand    INTEGER
 , name        CHAR(20)  NOT NULL DEFAULT ''
 , CONSTRAINT pk_brand PRIMARY KEY (id_brand)
 );
@@ -105,9 +105,32 @@ INSERT INTO Brand VALUES(21,'SEN');
 INSERT INTO Brand VALUES(22,'IPN-SEP');
 INSERT INTO Brand VALUES(23,'TEKTRONIX');
 
+DROP TABLE IF EXISTS Role;
+CREATE TABLE Role (
+	id          INTEGER PRIMARY KEY AUTOINCREMENT,
+	name	    VARCHAR(50),
+	description	VARCHAR(255)
+);
+
+INSERT INTO Role VALUES (1,'superadmin',NULL);
+INSERT INTO Role VALUES  (2,'admin',NULL);
+INSERT INTO Role VALUES  (3,'enseignant',NULL);
+
+CREATE TABLE IF NOT EXISTS roles_users (
+	id      	INTEGER PRIMARY KEY AUTOINCREMENT,
+	user_id 	INT,
+	role_id 	INT,
+	FOREIGN KEY("user_id") REFERENCES "user"("id"),
+	FOREIGN KEY("role_id") REFERENCES "Role"("id")
+);
+
+INSERT INTO roles_users VALUES (1,1,2);
+INSERT INTO roles_users VALUES  (2,2,2);
+INSERT INTO roles_users VALUES  (3,3,1);
+
 DROP TABLE IF EXISTS Type;
 CREATE TABLE Type (
-  id_type     INT
+  id_type     INTEGER
 , name        CHAR(20)  NOT NULL DEFAULT ''
 , subtype_of  INT
 , CONSTRAINT pk_type PRIMARY KEY (id_type)
@@ -159,12 +182,17 @@ CREATE TABLE user (
 id INTEGER NOT NULL,
 username VARCHAR(64),
 email VARCHAR(120),
-password_hash VARCHAR(128),
-PRIMARY KEY (id)
+role_id INT,
+password VARCHAR(255),
+active BOOLEAN,
+PRIMARY KEY (id),
+, CONSTRAINT fk_role_user
+    FOREIGN KEY (role_id)
+    REFERENCES Role(id)
 );
-INSERT INTO user VALUES(1,'antoine','antoine.perus@gmail.com','pbkdf2:sha256:260000$mEfRBJs2XzGoC9jg$99d071505e9bd88bfa7749df6f23ad1fbb2712b6750f041604004eb301f89f9f');
-INSERT INTO user VALUES(2,'marc','marc@gmail.com','pbkdf2:sha256:260000$Emor2Mujc6yPZGId$c3a3e31459ab139cf8cccc0a1b350227ae2ff32955227e36668ec0351353ac8f');
-INSERT INTO user VALUES(3,'thibaut','thibaut@gmail.com','pbkdf2:sha256:260000$wU8hvkEBzmANG6YD$b09387695327a06f7e8d6eef9a1a82ec5a474d20c402c5ac1f4a18340401499d');
+INSERT INTO user VALUES(1,'antoine','antoine.perus@gmail.com',2,'antoine4pwd',1);
+INSERT INTO user VALUES(2,'marc','marc@gmail.com',2,'marc4pwd',1);
+INSERT INTO user VALUES(3,'thibaut','thibaut@gmail.com',1,'thibaut4pwd',1);
 
 DROP TABLE IF EXISTS alembic_version;
 CREATE TABLE alembic_version (
