@@ -4,19 +4,32 @@
 
 {% block app_content %}
     <h1>Sign In</h1>
-<form action="/login" method="POST" name="login_user_form">
-  <input id="next" name="next" type="hidden" value="/index">
-  <input id="csrf_token" name="csrf_token" type="hidden" value="ImQ0Mzc5MWRkMTgxMjlhMGViODg1NTQ3YjUwYzIyNDFjNWUwNzZjZDAi.YyQ29Q.WksqXlRlQIT2_6VocL_aVMbWcsc">
+   <form action="/login" method="POST" name="login_user_form">
+  <input id="next" name="next" type="hidden" value="/">
+<input id="csrf_token" name="csrf_token" type="hidden" value="ImMzYzQ5OWE4NDI5ODdhYzUyYTAxYTg0YjMzNTM3Y2Q3NjRhZWQzYzYi.YyRqIQ.ZntgAxoLuku1E5KyBBMnA9LeUPI">
+
   <p>
     <label for="email">Email Address</label> <input id="email" name="email" required="" type="text" value="">
+
   </p>
+
+
   <p>
     <label for="password">Password</label> <input id="password" name="password" required="" type="password" value="">
+
   </p>
+
+
   <p>
     <label for="remember">Remember Me</label> <input id="remember" name="remember" type="checkbox" value="y">
+
   </p>
-  <p><input id="next" name="next" type="hidden" value="/index"></p>
+
+
+  <p><input id="next" name="next" type="hidden" value="/"></p>
+
+
   <p><input id="submit" name="submit" type="submit" value="Login"></p>
+
 </form>
 {% endblock %}
