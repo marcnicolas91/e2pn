@@ -41,8 +41,6 @@ def create_app(config_name) -> Flask:
     """
     app = Flask(__name__, instance_relative_config=False)
 
-    csrf = CSRFProtect()
-    csrf.init_app(app)
     app.config.from_object(config[config_name])
     config[config_name].init_app(app)
     app.config['SECURITY_PASSWORD_SALT'] = "AZERTYSDFRT"
@@ -54,6 +52,8 @@ def create_app(config_name) -> Flask:
     # Initialize Plugins
     db.init_app(app)
     migrate.init_app(app, db)
+    csrf = CSRFProtect()
+    csrf.init_app(app)
     login.init_app(app)
     bootstrap.init_app(app)
     mail.init_app(app)
