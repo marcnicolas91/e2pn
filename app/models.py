@@ -414,7 +414,7 @@ class MaterialModelView(ModelView):
             self.can_export = False
             self.can_create = False
             self.can_delete = False
-            self.can_edit = False
+            self.can_edit = True
 
 
 class PlaceModelView(ModelView):
