@@ -14,7 +14,7 @@ from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import current_user
 from flask_security import UserMixin, RoleMixin
 
-from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.security import check_password_hash
 
 from app import db, login
 
@@ -24,6 +24,9 @@ class Role(RoleMixin, db.Model):
     id = db.Column(db.Integer(), primary_key=True)
     name = db.Column(db.String(80), unique=True)
     description = db.Column(db.String(255))
+
+    def __str__(self):
+        return self.name
 
 
 class User(UserMixin, db.Model):
@@ -400,6 +403,19 @@ class MaterialModelView(ModelView):
                     'types.name',
                     'places',)
 
+    def _handle_view(self, name, **kwargs):
+
+        if current_user.has_role('superadmin'):
+            self.can_export = True
+            self.can_create = True
+            self.can_delete = True
+            self.can_edit = True
+        else:
+            self.can_export = False
+            self.can_create = False
+            self.can_delete = False
+            self.can_edit = False
+
 
 class PlaceModelView(ModelView):
     """Customized Place View in order to allow delete places"""
@@ -410,6 +426,12 @@ class PlaceModelView(ModelView):
     can_export = True
     column_searchable_list = ['room']
 
+    def is_accessible(self):
+        return (current_user.is_active and
+                current_user.is_authenticated and
+                (current_user.has_role('superadmin')) or
+                (current_user.has_role('admin')))
+
 
 class BrandModelView(ModelView):
     page_size = 10
@@ -418,6 +440,12 @@ class BrandModelView(ModelView):
 
     can_export = True
     column_searchable_list = ['name']
+
+    def is_accessible(self):
+        return (current_user.is_active and
+                current_user.is_authenticated and
+                (current_user.has_role('superadmin')) or
+                (current_user.has_role('admin')))
 
 
 class TypeModelView(ModelView):
@@ -428,16 +456,33 @@ class TypeModelView(ModelView):
     can_export = True
     column_searchable_list = ['name']
 
+    def is_accessible(self):
+        return (current_user.is_active and
+                current_user.is_authenticated and
+                (current_user.has_role('superadmin')) or
+                (current_user.has_role('admin')))
+
 
 # Create a ModelView to add to our administrative interface
 class UserModelView(ModelView):
+
     def is_accessible(self):
         return (current_user.is_active and
-                current_user.is_authenticated and (current_user.has_role('superadmin')
-                                                   or current_user.has_role('admin')))
+                current_user.is_authenticated and
+                (current_user.has_role('superadmin')) or
+                (current_user.has_role('admin')))
 
-    def _handle_view(self, name):
-        if not self.is_accessible():
-            return redirect(url_for('security.login'))
+    def _handle_view(self, name, **kwargs):
 
-    column_list = ['email', 'password']
+        if current_user.has_role('superadmin'):
+            self.can_export = True
+            self.can_create = True
+            self.can_delete = True
+            self.can_edit = True
+            self.column_choices = ["username", "email"]
+        else:
+            self.can_export = False
+            self.can_create = False
+            self.can_delete = False
+            self.can_edit = False
+            self.column_choices = ["username"]
