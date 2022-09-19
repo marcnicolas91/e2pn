@@ -4,9 +4,10 @@
 
 {% block app_content %}
     <h1>Sign In</h1>
-   <form action="/login" method="POST" name="login_user_form">
+
+<form action="/login" method="POST" name="login_user_form">
   <input id="next" name="next" type="hidden" value="/">
-<input id="csrf_token" name="csrf_token" type="hidden" value="ImMzYzQ5OWE4NDI5ODdhYzUyYTAxYTg0YjMzNTM3Y2Q3NjRhZWQzYzYi.YyRqIQ.ZntgAxoLuku1E5KyBBMnA9LeUPI">
+<input id="csrf_token" name="csrf_token" type="hidden" value="{{ csrf_token()  }}">
 
   <p>
     <label for="email">Email Address</label> <input id="email" name="email" required="" type="text" value="">

@@ -13,6 +13,8 @@ from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_admin import Admin
 
+from flask_wtf.csrf import CSRFProtect
+
 from config import config
 
 # Globally accessible libraries
@@ -38,6 +40,9 @@ def create_app(config_name) -> Flask:
     :return: a Flask object
     """
     app = Flask(__name__, instance_relative_config=False)
+
+    csrf = CSRFProtect()
+    csrf.init_app(app)
     app.config.from_object(config[config_name])
     config[config_name].init_app(app)
     app.config['SECURITY_PASSWORD_SALT'] = "AZERTYSDFRT"
