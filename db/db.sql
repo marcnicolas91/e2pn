@@ -117,15 +117,17 @@ INSERT INTO Role VALUES  (2,'admin',NULL);
 INSERT INTO Role VALUES  (3,'enseignant',NULL);
 
 CREATE TABLE IF NOT EXISTS roles_users (
-	id      	INTEGER PRIMARY KEY AUTOINCREMENT,
-	user_id 	INT,
-	role_id 	INT,
-	FOREIGN KEY("user_id") REFERENCES "user"("id"),
-	FOREIGN KEY("role_id") REFERENCES "Role"("id")
+  id      	INTEGER PRIMARY KEY AUTOINCREMENT
+, user_id 	INT
+, role_id 	INT
+, FOREIGN KEY("user_id") REFERENCES "user"("id")
+, FOREIGN KEY("role_id") REFERENCES "Role"("id")
+, CONSTRAINT fk_roles_users_user FOREIGN KEY("user_id") REFERENCES "User"("id")
+, CONSTRAINT fk_roles_users_role FOREIGN KEY("role_id") REFERENCES "Role"("id")
 );
 
 INSERT INTO roles_users VALUES (1,1,2);
-INSERT INTO roles_users VALUES  (2,2,2);
+INSERT INTO roles_users VALUES  (2,2,1);
 INSERT INTO roles_users VALUES  (3,3,1);
 
 DROP TABLE IF EXISTS Type;
@@ -179,20 +181,20 @@ INSERT INTO Material VALUES(5,'WX-CV-44',8,'défaillant',11,'','QWERTY-9876',3,'
 
 DROP TABLE IF EXISTS user;
 CREATE TABLE user (
-id INTEGER NOT NULL,
-username VARCHAR(64),
-email VARCHAR(120),
-role_id INT,
-password VARCHAR(255),
-active BOOLEAN,
-PRIMARY KEY (id),
+  id INTEGER NOT NULL
+, username VARCHAR(64)
+, email VARCHAR(120)
+, role_id INT
+, password VARCHAR(255)
+, active BOOLEAN
+, PRIMARY KEY (id)
 , CONSTRAINT fk_role_user
     FOREIGN KEY (role_id)
     REFERENCES Role(id)
 );
-INSERT INTO user VALUES(1,'antoine','antoine.perus@gmail.com',2,'antoine4pwd',1);
-INSERT INTO user VALUES(2,'marc','marc@gmail.com',2,'marc4pwd',1);
-INSERT INTO user VALUES(3,'thibaut','thibaut@gmail.com',1,'thibaut4pwd',1);
+INSERT INTO user VALUES(1,'antoine','antoine.perus@gmail.com',2,'$2b$12$0YAVQI.lBHBB9wPXI0Y6DOOKm/Yrt7NKTXVsAEld1mYDCOpU5cG.q',1);
+INSERT INTO user VALUES(2,'marc','marc@gmail.com',2,'$2b$12$7pYNMD78/utxQbhExuaUQe.56PEGHnzEXICodAtwy7tc3lSqL/QB2',1);
+INSERT INTO user VALUES(3,'thibaut','thibaut@gmail.com',1,'$2b$12$JfiQMY8e2.nIDDKV3rKKfuSNufE1AdatD2MaBTUY1gjcADJZZoFwa',1);
 
 DROP TABLE IF EXISTS alembic_version;
 CREATE TABLE alembic_version (
