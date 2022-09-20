@@ -11,10 +11,22 @@ from flask import current_app, flash, redirect, url_for
 from flask_admin import AdminIndexView
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.contrib.sqla.filters import BaseSQLAFilter
-from flask_login import UserMixin, current_user
-from werkzeug.security import generate_password_hash, check_password_hash
-from sqlalchemy import inspect
+from flask_login import current_user
+from flask_security import UserMixin, RoleMixin
+
+from werkzeug.security import check_password_hash
+
 from app import db, login
+
+
+# Define models for the users and user roles
+class Role(RoleMixin, db.Model):
+    id = db.Column(db.Integer(), primary_key=True)
+    name = db.Column(db.String(80), unique=True)
+    description = db.Column(db.String(255))
+
+    def __str__(self):
+        return self.name
 
 
 class User(UserMixin, db.Model):
@@ -29,14 +41,13 @@ class User(UserMixin, db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(64), index=True, unique=True)
     email = db.Column(db.String(120), index=True, unique=True)
-    password_hash = db.Column(db.String(128))
+    password = db.Column(db.String(255))
+    active = db.Column(db.Boolean())
+
+    roles = db.relationship('Role', secondary='roles_users', backref=db.backref('users', lazy='dynamic'))
 
     def __repr__(self):  # noqa: D105
         return f"<User {self.username}>"
-
-    def set_password(self, password):
-        """Generate a password hash with a Werkzeug utility."""
-        self.password_hash = generate_password_hash(password)
 
     def check_password(self, password):
         """Check a password against its hash value using a Werkzeug utility."""
@@ -95,6 +106,13 @@ def load_user(user_id):
     so databases that use numeric IDs need to convert the string to integer.
     """
     return User.query.get(int(user_id))
+
+
+class RolesUsers(db.Model):
+    __tablename__ = 'roles_users'
+    id = db.Column(db.Integer(), primary_key=True)
+    user_id = db.Column('user_id', db.Integer(), db.ForeignKey(User.id))
+    role_id = db.Column('role_id', db.Integer(), db.ForeignKey(Role.id))
 
 
 class Place(db.Model):
@@ -385,6 +403,19 @@ class MaterialModelView(ModelView):
                     'types.name',
                     'places',)
 
+    def _handle_view(self, name, **kwargs):
+
+        if current_user.has_role('superadmin'):
+            self.can_export = True
+            self.can_create = True
+            self.can_delete = True
+            self.can_edit = True
+        else:
+            self.can_export = False
+            self.can_create = False
+            self.can_delete = False
+            self.can_edit = True
+
 
 class PlaceModelView(ModelView):
     """Customized Place View in order to allow delete places"""
@@ -395,6 +426,12 @@ class PlaceModelView(ModelView):
     can_export = True
     column_searchable_list = ['room']
 
+    def is_accessible(self):
+        return (current_user.is_active and
+                current_user.is_authenticated and
+                (current_user.has_role('superadmin')) or
+                (current_user.has_role('admin')))
+
 
 class BrandModelView(ModelView):
     page_size = 10
@@ -404,6 +441,12 @@ class BrandModelView(ModelView):
     can_export = True
     column_searchable_list = ['name']
 
+    def is_accessible(self):
+        return (current_user.is_active and
+                current_user.is_authenticated and
+                (current_user.has_role('superadmin')) or
+                (current_user.has_role('admin')))
+
 
 class TypeModelView(ModelView):
     can_delete = True  # enable model deletion
@@ -412,3 +455,34 @@ class TypeModelView(ModelView):
 
     can_export = True
     column_searchable_list = ['name']
+
+    def is_accessible(self):
+        return (current_user.is_active and
+                current_user.is_authenticated and
+                (current_user.has_role('superadmin')) or
+                (current_user.has_role('admin')))
+
+
+# Create a ModelView to add to our administrative interface
+class UserModelView(ModelView):
+
+    def is_accessible(self):
+        return (current_user.is_active and
+                current_user.is_authenticated and
+                (current_user.has_role('superadmin')) or
+                (current_user.has_role('admin')))
+
+    def _handle_view(self, name, **kwargs):
+
+        if current_user.has_role('superadmin'):
+            self.can_export = True
+            self.can_create = True
+            self.can_delete = True
+            self.can_edit = True
+            self.column_choices = ["username", "email"]
+        else:
+            self.can_export = False
+            self.can_create = False
+            self.can_delete = False
+            self.can_edit = False
+            self.column_choices = ["username"]

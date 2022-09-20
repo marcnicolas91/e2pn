@@ -13,6 +13,8 @@ from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_admin import Admin
 
+from flask_wtf.csrf import CSRFProtect
+
 from config import config
 
 # Globally accessible libraries
@@ -38,8 +40,11 @@ def create_app(config_name) -> Flask:
     :return: a Flask object
     """
     app = Flask(__name__, instance_relative_config=False)
+
     app.config.from_object(config[config_name])
     config[config_name].init_app(app)
+    app.config['SECURITY_PASSWORD_SALT'] = "AZERTYSDFRT"
+    app.config['SECURITY_LOGIN_USER_TEMPLATE'] = "auth/login.html"
 
     if not app.config['SQLALCHEMY_DATABASE_URI']:
         raise ValueError("No SQLALCHEMY_DATABASE_URI set.")
@@ -47,6 +52,8 @@ def create_app(config_name) -> Flask:
     # Initialize Plugins
     db.init_app(app)
     migrate.init_app(app, db)
+    csrf = CSRFProtect()
+    csrf.init_app(app)
     login.init_app(app)
     bootstrap.init_app(app)
     mail.init_app(app)
@@ -55,7 +62,7 @@ def create_app(config_name) -> Flask:
     # pylint: disable=import-outside-toplevel
     from app.models import MaterialsAdminIndexView
     from app.models import Material, MaterialModelView, Brand, BrandModelView,  \
-        Type, TypeModelView, Place, PlaceModelView
+        Type, TypeModelView, Place, PlaceModelView, User, UserModelView
     admin.name = "E2PN Materials - " + app.config['VERSION']
     admin.init_app(app, index_view=MaterialsAdminIndexView(), url='/')
 
@@ -63,6 +70,8 @@ def create_app(config_name) -> Flask:
     admin.add_view(BrandModelView(Brand, db.session))
     admin.add_view(TypeModelView(Type, db.session))
     admin.add_view(PlaceModelView(Place, db.session))
+    # Add administrative views to Flask-Admin
+    admin.add_view(UserModelView(User, db.session))
 
     # Register Blueprints
     # pylint: disable=import-outside-toplevel
