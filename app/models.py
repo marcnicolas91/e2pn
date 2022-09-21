@@ -318,7 +318,7 @@ class Material(db.Model):
     )
     types = db.relationship(Type)
 
-    status = db.Column(db.String(45), nullable=False)
+    status = db.Column(db.Enum('fonctionnel', 'inconnu', 'défectueux', 'défaillant', name='status'))
 
     id_brand = db.Column(
         db.Integer,
