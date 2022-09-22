@@ -18,7 +18,7 @@ from app.models import Material, Type, Brand, Place
 @login_required
 def index():
     """Manage the default URLs."""
-    return redirect(url_for('main.materials'))
+    return redirect(url_for('admin.index'))
 
 
 @main_bp.route('/material/new', methods=['GET', 'POST'])
@@ -43,7 +43,7 @@ def new_material():
         db.session.commit()
         flash('A new material is now in database!')
         return redirect(url_for('main.materials'))
-    return render_template('new_material.html', title='New Material', form=form)
+    return render_template('.new_material.html', title='New Material', form=form)
 
 
 @main_bp.route('/material/<path:id>')
@@ -57,7 +57,7 @@ def material(id):  # pylint: disable=redefined-builtin, invalid-name
     all_places = db.session.query(Place.id, Place.room, Place.building).all()
 
     return render_template(
-        'material.html',
+        '.material.html',
         title='Material',
         material=_material,
         text_length=reference_max_length,
@@ -88,7 +88,7 @@ def materials():
         if _materials.has_prev else None
 
     return render_template(
-        'materials.html',
+        '.materials.html',
         title='Materials',
         materials=_materials.items,
         text_length=text_length,
