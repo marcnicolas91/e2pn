@@ -7,8 +7,8 @@
 --   ENUM plutôt que CHECK (accepté mais non utilisé par MySQL)
 -- 
 -- -----------------------------------------------------
-CREATE SCHEMA IF NOT EXISTS E2PN DEFAULT CHARACTER SET utf8 ;
-USE E2PN ;
+-- CREATE SCHEMA IF NOT EXISTS E2PN DEFAULT CHARACTER SET utf8;
+-- USE E2PN;
 
 -- -----------------------------------------------------
 -- Table E2PN.User
@@ -28,16 +28,31 @@ DROP TABLE IF EXISTS User;
 -- );
 
 -- Créée ainsi, l'appli fonctionne
-CREATE TABLE User (
-  id            INTEGER NOT NULL,
-  username      VARCHAR(64),
-  email         VARCHAR(120),
-  password_hash VARCHAR(128),
-  PRIMARY KEY (id)
-  );
+CREATE TABLE user (
+  id INTEGER NOT NULL
+, username VARCHAR(64)
+, email VARCHAR(120)
+, role_id INT
+, password VARCHAR(255)
+, active BOOLEAN
+, PRIMARY KEY (id)
+, CONSTRAINT fk_role_user
+    FOREIGN KEY (role_id)
+    REFERENCES Role(id)
+);
 CREATE UNIQUE INDEX ix_user_email ON user (email);
 CREATE UNIQUE INDEX ix_user_username ON user (username);
 
+
+-- -----------------------------------------------------
+-- Table E2PN.Material
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS "roles_users";
+CREATE TABLE "roles_users" (
+  id INTEGER NOT NULL
+, user_id INT
+, role_id INT
+);
 
 -- -----------------------------------------------------
 -- Table E2PN.Material
@@ -46,25 +61,45 @@ CREATE UNIQUE INDEX ix_user_username ON user (username);
 -- association will be implemented.
 -- -----------------------------------------------------
 DROP TABLE IF EXISTS Material;
-CREATE TABLE IF NOT EXISTS Material (
-  id                 INT         NOT NULL
-, reference          CHAR(15)    NOT NULL
-, type               INT         NOT NULL  DEFAULT 1
-, status             VARCHAR(45) NOT NULL  DEFAULT 'inconnu'
-, id_brand           INT         NULL
-, id_place           INT         NULL
-, added_on           DATETIME    NOT NULL  DEFAULT CURRENT_TIMESTAMP
+CREATE TABLE Material (
+	id	INTEGER NOT NULL
+,	reference	CHAR(15) NOT NULL
+,	type	INT NOT NULL DEFAULT 1
+,	status	VARCHAR(45) NOT NULL DEFAULT 'inconnu'
+,	id_brand	INT
+,	comment	VARCHAR(150)
+,	serial_id	CHAR(35)
+,	added_on	DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+,   inventory_date VARCHAR(15)
+,	id_status	INT
+,	id_owner	INT
+,	id_place	INT
+,	model	VARCHAR(15)
 
-, CONSTRAINT pk_material PRIMARY KEY (id)
-, CONSTRAINT fk_material_type
-    FOREIGN KEY (type) 
-    REFERENCES Type(id_type)
-, CONSTRAINT fk_material_brand
-    FOREIGN KEY (id_brand) 
-    REFERENCES Brand(id_brand)
-, CONSTRAINT ck_status CHECK (status IN ('inconnu', 'défectueux', 'défaillant', 'fonctionnel'))
+,	CONSTRAINT ck_status CHECK(status IN ('inconnu','défectueux','défaillant','fonctionnel'))
+,	CONSTRAINT fk_material_brand
+        FOREIGN KEY(id_brand)
+        REFERENCES Brand(id_brand)
+,	CONSTRAINT fk_material_type
+        FOREIGN KEY(type)
+        REFERENCES Type(id_type)
+,	CONSTRAINT fk_material_place
+        FOREIGN KEY(id_place)
+        REFERENCES Place(id)
+,	CONSTRAINT fk_material_owner
+        FOREIGN KEY(id_owner)
+        REFERENCES Owner(id_owner)
+	CONSTRAINT pk_material PRIMARY KEY(id)
 );
 
+-- -----------------------------------------------------
+-- Table E2PN.Owner
+-- -----------------------------------------------------
+DROP TABLE IF EXISTS Owner;
+CREATE TABLE Owner (
+	id_owner	INTEGER PRIMARY KEY AUTOINCREMENT
+,	name	VARCHAR(15)
+);
 
 -- -----------------------------------------------------
 -- Table E2PN.Place
