@@ -353,8 +353,8 @@ class Material(db.Model):
     )
     owner = db.relationship(Owner)
 
-    added_on = db.Column(db.DateTime, nullable=False, default=datetime.now)
     inventory_date = db.Column(db.String(15))
+    added_on = db.Column(db.DateTime, nullable=False, default=datetime.now)
     # repairs = db.relationship('Repair', back_populates='material')
     # comments = db.relationship('Comment', back_populates='material')
 
