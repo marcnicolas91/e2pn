@@ -29,12 +29,12 @@ DROP TABLE IF EXISTS User;
 
 -- Créée ainsi, l'appli fonctionne
 CREATE TABLE user (
-  id INTEGER NOT NULL
-, username VARCHAR(64)
-, email VARCHAR(120)
-, role_id INT
-, password VARCHAR(255)
-, active BOOLEAN
+  id 		INTEGER NOT NULL
+, username 	VARCHAR(64)
+, email 	VARCHAR(120)
+, role_id 	INT
+, password	VARCHAR(255)
+, active 	BOOLEAN
 , PRIMARY KEY (id)
 , CONSTRAINT fk_role_user
     FOREIGN KEY (role_id)
@@ -49,9 +49,9 @@ CREATE UNIQUE INDEX ix_user_username ON user (username);
 -- -----------------------------------------------------
 DROP TABLE IF EXISTS "roles_users";
 CREATE TABLE "roles_users" (
-  id INTEGER NOT NULL
-, user_id INT
-, role_id INT
+  id		INTEGER NOT NULL
+, user_id	INT
+, role_id 	INT
 );
 
 -- -----------------------------------------------------
@@ -62,34 +62,34 @@ CREATE TABLE "roles_users" (
 -- -----------------------------------------------------
 DROP TABLE IF EXISTS Material;
 CREATE TABLE Material (
-	id	INTEGER NOT NULL
-,	reference	CHAR(15) NOT NULL
-,	type	INT NOT NULL DEFAULT 1
-,	status	VARCHAR(45) NOT NULL DEFAULT 'inconnu'
-,	id_brand	INT
-,	comment	VARCHAR(150)
-,	serial_id	CHAR(35)
-,	added_on	DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-,   inventory_date VARCHAR(15)
-,	id_status	INT
-,	id_owner	INT
-,	id_place	INT
-,	model	VARCHAR(15)
+  id			INTEGER NOT NULL
+, reference		CHAR(15) NOT NULL
+, type			INT NOT NULL DEFAULT 1
+, status		VARCHAR(45) NOT NULL DEFAULT 'inconnu'
+, id_brand		INT
+, comment		VARCHAR(150)
+, serial_id		CHAR(35)
+, added_on		DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+, inventory_date	VARCHAR(15)
+, id_status		INT
+, id_owner		INT
+, id_place		INT
+, model		VARCHAR(15)
 
-,	CONSTRAINT ck_status CHECK(status IN ('inconnu','défectueux','défaillant','fonctionnel'))
-,	CONSTRAINT fk_material_brand
-        FOREIGN KEY(id_brand)
+, CONSTRAINT ck_status CHECK(status IN ('inconnu','défectueux','défaillant','fonctionnel'))
+, CONSTRAINT fk_material_brand
+  	FOREIGN KEY(id_brand)
         REFERENCES Brand(id_brand)
-,	CONSTRAINT fk_material_type
+, CONSTRAINT fk_material_type
         FOREIGN KEY(type)
         REFERENCES Type(id_type)
-,	CONSTRAINT fk_material_place
+, CONSTRAINT fk_material_place
         FOREIGN KEY(id_place)
         REFERENCES Place(id)
-,	CONSTRAINT fk_material_owner
+, CONSTRAINT fk_material_owner
         FOREIGN KEY(id_owner)
         REFERENCES Owner(id_owner)
-	CONSTRAINT pk_material PRIMARY KEY(id)
+  CONSTRAINT pk_material PRIMARY KEY(id)
 );
 
 -- -----------------------------------------------------
@@ -98,7 +98,7 @@ CREATE TABLE Material (
 DROP TABLE IF EXISTS Owner;
 CREATE TABLE Owner (
 	id_owner	INTEGER PRIMARY KEY AUTOINCREMENT
-,	name	VARCHAR(15)
+,	name		VARCHAR(15)
 );
 
 -- -----------------------------------------------------
