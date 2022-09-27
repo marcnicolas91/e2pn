@@ -21,6 +21,7 @@ from app import db, login
 
 # Define models for the users and user roles
 class Role(RoleMixin, db.Model):
+    __tablename__ = "Role"
     id = db.Column(db.Integer(), primary_key=True)
     name = db.Column(db.String(80), unique=True)
     description = db.Column(db.String(255))
@@ -113,6 +114,15 @@ class RolesUsers(db.Model):
     id = db.Column(db.Integer(), primary_key=True)
     user_id = db.Column('user_id', db.Integer(), db.ForeignKey(User.id))
     role_id = db.Column('role_id', db.Integer(), db.ForeignKey(Role.id))
+
+
+class Owner(db.Model):
+    __tablename__ = 'Owner'
+    id_owner = db.Column(db.Integer(), primary_key=True)
+    name = db.Column(db.String(15))
+
+    def __str__(self):
+        return self.name
 
 
 class Place(db.Model):
@@ -317,7 +327,7 @@ class Material(db.Model):
         default=1
     )
     types = db.relationship(Type)
-
+    model = db.Column(db.String(15))
     status = db.Column(db.Enum('fonctionnel', 'inconnu', 'défectueux', 'défaillant', name='status'))
 
     id_brand = db.Column(
@@ -337,8 +347,14 @@ class Material(db.Model):
         default='')
     places = db.relationship(Place)
 
-    added_on = db.Column(db.DateTime, nullable=False, default=datetime.now)
+    id_owner = db.Column(
+        db.Integer,
+        db.ForeignKey(Owner.id_owner),
+    )
+    owner = db.relationship(Owner)
 
+    inventory_date = db.Column(db.String(15))
+    added_on = db.Column(db.DateTime, nullable=False, default=datetime.now)
     # repairs = db.relationship('Repair', back_populates='material')
     # comments = db.relationship('Comment', back_populates='material')
 
@@ -376,9 +392,11 @@ class MaterialsAdminIndexView(AdminIndexView):
 class MaterialModelView(ModelView):
 
     column_display_pk = False
-    column_sortable_list = ['reference',  ('brand', 'brand.name'), ('types', 'types.name'), ('places', 'places.room'),
-                            'status',  'added_on', 'serial_id', 'comment']
-    column_list = ['reference', 'brand', 'types', 'status', 'serial_id', 'comment', 'places', 'added_on']
+    column_sortable_list = ['reference',  ('brand', 'brand.name'), ('types', 'types.name'), 'model',
+                            ('places', 'places.room'), 'status',  'added_on', 'serial_id', 'comment',
+                            'inventory_date', ('owner', 'owner.name')]
+    column_list = ['reference', 'brand', 'types', 'model', 'status', 'serial_id', 'comment', 'places', 'added_on',
+                   'inventory_date', 'owner']
 
     column_hide_backrefs = False
 
@@ -451,6 +469,21 @@ class BrandModelView(ModelView):
 class TypeModelView(ModelView):
     can_delete = True  # enable model deletion
     column_display_pk = True
+    column_hide_backrefs = True
+
+    can_export = True
+    column_searchable_list = ['name']
+
+    def is_accessible(self):
+        return (current_user.is_active and
+                current_user.is_authenticated and
+                (current_user.has_role('superadmin')) or
+                (current_user.has_role('admin')))
+
+
+class OwnerModelView(ModelView):
+    can_delete = True  # enable model deletion
+    column_display_pk = False
     column_hide_backrefs = True
 
     can_export = True
