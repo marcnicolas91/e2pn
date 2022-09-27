@@ -327,7 +327,7 @@ class Material(db.Model):
         default=1
     )
     types = db.relationship(Type)
-
+    model = db.Column(db.String(15))
     status = db.Column(db.Enum('fonctionnel', 'inconnu', 'défectueux', 'défaillant', name='status'))
 
     id_brand = db.Column(
@@ -392,9 +392,10 @@ class MaterialsAdminIndexView(AdminIndexView):
 class MaterialModelView(ModelView):
 
     column_display_pk = False
-    column_sortable_list = ['reference',  ('brand', 'brand.name'), ('types', 'types.name'), ('places', 'places.room'),
-                            'status',  'added_on', 'serial_id', 'comment', 'inventory_date', ('owner', 'owner.name')]
-    column_list = ['reference', 'brand', 'types', 'status', 'serial_id', 'comment', 'places', 'added_on',
+    column_sortable_list = ['reference',  ('brand', 'brand.name'), ('types', 'types.name'), 'model',
+                            ('places', 'places.room'), 'status',  'added_on', 'serial_id', 'comment',
+                            'inventory_date', ('owner', 'owner.name')]
+    column_list = ['reference', 'brand', 'types', 'model', 'status', 'serial_id', 'comment', 'places', 'added_on',
                    'inventory_date', 'owner']
 
     column_hide_backrefs = False
