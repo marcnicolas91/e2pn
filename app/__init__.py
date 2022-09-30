@@ -62,7 +62,7 @@ def create_app(config_name) -> Flask:
     # pylint: disable=import-outside-toplevel
     from app.models import MaterialsAdminIndexView
     from app.models import Material, MaterialModelView, Brand, BrandModelView,  \
-        Type, TypeModelView, Place, PlaceModelView, User, UserModelView, Owner, OwnerModelView
+        Type, TypeModelView, Place, PlaceModelView, User, UserModelView, Owner, OwnerModelView, MyView, TestView
     admin.name = "E2PN Materials - " + app.config['VERSION']
     admin.init_app(app, index_view=MaterialsAdminIndexView(), url='/')
     # Add administrative views to Flask-Admin
@@ -72,6 +72,7 @@ def create_app(config_name) -> Flask:
     admin.add_view(PlaceModelView(Place, db.session))
     admin.add_view(UserModelView(User, db.session))
     admin.add_view(OwnerModelView(Owner, db.session))
+    admin.add_view(TestView(MyView, db.session))
 
     # Register Blueprints
     # pylint: disable=import-outside-toplevel

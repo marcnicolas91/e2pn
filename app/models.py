@@ -8,8 +8,7 @@ from wtforms import validators
 
 import jwt
 from flask import current_app, flash, redirect, url_for
-from flask_admin import AdminIndexView, BaseView
-from flask_admin.form import BaseForm
+from flask_admin import AdminIndexView
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import current_user
@@ -18,8 +17,6 @@ from flask_security import UserMixin, RoleMixin
 from werkzeug.security import check_password_hash
 
 from app import db, login
-
-from flask import request
 
 
 # Define models for the users and user roles
@@ -306,6 +303,18 @@ class Type(db.Model):
         return self.name
 
 
+class TypeView(db.Model):
+    __tablename__ = "Type_view"
+
+    id_type = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(20))
+    subtype_of = db.Column(db.Integer)
+    specification = db.Column(db.String, name="specification")
+
+    def __str__(self):
+        return self.specification
+
+
 class Material(db.Model):
     """Define a Material with some searchable attributs.
 
@@ -325,11 +334,11 @@ class Material(db.Model):
     reference = db.Column(db.String(15), nullable=False)
     type = db.Column(
         db.Integer,
-        db.ForeignKey(Type.id_type),
+        db.ForeignKey(TypeView.id_type),
         nullable=False,
         default=1
     )
-    types = db.relationship(Type)
+    types = db.relationship(TypeView)
     model = db.Column(db.String(15))
     status = db.Column(db.Enum('fonctionnel', 'inconnu', 'défectueux', 'défaillant', name='status'))
 
@@ -393,13 +402,14 @@ class MaterialsAdminIndexView(AdminIndexView):
 
 
 class MaterialModelView(ModelView):
+    from flask_admin.contrib.sqla.ajax import QueryAjaxModelLoader
 
-    column_display_pk = False
-    column_sortable_list = ['reference',  ('brand', 'brand.name'), ('types', 'types.name'), 'model',
+    column_display_pk = True
+    column_sortable_list = ['id', 'reference',  ('brand', 'brand.name'), ('types', 'types.name'), 'model',
                             ('places', 'places.room'), 'status',  'added_on', 'serial_id', 'comment',
                             'inventory_date', ('owner', 'owner.name')]
-    column_list = ['reference', 'brand', 'types', 'model', 'status', 'places', 'owner',
-                   'inventory_date', 'serial_id', 'comment']
+    column_list = ['id', 'reference', 'brand', 'types', 'model', 'status', 'serial_id', 'comment', 'places', 'added_on',
+                   'inventory_date', 'owner']
 
     column_hide_backrefs = False
 
@@ -407,7 +417,8 @@ class MaterialModelView(ModelView):
         'reference': {
             'label': 'Reference',
             'validators': [validators.DataRequired()]
-        }
+        },
+
     }
 
     form_ajax_refs = {
@@ -417,6 +428,7 @@ class MaterialModelView(ModelView):
     }
     can_export = True
     column_searchable_list = ['reference', 'status', 'comment', 'serial_id']
+
     column_filters = (FilterStatusNotDefaillant(
                     Material.status, "status défailllant", options=(('1', 'Oui'), ('0', 'Non'))),
                     'reference',
@@ -436,13 +448,6 @@ class MaterialModelView(ModelView):
             self.can_create = False
             self.can_delete = False
             self.can_edit = True
-
-    from flask_admin.actions import action
-
-    @action('moving', 'Moving material', 'Are you sure you want to move selected material(s)?')
-    def action_move(self, ids):
-        _places = db.session.query(Place).all()
-        return self.render('admin/move_material.html', places=_places, ids=ids)
 
 
 class PlaceModelView(ModelView):
@@ -529,3 +534,18 @@ class UserModelView(ModelView):
             self.can_delete = False
             self.can_edit = False
             self.column_choices = ["username"]
+
+
+class TestView2(ModelView):
+    can_delete = False  # enable model deletion
+    column_display_pk = False
+    can_create = False
+    can_export = False
+    column_searchable_list = ['specification']
+    column_exclude_list = ["subtype_of"]
+
+    def is_accessible(self):
+        return (current_user.is_active and
+                current_user.is_authenticated and
+                (current_user.has_role('superadmin')) or
+                (current_user.has_role('admin')))
