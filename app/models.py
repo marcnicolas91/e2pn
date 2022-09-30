@@ -18,6 +18,29 @@ from werkzeug.security import check_password_hash
 
 from app import db, login
 
+from flask_admin.actions import action
+# _____________________________________________________________________________________________________________
+import sqlalchemy_views
+from sqlalchemy import Table
+from sqlalchemy.ext.compiler import compiles
+from sqlalchemy.sql.ddl import DropTable
+# --------------------------------------------------------------
+# installation: pip install sqlalchemy-utils
+from sqlalchemy_utils import create_view
+from sqlalchemy import select, func
+from sqlalchemy.ext.declarative import declarative_base
+
+# _____________________________________________________________________________________________________________
+
+
+class View(Table):
+    is_view = True
+
+
+class CreateView(sqlalchemy_views.CreateView):
+    def __init__(self, view):
+        super().__init__(view.__view__, view.__definition__)
+
 
 # Define models for the users and user roles
 class Role(RoleMixin, db.Model):
@@ -303,6 +326,22 @@ class Type(db.Model):
         return self.name
 
 
+# -----------------------------------------------------------------------------------
+stmt = select([
+    Type.id_type.label('id_type'),
+    Type.name,
+    Type.subtype_of,
+]).select_from(Type.__table__.outerjoin(Type, Type.subtype_of == Type.id_type))
+# -----------------------------------------------------------------------------------
+
+Base = declarative_base()
+
+
+# provides an ORM interface to the view
+class MyView(Base):
+    __table__ = create_view('Type_view', stmt, Base.metadata)
+
+
 class Material(db.Model):
     """Define a Material with some searchable attributs.
 
@@ -390,6 +429,7 @@ class MaterialsAdminIndexView(AdminIndexView):
 
 
 class MaterialModelView(ModelView):
+    from flask_admin.contrib.sqla.ajax import QueryAjaxModelLoader
 
     column_display_pk = False
     column_sortable_list = ['reference',  ('brand', 'brand.name'), ('types', 'types.name'), 'model',
@@ -404,7 +444,8 @@ class MaterialModelView(ModelView):
         'reference': {
             'label': 'Reference',
             'validators': [validators.DataRequired()]
-        }
+        },
+
     }
 
     form_ajax_refs = {
@@ -414,6 +455,7 @@ class MaterialModelView(ModelView):
     }
     can_export = True
     column_searchable_list = ['reference', 'status', 'comment', 'serial_id']
+
     column_filters = (FilterStatusNotDefaillant(
                     Material.status, "status défailllant", options=(('1', 'Oui'), ('0', 'Non'))),
                     'reference',
@@ -433,6 +475,19 @@ class MaterialModelView(ModelView):
             self.can_create = False
             self.can_delete = False
             self.can_edit = True
+
+    @action('moving', 'Moving materials')
+    def action_recalculate(self, ids):
+        id_place_mater = None
+        for id_i in ids:
+            place_mater = db.session.query(Material).filter(Material.id == id_i)
+            for row in place_mater:
+                if row.id_place is not None:
+                    id_place_mater = row.id_place
+        if id_place_mater is not None:
+            for id_p in ids:
+                place_mater = db.session.query(Material).filter(Material.id == id_i)
+                place_mater.id_place = id_place_mater
 
 
 class PlaceModelView(ModelView):
@@ -519,3 +574,18 @@ class UserModelView(ModelView):
             self.can_delete = False
             self.can_edit = False
             self.column_choices = ["username"]
+
+
+class TestView(ModelView):
+    can_delete = True  # enable model deletion
+    column_display_pk = False
+    column_hide_backrefs = True
+
+    can_export = True
+    column_searchable_list = ['name']
+
+    def is_accessible(self):
+        return (current_user.is_active and
+                current_user.is_authenticated and
+                (current_user.has_role('superadmin')) or
+                (current_user.has_role('admin')))
