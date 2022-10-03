@@ -7,8 +7,9 @@ from time import time
 from wtforms import validators
 
 import jwt
-from flask import current_app, flash, redirect, url_for
-from flask_admin import AdminIndexView
+from flask import current_app, flash, redirect, url_for, render_template
+from flask_admin import AdminIndexView, BaseView
+from flask_admin.form import BaseForm
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import current_user
@@ -17,6 +18,8 @@ from flask_security import UserMixin, RoleMixin
 from werkzeug.security import check_password_hash
 
 from app import db, login
+
+from flask import request
 
 
 # Define models for the users and user roles
@@ -389,6 +392,18 @@ class MaterialsAdminIndexView(AdminIndexView):
         return redirect(url_for('main.index'))
 
 
+class MergeAddressesView(BaseView):
+    from flask_admin import expose
+    form_base_class = BaseForm
+
+    @expose('/', methods=['POST'])
+    def index(self):
+        if request.method == 'POST':
+            # get the original checked id's
+            ids = request.form.getlist('mater')
+            print(ids)
+
+
 class MaterialModelView(ModelView):
 
     column_display_pk = False
@@ -433,6 +448,31 @@ class MaterialModelView(ModelView):
             self.can_create = False
             self.can_delete = False
             self.can_edit = True
+
+    from flask_admin.actions import action
+
+    @action('moving', 'Moving material', 'Are you sure you want to move selected material(s)?')
+    def action_move(self, ids):
+        _places = db.session.query(Place).all()
+        #
+        # for _id in ids:
+        #     print("1 : ID = ", _id)
+        #     # _material = db.session.query(Material).filter(Material.id == _id)
+        #     _material = Material.query.filter_by(id=_id).first()
+        #
+        #     if _material.id_place is not None:
+        #         _id_place = _material.id_place
+        #         break
+        # print("Fin de la 1ere boucle for id_place = ", _id_place)
+        # for _id in ids:
+        #
+        #     _material = Material.query.filter_by(id=_id).first()
+        #     if _material.id_place is None:
+        #         _material.id_place = _id_place
+        #
+        #         db.session.commit()
+
+        return self.render('admin/move_material.html', places=_places, ids=ids)
 
 
 class PlaceModelView(ModelView):
