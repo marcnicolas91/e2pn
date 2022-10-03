@@ -5,3 +5,5 @@ site
 
 # Database file
 db/e2pn.db
+# MySQLWorkbench stuff
+*.mwb*
