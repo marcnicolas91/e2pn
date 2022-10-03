@@ -3,11 +3,24 @@
 {{ super() }}
 <div class="row-fluid">
         <p>{{ ids }}</p>
-                <select name="places" id="place-select">
-                        <option value="">--Please choose an option--</option>
-                        {% for place in places %}
-                                <option value={{ place.id }}>{{ place.building }} - {{ place.room }}</option>
-                        {% endfor %}
-                </select>
+
+        <form class="form-inline" method="POST" action="{{ url_for('main.move_material') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <div class="form-group">
+                        <div class="input-group">
+                                <p>{{ ids|join(',') }}</p>
+
+                                <input type="hidden" name="ids" value={{ ids|join(',') }} >
+
+                                <select name="places" id="place-select">
+                                        <option value="">--Please choose an option--</option>
+                                        {% for place in places %}
+                                        <option value={{ place.id }}>{{ place.building }} - {{ place.room }}</option>
+                                        {% endfor %}
+                                </select>
+                        </div>
+                        <button type="submit" class="btn btn-default">Go</button>
+                </div>
+        </form>
 </div>
 {% endblock body %}
