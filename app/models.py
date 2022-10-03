@@ -7,7 +7,7 @@ from time import time
 from wtforms import validators
 
 import jwt
-from flask import current_app, flash, redirect, url_for, render_template
+from flask import current_app, flash, redirect, url_for
 from flask_admin import AdminIndexView, BaseView
 from flask_admin.form import BaseForm
 from flask_admin.contrib.sqla import ModelView
@@ -454,24 +454,6 @@ class MaterialModelView(ModelView):
     @action('moving', 'Moving material', 'Are you sure you want to move selected material(s)?')
     def action_move(self, ids):
         _places = db.session.query(Place).all()
-        #
-        # for _id in ids:
-        #     print("1 : ID = ", _id)
-        #     # _material = db.session.query(Material).filter(Material.id == _id)
-        #     _material = Material.query.filter_by(id=_id).first()
-        #
-        #     if _material.id_place is not None:
-        #         _id_place = _material.id_place
-        #         break
-        # print("Fin de la 1ere boucle for id_place = ", _id_place)
-        # for _id in ids:
-        #
-        #     _material = Material.query.filter_by(id=_id).first()
-        #     if _material.id_place is None:
-        #         _material.id_place = _id_place
-        #
-        #         db.session.commit()
-
         return self.render('admin/move_material.html', places=_places, ids=ids)
 
 
