@@ -2,14 +2,10 @@
 {% block body %}
 {{ super() }}
 <div class="row-fluid">
-        <p>{{ ids }}</p>
-
         <form class="form-inline" method="POST" action="{{ url_for('main.move_material') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
                 <div class="form-group">
                         <div class="input-group">
-                                <p>{{ ids|join(',') }}</p>
-
                                 <input type="hidden" name="ids" value={{ ids|join(',') }} >
 
                                 <select name="places" id="place-select">

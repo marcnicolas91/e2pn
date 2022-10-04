@@ -392,18 +392,6 @@ class MaterialsAdminIndexView(AdminIndexView):
         return redirect(url_for('main.index'))
 
 
-class MergeAddressesView(BaseView):
-    from flask_admin import expose
-    form_base_class = BaseForm
-
-    @expose('/', methods=['POST'])
-    def index(self):
-        if request.method == 'POST':
-            # get the original checked id's
-            ids = request.form.getlist('mater')
-            print(ids)
-
-
 class MaterialModelView(ModelView):
 
     column_display_pk = False
