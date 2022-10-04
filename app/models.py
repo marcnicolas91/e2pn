@@ -449,6 +449,13 @@ class MaterialModelView(ModelView):
             self.can_delete = False
             self.can_edit = True
 
+    from flask_admin.actions import action
+
+    @action('moving', 'Moving material', 'Are you sure you want to move selected material(s)?')
+    def action_move(self, ids):
+        _places = db.session.query(Place).all()
+        return self.render('admin/move_material.html', places=_places, ids=ids)
+
 
 class PlaceModelView(ModelView):
     """Customized Place View in order to allow delete places"""
