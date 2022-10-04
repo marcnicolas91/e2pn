@@ -9,7 +9,7 @@
                                 <input type="hidden" name="ids" value={{ ids|join(',') }} >
 
                                 <select name="places" id="place-select">
-                                        <option value="">--Please choose an option--</option>
+                                        <option value="">Place to move ?</option>
                                         {% for place in places %}
                                         <option value={{ place.id }}>{{ place.building }} - {{ place.room }}</option>
                                         {% endfor %}
