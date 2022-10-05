@@ -8,7 +8,8 @@ from wtforms import validators
 
 import jwt
 from flask import current_app, flash, redirect, url_for
-from flask_admin import AdminIndexView
+from flask_admin import AdminIndexView, BaseView
+from flask_admin.form import BaseForm
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import current_user
@@ -17,6 +18,8 @@ from flask_security import UserMixin, RoleMixin
 from werkzeug.security import check_password_hash
 
 from app import db, login
+
+from flask import request
 
 
 # Define models for the users and user roles
@@ -395,8 +398,8 @@ class MaterialModelView(ModelView):
     column_sortable_list = ['reference',  ('brand', 'brand.name'), ('types', 'types.name'), 'model',
                             ('places', 'places.room'), 'status',  'added_on', 'serial_id', 'comment',
                             'inventory_date', ('owner', 'owner.name')]
-    column_list = ['reference', 'brand', 'types', 'model', 'status', 'serial_id', 'comment', 'places', 'added_on',
-                   'inventory_date', 'owner']
+    column_list = ['reference', 'brand', 'types', 'model', 'status', 'places', 'owner',
+                   'inventory_date', 'serial_id', 'comment']
 
     column_hide_backrefs = False
 
@@ -433,6 +436,13 @@ class MaterialModelView(ModelView):
             self.can_create = False
             self.can_delete = False
             self.can_edit = True
+
+    from flask_admin.actions import action
+
+    @action('moving', 'Moving material', 'Are you sure you want to move selected material(s)?')
+    def action_move(self, ids):
+        _places = db.session.query(Place).all()
+        return self.render('admin/move_material.html', places=_places, ids=ids)
 
 
 class PlaceModelView(ModelView):

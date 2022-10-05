@@ -98,3 +98,20 @@ def materials():
         all_brands=all_brands,
         all_places=all_places
     )
+
+
+@main_bp.route("/material/move/", methods=['GET', 'POST'])
+@login_required
+def move_material():
+    chosen_place = request.form.get('places')
+    material_to_move = request.form.get('ids')
+
+    if (chosen_place or material_to_move) is not None:
+        material_ids_to_move = material_to_move.split(",")
+        for _id in material_ids_to_move:
+            _material = Material.query.filter_by(id=_id).first()
+            _material.id_place = chosen_place
+            db.session.commit()
+
+    return redirect("/material")
+
