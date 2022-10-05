@@ -398,8 +398,8 @@ class MaterialModelView(ModelView):
     column_sortable_list = ['reference',  ('brand', 'brand.name'), ('types', 'types.name'), 'model',
                             ('places', 'places.room'), 'status',  'added_on', 'serial_id', 'comment',
                             'inventory_date', ('owner', 'owner.name')]
-    column_list = ['reference', 'brand', 'types', 'model', 'status', 'serial_id', 'comment', 'places', 'added_on',
-                   'inventory_date', 'owner']
+    column_list = ['reference', 'brand', 'types', 'model', 'status', 'places', 'owner',
+                   'inventory_date', 'serial_id', 'comment']
 
     column_hide_backrefs = False
 
