@@ -106,10 +106,7 @@ def move_material():
     chosen_place = request.form.get('places')
     material_to_move = request.form.get('ids')
 
-    print(chosen_place)
-    print(material_to_move)
     if (chosen_place or material_to_move) is None:
-        print("Dans le NONE!")
         return redirect("/material")
 
     material_ids_to_move = material_to_move.split(",")
