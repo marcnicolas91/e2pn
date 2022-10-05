@@ -100,12 +100,19 @@ def materials():
     )
 
 
-@main_bp.route("/material/move", methods=['GET', 'POST'])
+@main_bp.route("/material/move/", methods=['GET', 'POST'])
 @login_required
 def move_material():
     chosen_place = request.form.get('places')
-    list_id_material_to_move = request.form.get('ids')
-    material_ids_to_move = list_id_material_to_move.split(",")
+    material_to_move = request.form.get('ids')
+
+    print(chosen_place)
+    print(material_to_move)
+    if (chosen_place or material_to_move) is None:
+        print("Dans le NONE!")
+        return redirect("/material")
+
+    material_ids_to_move = material_to_move.split(",")
 
     for _id in material_ids_to_move:
         _material = Material.query.filter_by(id=_id).first()
