@@ -289,7 +289,7 @@ class Type(db.Model):
 
     __tablename__ = "Type"
 
-    id_type = db.Column(db.Integer)
+    id_type = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(20), nullable=False, default='')
     subtype_of = db.Column(db.Integer)
 
@@ -543,7 +543,7 @@ class UserModelView(ModelView):
             self.column_choices = ["username"]
 
 
-class TestView2(ModelView):
+class TypeViewModelView(ModelView):
     can_delete = False  # enable model deletion
     column_display_pk = False
     can_create = False
