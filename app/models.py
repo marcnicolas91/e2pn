@@ -5,7 +5,7 @@ from datetime import datetime
 from time import time
 
 from wtforms import validators
-
+import os
 import jwt
 from flask import current_app, flash, redirect, url_for
 from flask_admin import AdminIndexView
@@ -17,6 +17,7 @@ from flask_security import UserMixin, RoleMixin
 from werkzeug.security import check_password_hash
 
 from app import db, login
+import pyqrcode
 
 
 # Define models for the users and user roles
@@ -455,6 +456,19 @@ class MaterialModelView(ModelView):
     def action_move(self, ids):
         _places = db.session.query(Place).all()
         return self.render('admin/move_material.html', places=_places, ids=ids)
+
+    @action('generate_qrcode', 'Generate Qrcode')
+    def action_generate_qrcode(self, ids):
+        print(ids)
+        aa = "http://127.0.0.1:8080/material/edit/?id=1"
+        for _id in ids:
+            filepath = os.path.abspath(os.path.join(current_app.root_path, 'assets/qrcode/material_id_'+_id+".png"))
+            url_qrcode = "http://127.0.0.1:8080/material/edit/?id="+_id
+            qrcode = pyqrcode.create(url_qrcode)
+            qrcode.png(filepath, scale=5)
+            _material = Material.query.filter_by(id=_id).first()
+            _material.qrcode = qrcode.png(filepath, scale=5)
+            db.session.commit()
 
 
 class PlaceModelView(ModelView):
