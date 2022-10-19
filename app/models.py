@@ -472,9 +472,8 @@ class MaterialModelView(ModelView):
 
     from flask_admin.actions import action
 
-    @action('export_qrcode', 'export Qrcode')
+    @action('export_qrcode', 'export QR Code')
     def action_export_qrcode(self, ids):
-        print("URL : "+request.host_url)
         file_n = file_path+"qrcode.pdf"
         c1 = canvas.Canvas(file_n, pagesize=A4)
         x = A4[0]/2-112
