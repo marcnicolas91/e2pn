@@ -39,7 +39,8 @@ def create_app(config_name) -> Flask:
 
     :return: a Flask object
     """
-    app = Flask(__name__, instance_relative_config=False)
+    app = Flask(__name__, instance_relative_config=False, static_folder="/home/nicolas/Projet/e2pn/app/assets/",
+                static_url_path='/static')
 
     app.config.from_object(config[config_name])
     config[config_name].init_app(app)

@@ -7,17 +7,21 @@ from time import time
 from wtforms import validators
 import os
 import jwt
-from flask import current_app, flash, redirect, url_for
-from flask_admin import AdminIndexView
+from flask import current_app, flash, redirect, url_for, request, send_file
+from flask_admin import AdminIndexView, form
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import current_user
 from flask_security import UserMixin, RoleMixin
-
+from jinja2.utils import markupsafe
 from werkzeug.security import check_password_hash
-
 from app import db, login
 import pyqrcode
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import A4
+
+basedir = os.path.abspath(os.path.dirname(__file__))
+file_path = os.path.join(basedir, 'assets/')
 
 
 # Define models for the users and user roles
@@ -368,6 +372,9 @@ class Material(db.Model):
 
     inventory_date = db.Column(db.String(15))
     added_on = db.Column(db.DateTime, nullable=False, default=datetime.now)
+
+    qrcode_path = db.Column(db.String(250), unique=True)
+
     # repairs = db.relationship('Repair', back_populates='material')
     # comments = db.relationship('Comment', back_populates='material')
 
@@ -409,8 +416,8 @@ class MaterialModelView(ModelView):
     column_sortable_list = ['id', 'reference',  ('brand', 'brand.name'), ('types', 'types.name'), 'model',
                             ('places', 'places.room'), 'status',  'added_on', 'serial_id', 'comment',
                             'inventory_date', ('owner', 'owner.name')]
-    column_list = ['id', 'reference', 'brand', 'types', 'model', 'status', 'serial_id', 'comment', 'places', 'added_on',
-                   'inventory_date', 'owner']
+    column_list = ['id', 'reference', 'brand', 'types', 'model', 'status', 'serial_id', 'places',
+                   'inventory_date', 'owner', 'comment', 'qrcode_path']
 
     column_hide_backrefs = False
 
@@ -437,6 +444,19 @@ class MaterialModelView(ModelView):
                     'types.name',
                     'places',)
 
+    def _list_thumbnail(view, context, model, name):
+        if not model.qrcode_path:
+            return ''
+        test = model.qrcode_path[37:]
+        return markupsafe.Markup(
+            '<a href="%s"><img src="%s"></a>' % (url_for('static', filename=model.qrcode_path[37:]),
+                                                 url_for('static', filename=form.thumbgen_filename
+                                                 (model.qrcode_path[37:]))))
+
+    column_formatters = {
+        'qrcode_path': _list_thumbnail
+    }
+
     def _handle_view(self, name, **kwargs):
 
         if current_user.has_role('superadmin'):
@@ -452,6 +472,25 @@ class MaterialModelView(ModelView):
 
     from flask_admin.actions import action
 
+    @action('export_qrcode', 'export Qrcode')
+    def action_export_qrcode(self, ids):
+        print("URL : "+request.host_url)
+        file_n = file_path+"qrcode.pdf"
+        c1 = canvas.Canvas(file_n, pagesize=A4)
+        x = A4[0]/2-112
+        y = A4[1]-250
+        for _id in ids:
+            _mater = Material.query.get(_id)
+            c1.drawString(x+50, y-10, _mater.reference)
+            c1.drawImage(_mater.qrcode_path, x, y)
+            y -= 250
+            if y < 56:
+                c1.showPage()
+                y = A4[1]-250
+        c1.save()
+        return send_file(file_n, as_attachment=True, download_name="qrcodes_from_"+str(ids[0]) + "_to_" +
+                                                                   str(ids[-1]) + ".pdf")
+
     @action('moving', 'Moving material', 'Are you sure you want to move selected material(s)?')
     def action_move(self, ids):
         _places = db.session.query(Place).all()
@@ -459,15 +498,18 @@ class MaterialModelView(ModelView):
 
     @action('generate_qrcode', 'Generate Qrcode')
     def action_generate_qrcode(self, ids):
-        print(ids)
-        aa = "http://127.0.0.1:8080/material/edit/?id=1"
+        ids = db.session.query(Material.id).all()
         for _id in ids:
-            filepath = os.path.abspath(os.path.join(current_app.root_path, 'assets/qrcode/material_id_'+_id+".png"))
-            url_qrcode = "http://127.0.0.1:8080/material/edit/?id="+_id
+            filepath_thumb = os.path.abspath(os.path.join(current_app.root_path, 'assets/qrcode/material_id_' +
+                                                          str(_id[0])+"_thumb.png"))
+            filepath = os.path.abspath(os.path.join(current_app.root_path, 'assets/qrcode/material_id_' +
+                                                    str(_id[0])+".png"))
+            url_qrcode = request.host_url+"material/edit/?id="+str(_id[0])
             qrcode = pyqrcode.create(url_qrcode)
             qrcode.png(filepath, scale=5)
-            _material = Material.query.filter_by(id=_id).first()
-            _material.qrcode = qrcode.png(filepath, scale=5)
+            qrcode.png(filepath_thumb, scale=2)
+            _material = Material.query.filter_by(id=_id[0]).first()
+            _material.qrcode_path = filepath
             db.session.commit()
 
 
