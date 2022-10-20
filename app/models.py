@@ -410,14 +410,13 @@ class MaterialsAdminIndexView(AdminIndexView):
 
 
 class MaterialModelView(ModelView):
-    from flask_admin.contrib.sqla.ajax import QueryAjaxModelLoader
 
     column_display_pk = True
-    column_sortable_list = ['id', 'reference',  ('brand', 'brand.name'), ('types', 'types.name'), 'model',
-                            ('places', 'places.room'), 'status',  'added_on', 'serial_id', 'comment',
+    column_sortable_list = ['reference', ('brand', 'brand.name'), ('types', 'types.name'), 'model',
+                            ('places', 'places.room'), 'status', 'added_on', 'serial_id', 'comment',
                             'inventory_date', ('owner', 'owner.name')]
-    column_list = ['id', 'reference', 'brand', 'types', 'model', 'status', 'serial_id', 'places',
-                   'inventory_date', 'owner', 'comment', 'qrcode_path']
+    column_list = ['reference', 'brand', 'types', 'model', 'status', 'places', 'owner',
+                   'inventory_date', 'serial_id', 'comment']
 
     column_hide_backrefs = False
 
@@ -506,7 +505,7 @@ class MaterialModelView(ModelView):
             url_qrcode = request.host_url+"material/edit/?id="+str(_id[0])
             qrcode = pyqrcode.create(url_qrcode)
             qrcode.png(filepath, scale=2)
-            qrcode.png(filepath_thumb, scale=2)
+            qrcode.png(filepath_thumb, scale=1)
             _material = Material.query.filter_by(id=_id[0]).first()
             _material.qrcode_path = filename
             db.session.commit()
