@@ -447,11 +447,9 @@ class MaterialModelView(ModelView):
     def _list_thumbnail(view, context, model, name):
         if not model.qrcode_path:
             return ''
-        test = model.qrcode_path[37:]
         return markupsafe.Markup(
-            '<a href="%s"><img src="%s"></a>' % (url_for('static', filename=model.qrcode_path[37:]),
-                                                 url_for('static', filename=form.thumbgen_filename
-                                                 (model.qrcode_path[37:]))))
+            '<a href="%s"><img src="%s"></a>' % (url_for('static', filename=model.qrcode_path),
+                                                 url_for('static', filename=form.thumbgen_filename(model.qrcode_path))))
 
     column_formatters = {
         'qrcode_path': _list_thumbnail
@@ -481,7 +479,8 @@ class MaterialModelView(ModelView):
         for _id in ids:
             _mater = Material.query.get(_id)
             c1.drawString(x+50, y-10, _mater.reference)
-            c1.drawImage(_mater.qrcode_path, x, y)
+            filename = os.path.abspath(current_app.root_path + "/assets" + _mater.qrcode_path)
+            c1.drawImage(filename, x, y)
             y -= 250
             if y < 56:
                 c1.showPage()
@@ -499,16 +498,17 @@ class MaterialModelView(ModelView):
     def action_generate_qrcode(self, ids):
         ids = db.session.query(Material.id).all()
         for _id in ids:
-            filepath_thumb = os.path.abspath(os.path.join(current_app.root_path, 'assets/qrcode/material_id_' +
-                                                          str(_id[0])+"_thumb.png"))
-            filepath = os.path.abspath(os.path.join(current_app.root_path, 'assets/qrcode/material_id_' +
-                                                    str(_id[0])+".png"))
+            filename_thumb = '/qrcode/material_id_' + str(_id[0])+"_thumb.png"
+            filename = '/qrcode/material_id_' + str(_id[0])+".png"
+            filepath_thumb = os.path.abspath(os.path.join(current_app.root_path, 'assets' + filename_thumb))
+            filepath = os.path.abspath(os.path.join(current_app.root_path, 'assets' + filename))
+
             url_qrcode = request.host_url+"material/edit/?id="+str(_id[0])
             qrcode = pyqrcode.create(url_qrcode)
             qrcode.png(filepath, scale=5)
             qrcode.png(filepath_thumb, scale=2)
             _material = Material.query.filter_by(id=_id[0]).first()
-            _material.qrcode_path = filepath
+            _material.qrcode_path = filename
             db.session.commit()
 
 
