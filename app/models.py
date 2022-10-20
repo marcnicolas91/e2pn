@@ -416,7 +416,10 @@ class MaterialModelView(ModelView):
                             ('places', 'places.room'), 'status', 'added_on', 'serial_id', 'comment',
                             'inventory_date', ('owner', 'owner.name')]
     column_list = ['reference', 'brand', 'types', 'model', 'status', 'places', 'owner',
-                   'inventory_date', 'serial_id', 'comment']
+                   'inventory_date', 'serial_id', 'comment', 'qrcode_path']
+    column_labels = {
+        'qrcode_path': "QRCode"
+    }
 
     column_hide_backrefs = False
 
@@ -447,8 +450,9 @@ class MaterialModelView(ModelView):
         if not model.qrcode_path:
             return ''
         return markupsafe.Markup(
-            '<a href="%s"><img src="%s"></a>' % (url_for('static', filename=model.qrcode_path),
-                                                 url_for('static', filename=form.thumbgen_filename(model.qrcode_path))))
+            '<a href="%s" target="_blank"><img src="%s"></a>' %
+            (url_for('static', filename=model.qrcode_path),
+             url_for('static', filename=form.thumbgen_filename(model.qrcode_path))))
 
     column_formatters = {
         'qrcode_path': _list_thumbnail
