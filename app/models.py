@@ -117,6 +117,7 @@ class RolesUsers(db.Model):
 
 
 class Owner(db.Model):
+    """Define a Owner."""
     __tablename__ = 'Owner'
     id_owner = db.Column(db.Integer(), primary_key=True)
     name = db.Column(db.String(15))
@@ -304,6 +305,7 @@ class Type(db.Model):
 
 
 class TypeView(db.Model):
+    """Define TypeView model to get specification from the sql view TypeView."""
     __tablename__ = "Type_view"
 
     id_type = db.Column(db.Integer, primary_key=True)
@@ -402,9 +404,8 @@ class MaterialsAdminIndexView(AdminIndexView):
 
 
 class MaterialModelView(ModelView):
-    from flask_admin.contrib.sqla.ajax import QueryAjaxModelLoader
 
-    column_display_pk = True
+    column_display_pk = True  # enable primary key displaying
     column_sortable_list = ['id', 'reference',  ('brand', 'brand.name'), ('types', 'types.name'), 'model',
                             ('places', 'places.room'), 'status',  'added_on', 'serial_id', 'comment',
                             'inventory_date', ('owner', 'owner.name')]
@@ -426,7 +427,7 @@ class MaterialModelView(ModelView):
             'fields': (Brand.name,)
         }
     }
-    can_export = True
+
     column_searchable_list = ['reference', 'status', 'comment', 'serial_id']
 
     column_filters = (FilterStatusNotDefaillant(
@@ -439,15 +440,15 @@ class MaterialModelView(ModelView):
     def _handle_view(self, name, **kwargs):
 
         if current_user.has_role('superadmin'):
-            self.can_export = True
-            self.can_create = True
-            self.can_delete = True
-            self.can_edit = True
+            self.can_export = True  # enable model exporting
+            self.can_create = True  # enable model creation
+            self.can_delete = True  # enable model deletion
+            self.can_edit = True  # enable model edition
         else:
-            self.can_export = False
-            self.can_create = False
-            self.can_delete = False
-            self.can_edit = True
+            self.can_export = False  # disable model exporting
+            self.can_create = False  # disable model creation
+            self.can_delete = False  # disable model deletion
+            self.can_edit = True  # enable model edition
 
     from flask_admin.actions import action
 
@@ -460,10 +461,10 @@ class MaterialModelView(ModelView):
 class PlaceModelView(ModelView):
     """Customized Place View in order to allow delete places"""
     can_delete = True  # enable model deletion
-    column_display_pk = False
+    column_display_pk = False  # disable primary key displaying
     column_hide_backrefs = True
 
-    can_export = True
+    can_export = True  # enable model exporting
     column_searchable_list = ['room']
 
     def is_accessible(self):
@@ -474,11 +475,12 @@ class PlaceModelView(ModelView):
 
 
 class BrandModelView(ModelView):
+    """Customized Brand View"""
     page_size = 10
-    column_display_pk = False
+    column_display_pk = False  # disable primary key displaying
     column_hide_backrefs = True
 
-    can_export = True
+    can_export = True  # enable model exporting
     column_searchable_list = ['name']
 
     def is_accessible(self):
@@ -489,11 +491,12 @@ class BrandModelView(ModelView):
 
 
 class TypeModelView(ModelView):
+    """Customized Type View in order to allow delete places"""
     can_delete = True  # enable model deletion
-    column_display_pk = True
+    column_display_pk = True  # enable primary key displaying
     column_hide_backrefs = True
 
-    can_export = True
+    can_export = True  # enable model exporting
     column_searchable_list = ['name']
 
     def is_accessible(self):
@@ -504,11 +507,12 @@ class TypeModelView(ModelView):
 
 
 class OwnerModelView(ModelView):
+    """Customized Owner View in order to allow delete places"""
     can_delete = True  # enable model deletion
-    column_display_pk = False
+    column_display_pk = False  # disable primary key displaying
     column_hide_backrefs = True
 
-    can_export = True
+    can_export = True  # enable model exporting
     column_searchable_list = ['name']
 
     def is_accessible(self):
@@ -518,9 +522,8 @@ class OwnerModelView(ModelView):
                 (current_user.has_role('admin')))
 
 
-# Create a ModelView to add to our administrative interface
 class UserModelView(ModelView):
-
+    """Customized User View"""
     def is_accessible(self):
         return (current_user.is_active and
                 current_user.is_authenticated and
@@ -544,10 +547,11 @@ class UserModelView(ModelView):
 
 
 class TypeViewModelView(ModelView):
-    can_delete = False  # enable model deletion
-    column_display_pk = False
-    can_create = False
-    can_export = False
+    """Customized TypeView View in order to allow delete places"""
+    can_delete = False  # disable model deletion
+    column_display_pk = False  # disable primary key displaying
+    can_create = False  # disable model creation
+    can_export = False  # disable model exporting
     column_searchable_list = ['specification']
     column_exclude_list = ["subtype_of"]
 
