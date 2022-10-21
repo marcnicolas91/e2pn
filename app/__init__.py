@@ -5,7 +5,7 @@ import logging
 import os
 from logging.handlers import SMTPHandler, RotatingFileHandler
 
-from flask import Flask
+from flask import Flask, current_app
 from flask_bootstrap import Bootstrap
 from flask_login import LoginManager
 from flask_mail import Mail
@@ -39,7 +39,8 @@ def create_app(config_name) -> Flask:
 
     :return: a Flask object
     """
-    app = Flask(__name__, instance_relative_config=False)
+    app = Flask(__name__, instance_relative_config=False,
+                static_folder=os.path.abspath(os.path.dirname(__file__)) + "/assets/", static_url_path='/static')
 
     app.config.from_object(config[config_name])
     config[config_name].init_app(app)

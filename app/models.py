@@ -5,18 +5,23 @@ from datetime import datetime
 from time import time
 
 from wtforms import validators
-
+import os
 import jwt
-from flask import current_app, flash, redirect, url_for
-from flask_admin import AdminIndexView
+from flask import current_app, flash, redirect, url_for, request, send_file
+from flask_admin import AdminIndexView, form
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import current_user
 from flask_security import UserMixin, RoleMixin
-
+from jinja2.utils import markupsafe
 from werkzeug.security import check_password_hash
-
 from app import db, login
+import pyqrcode
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import A4
+
+basedir = os.path.abspath(os.path.dirname(__file__))
+file_path = os.path.join(basedir, 'assets/')
 
 
 # Define models for the users and user roles
@@ -369,6 +374,9 @@ class Material(db.Model):
 
     inventory_date = db.Column(db.String(15))
     added_on = db.Column(db.DateTime, nullable=False, default=datetime.now)
+
+    qrcode_path = db.Column(db.String(250), unique=True)
+
     # repairs = db.relationship('Repair', back_populates='material')
     # comments = db.relationship('Comment', back_populates='material')
 
@@ -405,12 +413,15 @@ class MaterialsAdminIndexView(AdminIndexView):
 
 class MaterialModelView(ModelView):
 
-    column_display_pk = True  # enable primary key displaying
-    column_sortable_list = ['id', 'reference',  ('brand', 'brand.name'), ('types', 'types.name'), 'model',
-                            ('places', 'places.room'), 'status',  'added_on', 'serial_id', 'comment',
+    column_display_pk = True
+    column_sortable_list = ['reference', ('brand', 'brand.name'), ('types', 'types.name'), 'model',
+                            ('places', 'places.room'), 'status', 'added_on', 'serial_id', 'comment',
                             'inventory_date', ('owner', 'owner.name')]
-    column_list = ['id', 'reference', 'brand', 'types', 'model', 'status', 'serial_id', 'comment', 'places', 'added_on',
-                   'inventory_date', 'owner']
+    column_list = ['reference', 'brand', 'types', 'model', 'status', 'places', 'owner',
+                   'inventory_date', 'serial_id', 'comment', 'qrcode_path']
+    column_labels = {
+        'qrcode_path': "QRCode"
+    }
 
     column_hide_backrefs = False
 
@@ -437,6 +448,18 @@ class MaterialModelView(ModelView):
                     'types.name',
                     'places',)
 
+    def _list_thumbnail(view, context, model, name):
+        if not model.qrcode_path:
+            return ''
+        return markupsafe.Markup(
+            '<a href="%s" target="_blank"><img src="%s"></a>' %
+            (url_for('static', filename=model.qrcode_path),
+             url_for('static', filename=form.thumbgen_filename(model.qrcode_path))))
+
+    column_formatters = {
+        'qrcode_path': _list_thumbnail
+    }
+
     def _handle_view(self, name, **kwargs):
 
         if current_user.has_role('superadmin'):
@@ -452,10 +475,46 @@ class MaterialModelView(ModelView):
 
     from flask_admin.actions import action
 
+    @action('export_qrcode', 'export QR Code')
+    def action_export_qrcode(self, ids):
+        file_n = file_path+"qrcode.pdf"
+        c1 = canvas.Canvas(file_n, pagesize=A4)
+        x = A4[0]/2-45
+        y = A4[1]-120
+        for _id in ids:
+            _mater = Material.query.get(_id)
+            c1.drawString(x+10, y-20, _mater.reference)
+            filename = os.path.abspath(current_app.root_path + "/assets" + _mater.qrcode_path)
+            c1.drawImage(filename, x, y)
+            y -= 120
+            if y < 90:
+                c1.showPage()
+                y = A4[1]-120
+        c1.save()
+        return send_file(file_n, as_attachment=True, download_name="qrcodes_from_"+str(ids[0]) + "_to_" +
+                                                                   str(ids[-1]) + ".pdf")
+
     @action('moving', 'Moving material', 'Are you sure you want to move selected material(s)?')
     def action_move(self, ids):
         _places = db.session.query(Place).all()
         return self.render('admin/move_material.html', places=_places, ids=ids)
+
+    @action('generate_qrcode', 'Generate Qrcode')
+    def action_generate_qrcode(self, ids):
+        ids = db.session.query(Material.id).all()
+        for _id in ids:
+            filename_thumb = '/qrcode/material_id_' + str(_id[0])+"_thumb.png"
+            filename = '/qrcode/material_id_' + str(_id[0])+".png"
+            filepath_thumb = os.path.abspath(os.path.join(current_app.root_path, 'assets' + filename_thumb))
+            filepath = os.path.abspath(os.path.join(current_app.root_path, 'assets' + filename))
+
+            url_qrcode = request.host_url+"material/edit/?id="+str(_id[0])
+            qrcode = pyqrcode.create(url_qrcode)
+            qrcode.png(filepath, scale=2)
+            qrcode.png(filepath_thumb, scale=1)
+            _material = Material.query.filter_by(id=_id[0]).first()
+            _material.qrcode_path = filename
+            db.session.commit()
 
 
 class PlaceModelView(ModelView):
