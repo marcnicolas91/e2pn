@@ -71,25 +71,26 @@ CREATE TABLE Material (
 , serial_id		CHAR(35)
 , added_on		DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 , inventory_date	VARCHAR(15)
-, id_status		INT
 , id_owner		INT
 , id_place		INT
 , model		VARCHAR(15)
+, qrcode_path		VARCHAR(250) UNIQUE
 
-, CONSTRAINT ck_status CHECK(status IN ('inconnu','défectueux','défaillant','fonctionnel'))
-, CONSTRAINT fk_material_brand
-  	FOREIGN KEY(id_brand)
-        REFERENCES Brand(id_brand)
-, CONSTRAINT fk_material_type
-        FOREIGN KEY(type)
-        REFERENCES Type(id_type)
-, CONSTRAINT fk_material_place
-        FOREIGN KEY(id_place)
-        REFERENCES Place(id)
-, CONSTRAINT fk_material_owner
-        FOREIGN KEY(id_owner)
-        REFERENCES Owner(id_owner)
-  CONSTRAINT pk_material PRIMARY KEY(id)
+, CONSTRAINT "pk_material" PRIMARY KEY("id")
+, CONSTRAINT "fk_material_place"
+	FOREIGN KEY("id_place")
+	REFERENCES "Place"("id")
+, CONSTRAINT "fk_material_owner"
+	FOREIGN KEY("id_owner")
+	REFERENCES "Owner"("id_owner")
+, CONSTRAINT "fk_material_type"
+	FOREIGN KEY("type")
+	REFERENCES "Type"("id_type")
+, CONSTRAINT "fk_material_brand"
+	FOREIGN KEY("id_brand")
+	REFERENCES "Brand"("id_brand")
+, CONSTRAINT "ck_status"
+	CHECK(status IN ('inconnu','défectueux','défaillant','fonctionnel'))
 );
 
 -- -----------------------------------------------------
