@@ -23,7 +23,7 @@ class Config():
 
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'e2pn-secret-key'
 
-    VERSION = "0.4"
+    VERSION = "0.5"
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
@@ -38,7 +38,7 @@ class Config():
     MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
     ADMINS = ['antoine.perus@ijclab.in2p3.fr']
 
-    MATERIALS_PER_PAGE = 15
+    MATERIALS_PER_PAGE = 1000
     TEXT_LENGTH = 100
 
     @staticmethod
