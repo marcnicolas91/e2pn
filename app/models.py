@@ -500,10 +500,10 @@ class PlaceModelView(ModelView):
     column_searchable_list = ['room']
 
     def is_accessible(self):
-        return (current_user.is_active and
-                current_user.is_authenticated and
-                (current_user.has_role('superadmin')) or
-                (current_user.has_role('admin')))
+        return (current_user.is_active
+                and current_user.is_authenticated
+                and current_user.has_role('superadmin')
+                or current_user.has_role('admin'))
 
 
 class BrandModelView(ModelView):
@@ -516,10 +516,10 @@ class BrandModelView(ModelView):
     column_searchable_list = ['name']
 
     def is_accessible(self):
-        return (current_user.is_active and
-                current_user.is_authenticated and
-                (current_user.has_role('superadmin')) or
-                (current_user.has_role('admin')))
+        return (current_user.is_active
+                and current_user.is_authenticated
+                and current_user.has_role('superadmin')
+                or current_user.has_role('admin'))
 
 
 class TypeModelView(ModelView):
@@ -532,10 +532,10 @@ class TypeModelView(ModelView):
     column_searchable_list = ['name']
 
     def is_accessible(self):
-        return (current_user.is_active and
-                current_user.is_authenticated and
-                (current_user.has_role('superadmin')) or
-                (current_user.has_role('admin')))
+        return (current_user.is_active
+                and current_user.is_authenticated
+                and current_user.has_role('superadmin')
+                or current_user.has_role('admin'))
 
 
 class OwnerModelView(ModelView):
@@ -548,19 +548,19 @@ class OwnerModelView(ModelView):
     column_searchable_list = ['name']
 
     def is_accessible(self):
-        return (current_user.is_active and
-                current_user.is_authenticated and
-                (current_user.has_role('superadmin')) or
-                (current_user.has_role('admin')))
+        return (current_user.is_active
+                and current_user.is_authenticated
+                and current_user.has_role('superadmin')
+                or current_user.has_role('admin'))
 
 
 class UserModelView(ModelView):
     """Customized User View"""
     def is_accessible(self):
-        return (current_user.is_active and
-                current_user.is_authenticated and
-                (current_user.has_role('superadmin')) or
-                (current_user.has_role('admin')))
+        return (current_user.is_active
+                and current_user.is_authenticated
+                and current_user.has_role('superadmin')
+                or current_user.has_role('admin'))
 
     def _handle_view(self, name, **kwargs):
 
@@ -588,7 +588,7 @@ class TypeViewModelView(ModelView):
     column_exclude_list = ["subtype_of"]
 
     def is_accessible(self):
-        return (current_user.is_active and
-                current_user.is_authenticated and
-                (current_user.has_role('superadmin')) or
-                (current_user.has_role('admin')))
+        return (current_user.is_active
+                and current_user.is_authenticated
+                and current_user.has_role('superadmin')
+                or current_user.has_role('admin'))
