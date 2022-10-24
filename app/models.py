@@ -302,6 +302,20 @@ class TypeView(db.Model):
         return self.specification
 
 
+class TypeLOV(db.Model):
+    """Define Type LOV (List Of Values) model to get specification from
+    the SQL view Type_lov."""
+    __tablename__ = "Type_lov"
+
+    id_type = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(20))
+    subtype_of = db.Column(db.Integer)
+    specification = db.Column(db.String, name="specification")
+
+    def __str__(self):
+        return self.specification
+
+
 class Material(db.Model):
     """Define a Material with some searchable attributs.
 
@@ -325,7 +339,7 @@ class Material(db.Model):
         nullable=False,
         default=1
     )
-    types = db.relationship(TypeView)
+    types = db.relationship(TypeLOV)
     model = db.Column(db.String(15))
     status = db.Column(db.Enum('fonctionnel', 'inconnu', 'défectueux', 'défaillant', name='status'))
 
