@@ -140,8 +140,6 @@ class Place(db.Model):
     building = db.Column(db.String(10), nullable=False, default='Bat.100')
     room = db.Column(db.String(25), nullable=False, default='réserve')
 
-    # materials = db.relationship('Stored', back_populates='place')
-
     def __repr__(self):  # noqa: D105
         return f"<Place {self.id} - {self.building  } - {self.room}>"
 
@@ -161,27 +159,14 @@ class Stored(db.Model):
 
     __tablename__ = "Stored"
 
-    id_material = db.Column(
-        db.Integer,
-        # db.ForeignKey(
-        #     'Material.id', ondelete='SET NULL', onupdate='CASCADE'
-        # )
-    )
-    id_place = db.Column(
-        db.Integer,
-        # db.ForeignKey(
-        #     'Place.id', ondelete='SET NULL', onupdate='CASCADE'
-        # )
-    )
+    id_material = db.Column(db.Integer)
+    id_place = db.Column(db.Integer)
     booked_on = db.Column(db.DateTime)
     who = db.Column(db.String(25))
     why = db.Column(db.String(30))
 
     db.ForeignKeyConstraint(['id_material'], ['material.id'], name='fk_Stored_Material')
     db.ForeignKeyConstraint(['id_place'], ['place.id'], name='fk_Stored_Place')
-
-    # place = db.relationship("Place", back_populates="materials")
-    # material = db.relationship("Material", back_populates="places")
 
     __table_args__ = (
         db.PrimaryKeyConstraint('id_place', 'id_material', 'booked_on'),
@@ -217,8 +202,6 @@ class Comment(db.Model):
     status = db.Column(db.String(15), nullable=False, default='')
     added_on = db.Column(db.DateTime, nullable=False, default='2022-01-01')
 
-    # material = db.relationship('Material', back_populates='comments')
-
     __table_args__ = (
         db.CheckConstraint("status IN ('', 'validé', 'archivé')"),
     )
@@ -252,8 +235,6 @@ class Repair(db.Model):
     repaired = db.Column(db.DateTime, nullable=True)
     status = db.Column(db.String(15), nullable=False, default='')
 
-    # material = db.relationship('Material', back_populates='repairs')
-
     __table_args__ = (
         db.CheckConstraint("status IN ('', 'en panne', 'en réparation', 'réparé')"),
         db.CheckConstraint("added < repaired"),
@@ -277,9 +258,6 @@ class Brand(db.Model):
     id_brand = db.Column(db.Integer,  primary_key=True)
     name = db.Column(db.String(20), nullable=False, default='')
 
-#    def __repr__(self):  # noqa: D105
-#        return f"<Brand {self.id_brand}-{self.name}>"
-
     def __str__(self):
         return self.name
 
@@ -298,8 +276,6 @@ class Type(db.Model):
     id_type = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(20), nullable=False, default='')
     subtype_of = db.Column(db.Integer)
-
-    # materials = db.relationship('Material', back_populates='type')
 
     __table_args__ = (
         db.PrimaryKeyConstraint('id_type'),
@@ -376,9 +352,6 @@ class Material(db.Model):
     added_on = db.Column(db.DateTime, nullable=False, default=datetime.now)
 
     qrcode_path = db.Column(db.String(250), unique=True)
-
-    # repairs = db.relationship('Repair', back_populates='material')
-    # comments = db.relationship('Comment', back_populates='material')
 
     def __str__(self):
         return self.reference
