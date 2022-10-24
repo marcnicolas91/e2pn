@@ -461,20 +461,20 @@ class MaterialModelView(ModelView):
     def action_export_qrcode(self, ids):
         file_n = assets_filepath + "qrcode.pdf"
         c1 = canvas.Canvas(file_n, pagesize=A4)
-        x = A4[0]/2-45
-        y = A4[1]-120
+        x = (A4[0] / 2) - 45
+        y = A4[1] - 120
         for _id in ids:
             _mater = Material.query.get(_id)
-            c1.drawString(x+10, y-20, _mater.reference)
+            c1.drawString(x + 10, y - 20, _mater.reference)
             filename = os.path.abspath(current_app.root_path + "/assets" + _mater.qrcode_path)
             c1.drawImage(filename, x, y)
             y -= 120
             if y < 90:
                 c1.showPage()
-                y = A4[1]-120
+                y = A4[1] - 120
         c1.save()
-        return send_file(file_n, as_attachment=True, download_name="qrcodes_from_"+str(ids[0]) + "_to_" +
-                                                                   str(ids[-1]) + ".pdf")
+        qrcodes_filename = "qrcodes_from_" + str(ids[0]) + "_to_" + str(ids[-1]) + ".pdf"
+        return send_file(file_n, as_attachment=True, download_name=qrcodes_filename)
 
     @action('moving', 'Moving material', 'Are you sure you want to move selected material(s)?')
     def action_move(self, ids):
@@ -485,12 +485,22 @@ class MaterialModelView(ModelView):
     def action_generate_qrcode(self, ids):
         ids = db.session.query(Material.id).all()
         for _id in ids:
-            filename_thumb = '/qrcode/material_id_' + str(_id[0])+"_thumb.png"
-            filename = '/qrcode/material_id_' + str(_id[0])+".png"
-            filepath_thumb = os.path.abspath(os.path.join(current_app.root_path, 'assets' + filename_thumb))
-            filepath = os.path.abspath(os.path.join(current_app.root_path, 'assets' + filename))
-
-            url_qrcode = request.host_url+"material/edit/?id="+str(_id[0])
+            id_number = str(_id[0])
+            filename_thumb = f"/material_id_{id_number}_thumb.png"
+            filename = f"/material_id_{id_number}.png"
+            filepath_thumb = os.path.abspath(
+                os.path.join(
+                    current_app.root_path,
+                    '/qrcode/assets' + filename_thumb
+                )
+            )
+            filepath = os.path.abspath(
+                os.path.join(
+                    current_app.root_path,
+                    '/qrcode/assets' + filename
+                )
+            )
+            url_qrcode = request.host_url + "material/edit/?id=" + id_number
             qrcode = pyqrcode.create(url_qrcode)
             qrcode.png(filepath, scale=2)
             qrcode.png(filepath_thumb, scale=1)
