@@ -50,7 +50,11 @@ class User(UserMixin, db.Model):
     password = db.Column(db.String(255))
     active = db.Column(db.Boolean())
 
-    roles = db.relationship('Role', secondary='roles_users', backref=db.backref('users', lazy='dynamic'))
+    roles = db.relationship(
+        'Role',
+        secondary='roles_users',
+        backref=db.backref('users', lazy='dynamic')
+    )
 
     def __repr__(self):  # noqa: D105
         return f"<User {self.username}>"
@@ -255,7 +259,7 @@ class Brand(db.Model):
 
     __tablename__ = "Brand"
 
-    id_brand = db.Column(db.Integer,  primary_key=True)
+    id_brand = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(20), nullable=False, default='')
 
     def __str__(self):
@@ -317,7 +321,7 @@ class Material(db.Model):
     reference = db.Column(db.String(15), nullable=False)
     type = db.Column(
         db.Integer,
-        db.ForeignKey(TypeView.id_type),
+        db.ForeignKey(TypeLOV.id_type),
         nullable=False,
         default=1
     )
@@ -414,12 +418,17 @@ class MaterialModelView(ModelView):
 
     column_searchable_list = ['reference', 'status', 'comment', 'serial_id']
 
-    column_filters = (FilterStatusNotDefaillant(
-                    Material.status, "status défailllant", options=(('1', 'Oui'), ('0', 'Non'))),
-                    'reference',
-                    'serial_id',
-                    'types.name',
-                    'places',)
+    column_filters = (
+        FilterStatusNotDefaillant(
+            Material.status,
+            "status défailllant",
+            options=(('1', 'Oui'), ('0', 'Non'))
+        ),
+        'reference',
+        'serial_id',
+        'types.name',
+        'places',
+    )
 
     def _list_thumbnail(view, context, model, name):
         if not model.qrcode_path:
