@@ -21,7 +21,7 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
 
 basedir = os.path.abspath(os.path.dirname(__file__))
-file_path = os.path.join(basedir, 'assets/')
+assets_filepath = os.path.join(basedir, 'assets/')
 
 
 # Define models for the users and user roles
@@ -450,7 +450,7 @@ class MaterialModelView(ModelView):
 
     @action('export_qrcode', 'export QR Code')
     def action_export_qrcode(self, ids):
-        file_n = file_path+"qrcode.pdf"
+        file_n = assets_filepath + "qrcode.pdf"
         c1 = canvas.Canvas(file_n, pagesize=A4)
         x = A4[0]/2-45
         y = A4[1]-120
