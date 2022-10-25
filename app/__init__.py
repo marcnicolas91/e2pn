@@ -70,7 +70,7 @@ def create_app(config_name) -> Flask:
     admin.add_view(MaterialModelView(Material, db.session))
     admin.add_view(BrandModelView(Brand, db.session))
     admin.add_view(TypeModelView(Type, db.session))
-    admin.add_view(TypeViewModelView(TypeView, db.session))
+    admin.add_view(TypeViewModelView(TypeLOV, db.session))
     admin.add_view(PlaceModelView(Place, db.session))
     admin.add_view(OwnerModelView(Owner, db.session))
     admin.add_view(UserModelView(User, db.session))

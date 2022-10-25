@@ -613,12 +613,13 @@ class UserModelView(ModelView):
 
 class TypeViewModelView(ModelView):
     """Customized TypeView View in order to allow delete places"""
-    can_delete = False  # disable model deletion
-    column_display_pk = False  # disable primary key displaying
-    can_create = False  # disable model creation
-    can_export = False  # disable model exporting
+    can_edit = False
+    can_delete = False
+    column_display_pk = False
+    can_create = False
+    can_export = False
     column_searchable_list = ['specification']
-    column_exclude_list = ["subtype_of"]
+    column_exclude_list = ["name", "subtype_of"]
 
     def is_accessible(self):
         return (current_user.is_active
