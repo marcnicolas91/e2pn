@@ -21,6 +21,7 @@ email-validator = "^1.2.1"
 Flask-Security = "^3.0.0"
 reportlab = "^3.6.11"
 PyQRCode = "^1.2.1"
+pypng = "^0.20220715.0"
 
 [tool.poetry.dev-dependencies]
 pylint = "^2.14.5"
