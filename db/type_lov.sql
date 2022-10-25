@@ -9,7 +9,7 @@ CREATE VIEW Type_lov AS
       id_type
     , name                AS name
     , subtype_of
-    , CAST (name AS text) AS specification
+    , CAST(name AS text)  AS specification
     FROM
       Type
     WHERE
@@ -19,17 +19,22 @@ CREATE VIEW Type_lov AS
       Type.id_type
     , Type.name
     , Type.subtype_of
-    , LTRIM(RTRIM(SUBSTRING(Type_hierarchy.specification || ' / ' || Type.name, 2), ' / '), '/')  AS specification
+    , LTRIM(RTRIM(TRIM(SUBSTRING(Type_hierarchy.specification || ' / ' || Type.name, 2)), ' / '), '/') AS specification
     FROM
       Type INNER JOIN Type_hierarchy
         ON Type.subtype_of = Type_hierarchy.id_type
     )
     SELECT
-      *
+      id_type
+    , name
+    , subtype_of
+    , TRIM(specification) AS specification
     FROM
       Type_hierarchy
     WHERE
-      subtype_of IS NOT NULL -- Remove the root
+      subtype_of IS NOT NULL  -- Remove the root
+      AND
+      name != ''  -- Remove duplicated specification
     ORDER BY
       specification ASC
 ;
