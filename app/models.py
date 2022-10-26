@@ -447,6 +447,8 @@ class MaterialModelView(ModelView):
                     'serial_id',
                     'types.name',
                     'places',)
+    page_size = 1000
+    can_set_page_size = True
 
     def _list_thumbnail(view, context, model, name):
         if not model.qrcode_path:
@@ -475,7 +477,7 @@ class MaterialModelView(ModelView):
 
     from flask_admin.actions import action
 
-    @action('export_qrcode', 'export QR Code')
+    @action('export_qrcode', 'Export QR Code')
     def action_export_qrcode(self, ids):
         file_n = file_path+"qrcode.pdf"
         c1 = canvas.Canvas(file_n, pagesize=A4)
