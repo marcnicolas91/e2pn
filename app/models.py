@@ -414,7 +414,7 @@ class MaterialsAdminIndexView(AdminIndexView):
 class MaterialModelView(ModelView):
 
     column_display_pk = True
-    column_sortable_list = ['reference', ('brand', 'brand.name'), ('types', 'types.name'), 'model',
+    column_sortable_list = ['reference', ('brand', 'brand.name'), ('types', 'types.specification'), 'model',
                             ('places', 'places.room'), 'status', 'added_on', 'serial_id', 'comment',
                             'inventory_date', ('owner', 'owner.name')]
     column_list = ['reference', 'brand', 'types', 'model', 'status', 'places', 'owner',
@@ -445,7 +445,7 @@ class MaterialModelView(ModelView):
                     Material.status, "status défailllant", options=(('1', 'Oui'), ('0', 'Non'))),
                     'reference',
                     'serial_id',
-                    'types.name',
+                    'types.specification',
                     'places',)
 
     def _list_thumbnail(view, context, model, name):
