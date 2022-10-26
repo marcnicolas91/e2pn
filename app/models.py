@@ -405,11 +405,34 @@ class MaterialsAdminIndexView(AdminIndexView):
 class MaterialModelView(ModelView):
 
     column_display_pk = True
-    column_sortable_list = ['reference', ('brand', 'brand.name'), ('types', 'types.specification'), 'model',
-                            ('places', 'places.room'), 'status', 'added_on', 'serial_id', 'comment',
-                            'inventory_date', ('owner', 'owner.name')]
-    column_list = ['reference', 'brand', 'types', 'model', 'status', 'places', 'owner',
-                   'inventory_date', 'serial_id', 'comment', 'qrcode_path']
+    can_view_details = True
+    column_list = [
+        'reference',
+        'brand',
+        'types',
+        'model',
+        'status',
+        'places',
+        'owner',
+        'inventory_date',
+        'serial_id',
+        'added_on',
+        'comment',
+        'qrcode_path'
+    ]
+    column_sortable_list = [
+        'reference',
+        ('brand', 'brand.name'),
+        ('types', 'types.specification'),
+        'model',
+        'status',
+        ('places', 'places.room'),
+        ('owner', 'owner.name'),
+        'inventory_date',
+        'serial_id',
+        'added_on',
+        'comment',
+    ]
     column_labels = {
         'qrcode_path': "QRCode"
     }
@@ -452,13 +475,17 @@ class MaterialModelView(ModelView):
             (url_for('static', filename=model.qrcode_path)))
 
     def _html_link_reference(self, context, model, name):
-        return markupsafe.Markup("<a href=%s>%s</a>" % (request.host_url+"material/edit/?id=" + str(model.id),
-                                                        model.reference))
+        link_ref = request.host_url + "material/edit/?id=" + str(model.id)
+        return markupsafe.Markup(f"<a href={link_ref}>{model.reference}</a>")
 
     column_formatters = {
         'qrcode_path': _list_thumbnail,
         'reference': _html_link_reference
     }
+
+    def on_form_prefill(self, form, id):
+        if not current_user.has_role('superadmin'):
+            form.reference.render_kw = {'readonly': True}
 
     def _handle_view(self, name, **kwargs):
 
@@ -467,11 +494,16 @@ class MaterialModelView(ModelView):
             self.can_create = True  # enable model creation
             self.can_delete = True  # enable model deletion
             self.can_edit = True  # enable model edition
+            # self._refresh_form_rules_cache()
+            # self._refresh_cache()
         else:
             self.can_export = False  # disable model exporting
             self.can_create = False  # disable model creation
             self.can_delete = False  # disable model deletion
             self.can_edit = True  # enable model edition
+            # self.form_edit_rules = ('status', 'comment')
+            # self._refresh_form_rules_cache()
+            # self._refresh_cache()
 
     from flask_admin.actions import action
 
