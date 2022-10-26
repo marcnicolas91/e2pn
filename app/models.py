@@ -451,8 +451,13 @@ class MaterialModelView(ModelView):
             '<a href="%s" target="_blank"><p>&#10004 </p<a>' %
             (url_for('static', filename=model.qrcode_path)))
 
+    def _html_link_reference(self, context, model, name):
+        return markupsafe.Markup("<a href=%s>%s</a>" % (request.host_url+"material/edit/?id=" + str(model.id),
+                                                        model.reference))
+
     column_formatters = {
-        'qrcode_path': _list_thumbnail
+        'qrcode_path': _list_thumbnail,
+        'reference': _html_link_reference
     }
 
     def _handle_view(self, name, **kwargs):
