@@ -19,7 +19,7 @@ CREATE VIEW Type_lov AS
       Type.id_type
     , Type.name
     , Type.subtype_of
-    , LTRIM(RTRIM(TRIM(SUBSTRING(Type_hierarchy.specification || ' / ' || Type.name, 2)), ' / '), '/') AS specification
+    , LTRIM(RTRIM(TRIM(SUBSTR(Type_hierarchy.specification || ' / ' || Type.name, 2)), ' / '), '/') AS specification
     FROM
       Type INNER JOIN Type_hierarchy
         ON Type.subtype_of = Type_hierarchy.id_type
