@@ -5,7 +5,7 @@ import logging
 import os
 from logging.handlers import SMTPHandler, RotatingFileHandler
 
-from flask import Flask, current_app
+from flask import Flask
 from flask_bootstrap import Bootstrap
 from flask_login import LoginManager
 from flask_mail import Mail
@@ -39,8 +39,12 @@ def create_app(config_name) -> Flask:
 
     :return: a Flask object
     """
-    app = Flask(__name__, instance_relative_config=False,
-                static_folder=os.path.abspath(os.path.dirname(__file__)) + "/assets/", static_url_path='/static')
+    app = Flask(
+        __name__,
+        instance_relative_config=False,
+        static_folder=os.path.abspath(os.path.dirname(__file__)) + "/assets/",
+        static_url_path='/static'
+    )
 
     app.config.from_object(config[config_name])
     config[config_name].init_app(app)
@@ -62,15 +66,22 @@ def create_app(config_name) -> Flask:
     # customized admin views
     # pylint: disable=import-outside-toplevel
     from app.models import MaterialsAdminIndexView
-    from app.models import Material, MaterialModelView, Brand, BrandModelView,  TypeViewModelView, \
-        Type, TypeModelView, Place, PlaceModelView, User, UserModelView, Owner, OwnerModelView, TypeView
+    from app.models import (
+        Material, MaterialModelView,
+        Brand, BrandModelView,
+        Type, TypeModelView,
+        TypeLOV, TypeViewModelView,
+        Place, PlaceModelView,
+        User, UserModelView,
+        Owner, OwnerModelView
+    )
     admin.name = "E2PN Materials - " + app.config['VERSION']
     admin.init_app(app, index_view=MaterialsAdminIndexView(), url='/')
     # Add administrative views to Flask-Admin
     admin.add_view(MaterialModelView(Material, db.session))
     admin.add_view(BrandModelView(Brand, db.session))
     admin.add_view(TypeModelView(Type, db.session))
-    admin.add_view(TypeViewModelView(TypeView, db.session))
+    admin.add_view(TypeViewModelView(TypeLOV, db.session))
     admin.add_view(PlaceModelView(Place, db.session))
     admin.add_view(OwnerModelView(Owner, db.session))
     admin.add_view(UserModelView(User, db.session))
