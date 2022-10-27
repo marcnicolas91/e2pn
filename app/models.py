@@ -450,11 +450,10 @@ class MaterialModelView(ModelView):
 
     def _list_thumbnail(view, context, model, name):
         if not model.qrcode_path:
-            return markupsafe.Markup('<img src="%s" height="20px" width="20px" />' %
-                                     (url_for('static', filename="/icons/notcheck.svg")))
+            return markupsafe.Markup('<p>&#8709;</p>')
         return markupsafe.Markup(
-            '<a href="%s" target="_blank"><img src="%s" height="20px" width="20px"/></a>' %
-            (url_for('static', filename=model.qrcode_path), url_for('static', filename="/icons/check.svg")))
+            '<a href="%s" target="_blank"><p>&#10004 </p<a>' %
+            (url_for('static', filename=model.qrcode_path)))
 
     column_formatters = {
         'qrcode_path': _list_thumbnail
