@@ -24,6 +24,8 @@ basedir = os.path.abspath(os.path.dirname(__file__))
 assets_filepath = os.path.join(basedir, 'assets/')
 
 
+status_Enum = db.Enum('fonctionnel', 'inconnu', 'défectueux', 'défaillant', name='status')
+
 # Define models for the users and user roles
 class Role(RoleMixin, db.Model):
     __tablename__ = "Role"
@@ -341,7 +343,7 @@ class Material(db.Model):
     )
     types = db.relationship(TypeLOV)
     model = db.Column(db.String(15))
-    status = db.Column(db.Enum('fonctionnel', 'inconnu', 'défectueux', 'défaillant', name='status'))
+    status = db.Column(status_Enum)
 
     id_brand = db.Column(
         db.Integer,
@@ -447,9 +449,20 @@ class MaterialModelView(ModelView):
 
     }
 
+    form_excluded_columns = ('added_on',)
+
     form_ajax_refs = {
         'brand': {
             'fields': (Brand.name,)
+        },
+        'types': {
+            'fields': (TypeView.specification,)
+        },
+        'places': {
+            'fields': (Place.building,)
+        },
+        'owner': {
+            'fields': (Owner.name,)
         }
     }
 
@@ -484,8 +497,16 @@ class MaterialModelView(ModelView):
     }
 
     def on_form_prefill(self, form, id):
-        if not current_user.has_role('superadmin'):
+        if not current_user.has_role('superadmin') or not current_user.has_role('admin'):
             form.reference.render_kw = {'readonly': True}
+            form.brand.render_kw = {'readonly': True}
+            form.types.render_kw = {'readonly': True}
+            form.model.render_kw = {'readonly': True}
+            form.places.render_kw = {'readonly': True}
+            form.owner.render_kw = {'readonly': True}
+            form.inventory_date.render_kw = {'readonly': True}
+            form.serial_id.render_kw = {'readonly': True}
+            form.qrcode_path.render_kw = {'readonly': True}
 
     def _handle_view(self, name, **kwargs):
 
