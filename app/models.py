@@ -26,6 +26,7 @@ assets_filepath = os.path.join(basedir, 'assets/')
 
 status_Enum = db.Enum('fonctionnel', 'inconnu', 'défectueux', 'défaillant', name='status')
 
+
 # Define models for the users and user roles
 class Role(RoleMixin, db.Model):
     __tablename__ = "Role"
@@ -488,8 +489,8 @@ class MaterialModelView(ModelView):
             (url_for('static', filename=model.qrcode_path)))
 
     def _html_link_reference(self, context, model, name):
-        link_ref = request.host_url + "material/edit/?id=" + str(model.id)
-        return markupsafe.Markup(f"<a href={link_ref}>{model.reference}</a>")
+        material_url = f"{request.host_url}material/edit/?id={model.id}"
+        return markupsafe.Markup(f"<a href={material_url}>{model.reference}</a>")
 
     column_formatters = {
         'qrcode_path': _list_thumbnail,
