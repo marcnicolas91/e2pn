@@ -5,5 +5,9 @@ site
 
 # Database file
 db/e2pn.db
+
+# QRCode assets
+app/assets/qrcode
+
 # MySQLWorkbench stuff
 *.mwb*
