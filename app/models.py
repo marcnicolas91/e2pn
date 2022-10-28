@@ -497,7 +497,7 @@ class MaterialModelView(ModelView):
     }
 
     def on_form_prefill(self, form, id):
-        if not current_user.has_role('superadmin') or not current_user.has_role('admin'):
+        if not current_user.has_role('superadmin') and not current_user.has_role('admin'):
             form.reference.render_kw = {'readonly': True}
             form.brand.render_kw = {'readonly': True}
             form.types.render_kw = {'readonly': True}
