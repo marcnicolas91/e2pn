@@ -512,20 +512,16 @@ class MaterialModelView(ModelView):
     def _handle_view(self, name, **kwargs):
 
         if current_user.has_role('superadmin'):
-            self.can_export = True  # enable model exporting
-            self.can_create = True  # enable model creation
-            self.can_delete = True  # enable model deletion
-            self.can_edit = True  # enable model edition
-            # self._refresh_form_rules_cache()
-            # self._refresh_cache()
+            self.can_export = True
+            self.can_create = True
+            self.can_delete = True
+            self.can_edit = True
         else:
-            self.can_export = False  # disable model exporting
-            self.can_create = False  # disable model creation
-            self.can_delete = False  # disable model deletion
-            self.can_edit = True  # enable model edition
+            self.can_export = False
+            self.can_create = False
+            self.can_delete = False
+            self.can_edit = True
             # self.form_edit_rules = ('status', 'comment')
-            # self._refresh_form_rules_cache()
-            # self._refresh_cache()
 
     from flask_admin.actions import action
 
