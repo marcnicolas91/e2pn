@@ -24,6 +24,9 @@ basedir = os.path.abspath(os.path.dirname(__file__))
 assets_filepath = os.path.join(basedir, 'assets/')
 
 
+status_Enum = db.Enum('fonctionnel', 'inconnu', 'défectueux', 'défaillant', name='status')
+
+
 # Define models for the users and user roles
 class Role(RoleMixin, db.Model):
     __tablename__ = "Role"
@@ -341,7 +344,7 @@ class Material(db.Model):
     )
     types = db.relationship(TypeLOV)
     model = db.Column(db.String(15))
-    status = db.Column(db.Enum('fonctionnel', 'inconnu', 'défectueux', 'défaillant', name='status'))
+    status = db.Column(status_Enum)
 
     id_brand = db.Column(
         db.Integer,
@@ -405,11 +408,34 @@ class MaterialsAdminIndexView(AdminIndexView):
 class MaterialModelView(ModelView):
 
     column_display_pk = True
-    column_sortable_list = ['reference', ('brand', 'brand.name'), ('types', 'types.specification'), 'model',
-                            ('places', 'places.room'), 'status', 'added_on', 'serial_id', 'comment',
-                            'inventory_date', ('owner', 'owner.name')]
-    column_list = ['reference', 'brand', 'types', 'model', 'status', 'places', 'owner',
-                   'inventory_date', 'serial_id', 'comment', 'qrcode_path']
+    can_view_details = True
+    column_list = [
+        'reference',
+        'brand',
+        'types',
+        'model',
+        'status',
+        'places',
+        'owner',
+        'inventory_date',
+        'serial_id',
+        'added_on',
+        'comment',
+        'qrcode_path'
+    ]
+    column_sortable_list = [
+        'reference',
+        ('brand', 'brand.name'),
+        ('types', 'types.specification'),
+        'model',
+        'status',
+        ('places', 'places.room'),
+        ('owner', 'owner.name'),
+        'inventory_date',
+        'serial_id',
+        'added_on',
+        'comment',
+    ]
     column_labels = {
         'qrcode_path': "QRCode"
     }
@@ -424,9 +450,20 @@ class MaterialModelView(ModelView):
 
     }
 
+    form_excluded_columns = ('added_on',)
+
     form_ajax_refs = {
         'brand': {
             'fields': (Brand.name,)
+        },
+        'types': {
+            'fields': (TypeView.specification,)
+        },
+        'places': {
+            'fields': (Place.building,)
+        },
+        'owner': {
+            'fields': (Owner.name,)
         }
     }
 
@@ -451,22 +488,40 @@ class MaterialModelView(ModelView):
             '<a href="%s" target="_blank"><p>&#10004 </p<a>' %
             (url_for('static', filename=model.qrcode_path)))
 
+    def _html_link_reference(self, context, model, name):
+        material_url = f"{request.host_url}material/edit/?id={model.id}"
+        return markupsafe.Markup(f"<a href={material_url}>{model.reference}</a>")
+
     column_formatters = {
-        'qrcode_path': _list_thumbnail
+        'qrcode_path': _list_thumbnail,
+        'reference': _html_link_reference
     }
+
+    def on_form_prefill(self, form, id):
+        if not current_user.has_role('superadmin') and not current_user.has_role('admin'):
+            form.reference.render_kw = {'readonly': True}
+            form.brand.render_kw = {'readonly': True}
+            form.types.render_kw = {'readonly': True}
+            form.model.render_kw = {'readonly': True}
+            form.places.render_kw = {'readonly': True}
+            form.owner.render_kw = {'readonly': True}
+            form.inventory_date.render_kw = {'readonly': True}
+            form.serial_id.render_kw = {'readonly': True}
+            form.qrcode_path.render_kw = {'readonly': True}
 
     def _handle_view(self, name, **kwargs):
 
         if current_user.has_role('superadmin'):
-            self.can_export = True  # enable model exporting
-            self.can_create = True  # enable model creation
-            self.can_delete = True  # enable model deletion
-            self.can_edit = True  # enable model edition
+            self.can_export = True
+            self.can_create = True
+            self.can_delete = True
+            self.can_edit = True
         else:
-            self.can_export = False  # disable model exporting
-            self.can_create = False  # disable model creation
-            self.can_delete = False  # disable model deletion
-            self.can_edit = True  # enable model edition
+            self.can_export = False
+            self.can_create = False
+            self.can_delete = False
+            self.can_edit = True
+            # self.form_edit_rules = ('status', 'comment')
 
     from flask_admin.actions import action
 
