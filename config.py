@@ -38,7 +38,6 @@ class Config():
     MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
     ADMINS = ['antoine.perus@ijclab.in2p3.fr']
 
-    MATERIALS_PER_PAGE = 1000
     TEXT_LENGTH = 100
 
     @staticmethod
@@ -77,6 +76,6 @@ class DevelopmentConfig(Config):
 config = {
     'development': DevelopmentConfig,
     'production': ProductionConfig,
-
-    'default': DevelopmentConfig
+    'default': DevelopmentConfig,
+    'ITEMS_PER_PAGE': 1000
 }
