@@ -419,7 +419,6 @@ class MaterialModelView(ModelView):
         'owner',
         'inventory_date',
         'serial_id',
-        'added_on',
         'comment',
         'qrcode_path'
     ]
@@ -433,7 +432,6 @@ class MaterialModelView(ModelView):
         ('owner', 'owner.name'),
         'inventory_date',
         'serial_id',
-        'added_on',
         'comment',
     ]
     column_labels = {
