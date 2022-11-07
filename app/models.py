@@ -6,7 +6,7 @@ from time import time
 
 from wtforms import validators
 import os
-from config import config
+from config import Config
 import jwt
 from flask import current_app, flash, redirect, url_for, request, send_file
 from flask_admin import AdminIndexView, form
@@ -18,7 +18,7 @@ from jinja2.utils import markupsafe
 from werkzeug.security import check_password_hash
 
 import app
-from app import db, login, config
+from app import db, login
 import pyqrcode
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
@@ -450,7 +450,7 @@ class MaterialModelView(ModelView):
                     'serial_id',
                     'types.name',
                     'places',)
-    page_size = app.config['ITEMS_PER_PAGE']
+    page_size = Config.ITEMS_PER_PAGE
     can_set_page_size = True
 
     def _list_thumbnail(view, context, model, name):

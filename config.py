@@ -39,6 +39,7 @@ class Config():
     ADMINS = ['antoine.perus@ijclab.in2p3.fr']
 
     TEXT_LENGTH = 100
+    ITEMS_PER_PAGE = 1000
 
     @staticmethod
     def init_app(app):  # noqa: D102
@@ -76,6 +77,5 @@ class DevelopmentConfig(Config):
 config = {
     'development': DevelopmentConfig,
     'production': ProductionConfig,
-    'default': DevelopmentConfig,
-    'ITEMS_PER_PAGE': 1000
+    'default': DevelopmentConfig
 }
