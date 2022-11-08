@@ -6,6 +6,8 @@ from time import time
 
 from wtforms import validators
 import os
+
+import config
 from config import Config
 import jwt
 from flask import current_app, flash, redirect, url_for, request, send_file
@@ -450,7 +452,7 @@ class MaterialModelView(ModelView):
                     'serial_id',
                     'types.name',
                     'places',)
-    page_size = Config.ITEMS_PER_PAGE
+    page_size = 1000
     can_set_page_size = True
 
     def _list_thumbnail(view, context, model, name):
