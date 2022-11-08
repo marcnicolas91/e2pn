@@ -6,6 +6,9 @@ from time import time
 
 from wtforms import validators
 import os
+
+import config
+from config import Config
 import jwt
 from flask import current_app, flash, redirect, url_for, request, send_file
 from flask_admin import AdminIndexView, form
@@ -15,6 +18,8 @@ from flask_login import current_user
 from flask_security import UserMixin, RoleMixin
 from jinja2.utils import markupsafe
 from werkzeug.security import check_password_hash
+
+import app
 from app import db, login
 import pyqrcode
 from reportlab.pdfgen import canvas
@@ -25,6 +30,10 @@ assets_filepath = os.path.join(basedir, 'assets/')
 
 
 status_Enum = db.Enum('fonctionnel', 'inconnu', 'défectueux', 'défaillant', name='status')
+
+# TODO: À définir dans `config/Config()` en récupérant le contexte de l'application
+# cf #70 (https://gitlab.in2p3.fr/Web-IJCLab/e2pn/-/issues/70)
+ITEMS_PER_PAGE = 1000
 
 
 # Define models for the users and user roles
@@ -478,6 +487,8 @@ class MaterialModelView(ModelView):
         'types.name',
         'places',
     )
+    page_size = ITEMS_PER_PAGE
+    can_set_page_size = True
 
     def _list_thumbnail(view, context, model, name):
         if not model.qrcode_path:
@@ -523,7 +534,7 @@ class MaterialModelView(ModelView):
 
     from flask_admin.actions import action
 
-    @action('export_qrcode', 'export QR Code')
+    @action('export_qrcode', 'Export QR Code')
     def action_export_qrcode(self, ids):
         file_n = assets_filepath + "qrcode.pdf"
         c1 = canvas.Canvas(file_n, pagesize=A4)

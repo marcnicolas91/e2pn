@@ -38,8 +38,8 @@ class Config():
     MAIL_PASSWORD = os.environ.get('MAIL_PASSWORD')
     ADMINS = ['antoine.perus@ijclab.in2p3.fr']
 
-    MATERIALS_PER_PAGE = 1000
     TEXT_LENGTH = 100
+    ITEMS_PER_PAGE = 1000
 
     @staticmethod
     def init_app(app):  # noqa: D102
@@ -77,6 +77,5 @@ class DevelopmentConfig(Config):
 config = {
     'development': DevelopmentConfig,
     'production': ProductionConfig,
-
     'default': DevelopmentConfig
 }
