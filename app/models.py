@@ -28,6 +28,10 @@ from reportlab.lib.pagesizes import A4
 basedir = os.path.abspath(os.path.dirname(__file__))
 file_path = os.path.join(basedir, 'assets/')
 
+# TODO: À définir dans `config/Config()` en récupérant le contexte de l'application
+# cf #70 (https://gitlab.in2p3.fr/Web-IJCLab/e2pn/-/issues/70)
+ITEMS_PER_PAGE = 1000
+
 
 # Define models for the users and user roles
 class Role(RoleMixin, db.Model):
@@ -452,7 +456,7 @@ class MaterialModelView(ModelView):
                     'serial_id',
                     'types.name',
                     'places',)
-    page_size = 1000
+    page_size = ITEMS_PER_PAGE
     can_set_page_size = True
 
     def _list_thumbnail(view, context, model, name):
