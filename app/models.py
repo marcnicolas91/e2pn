@@ -484,7 +484,7 @@ class MaterialModelView(ModelView):
         ),
         'reference',
         'serial_id',
-        'types.name',
+        'types.specification',
         'places',
     )
     page_size = ITEMS_PER_PAGE
