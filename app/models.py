@@ -561,6 +561,8 @@ class MaterialModelView(ModelView):
 
     @action('generate_qrcode', 'Generate Qrcode')
     def action_generate_qrcode(self, ids):
+        # En attendant de pouvoir afficher tous les Material sur la meme page
+        # on génère tous les QRCodes quelque soit la sélection cochée
         ids = db.session.query(Material.id).all()
         for _id in ids:
             id_number = str(_id[0])
