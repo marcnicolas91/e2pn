@@ -561,7 +561,7 @@ class MaterialModelView(ModelView):
 
     @action('generate_qrcode', 'Generate Qrcode')
     def action_generate_qrcode(self, ids):
-        # ids = db.session.query(Material.id).all()
+        ids = db.session.query(Material.id).all()
         for _id in ids:
             id_number = str(_id[0])
             filename_thumb = f"qrcode/material_id_{id_number}_thumb.png"
