@@ -518,7 +518,9 @@ class MaterialModelView(ModelView):
             form.serial_id.render_kw = {'readonly': True}
             form.qrcode_path.render_kw = {'readonly': True}
 
-    def _handle_view(self, name, **kwargs):
+    def _handle_view(self, name, *args, **kwargs):
+        if not current_user.is_authenticated:
+            return redirect(url_for('security.login', next=request.url))
 
         if current_user.has_role('superadmin'):
             self.can_export = True
@@ -530,7 +532,6 @@ class MaterialModelView(ModelView):
             self.can_create = False
             self.can_delete = False
             self.can_edit = True
-            # self.form_edit_rules = ('status', 'comment')
 
     from flask_admin.actions import action
 
@@ -560,23 +561,13 @@ class MaterialModelView(ModelView):
 
     @action('generate_qrcode', 'Generate Qrcode')
     def action_generate_qrcode(self, ids):
-        ids = db.session.query(Material.id).all()
+        # ids = db.session.query(Material.id).all()
         for _id in ids:
             id_number = str(_id[0])
-            filename_thumb = f"/material_id_{id_number}_thumb.png"
-            filename = f"/material_id_{id_number}.png"
-            filepath_thumb = os.path.abspath(
-                os.path.join(
-                    current_app.root_path,
-                    '/qrcode/assets' + filename_thumb
-                )
-            )
-            filepath = os.path.abspath(
-                os.path.join(
-                    current_app.root_path,
-                    '/qrcode/assets' + filename
-                )
-            )
+            filename_thumb = f"qrcode/material_id_{id_number}_thumb.png"
+            filename = f"qrcode/material_id_{id_number}.png"
+            filepath_thumb = assets_filepath + filename_thumb
+            filepath = assets_filepath + filename
             url_qrcode = request.host_url + "material/edit/?id=" + id_number
             qrcode = pyqrcode.create(url_qrcode)
             qrcode.png(filepath, scale=2)
