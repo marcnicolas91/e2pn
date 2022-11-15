@@ -368,7 +368,7 @@ class Material(db.Model):
     id_place = db.Column(
         db.Integer,
         db.ForeignKey(Place.id),
-        nullable=False,
+        nullable=True,
         default='')
     places = db.relationship(Place)
 
