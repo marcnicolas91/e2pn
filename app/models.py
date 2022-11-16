@@ -368,8 +368,8 @@ class Material(db.Model):
     id_place = db.Column(
         db.Integer,
         db.ForeignKey(Place.id),
-        nullable=False,
-        default='')
+        nullable=True,
+        default='1')
     places = db.relationship(Place)
 
     id_owner = db.Column(
