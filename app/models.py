@@ -416,7 +416,7 @@ class MaterialsAdminIndexView(AdminIndexView):
 
 class MaterialModelView(ModelView):
 
-    column_display_pk = True
+    column_display_pk = False
     can_view_details = True
     column_list = [
         'reference',
@@ -464,7 +464,7 @@ class MaterialModelView(ModelView):
             'fields': (Brand.name,)
         },
         'types': {
-            'fields': (TypeView.specification,)
+            'fields': (TypeLOV.specification,)
         },
         'places': {
             'fields': (Place.building,)
@@ -565,7 +565,7 @@ class MaterialModelView(ModelView):
         # on génère tous les QRCodes quelque soit la sélection cochée
         ids = db.session.query(Material.id).all()
         for _id in ids:
-            id_number = str(_id[0])
+            id_number = str(_id)
             filename_thumb = f"qrcode/material_id_{id_number}_thumb.png"
             filename = f"qrcode/material_id_{id_number}.png"
             filepath_thumb = assets_filepath + filename_thumb
@@ -574,7 +574,24 @@ class MaterialModelView(ModelView):
             qrcode = pyqrcode.create(url_qrcode)
             qrcode.png(filepath, scale=2)
             qrcode.png(filepath_thumb, scale=1)
-            _material = Material.query.filter_by(id=_id[0]).first()
+            _material = Material.query.filter_by(id=_id).first()
+            _material.qrcode_path = filename
+            db.session.commit()
+
+    def after_model_change(self, form, model, is_created):
+        if is_created:
+            _id = db.session.query(Material.id).order_by(Material.id.desc()).first()
+            id_number = str(_id[0])
+            filename_thumb = f"qrcode/material_id_{id_number}_thumb.png"
+            filename = f"qrcode/material_id_{id_number}.png"
+            filepath_thumb = assets_filepath + filename_thumb
+            filepath = assets_filepath + filename
+            url_qrcode = request.host_url + "material/edit/?id=" + id_number
+
+            qrcode = pyqrcode.create(url_qrcode)
+            qrcode.png(filepath, scale=2)
+            qrcode.png(filepath_thumb, scale=1)
+            _material = Material.query.filter_by(id=id_number).first()
             _material.qrcode_path = filename
             db.session.commit()
 
