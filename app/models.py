@@ -39,10 +39,8 @@ ITEMS_PER_PAGE = 1000
 def create_one_qrcode(_id):
     """
     Crée le QRCode d'un Material pointant vers sa page d'édition
-
     Parameters:
     _id (str): Id du Material dont on veut créer le QRCode
-
     Returns:
     str: le nom du fichier du QRCode
     """
