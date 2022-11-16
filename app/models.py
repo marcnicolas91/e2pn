@@ -36,6 +36,26 @@ status_Enum = db.Enum('fonctionnel', 'inconnu', 'défectueux', 'défaillant', na
 ITEMS_PER_PAGE = 1000
 
 
+def create_one_qrcode(_id):
+    """
+    Crée le QRCode d'un Material pointant vers sa page d'édition
+    Parameters:
+    _id (str): Id du Material dont on veut créer le QRCode
+    Returns:
+    str: le nom du fichier du QRCode
+    """
+    filename_thumb = f"qrcode/material_id_{_id}_thumb.png"
+    filename = f"qrcode/material_id_{_id}.png"
+    filepath_thumb = assets_filepath + filename_thumb
+    filepath = assets_filepath + filename
+    url_qrcode = request.host_url + "material/edit/?id=" + _id
+
+    qrcode = pyqrcode.create(url_qrcode)
+    qrcode.png(filepath, scale=2)
+    qrcode.png(filepath_thumb, scale=1)
+    return filename
+
+
 # Define models for the users and user roles
 class Role(RoleMixin, db.Model):
     __tablename__ = "Role"
@@ -416,7 +436,7 @@ class MaterialsAdminIndexView(AdminIndexView):
 
 class MaterialModelView(ModelView):
 
-    column_display_pk = True
+    column_display_pk = False
     can_view_details = True
     column_list = [
         'reference',
@@ -464,7 +484,7 @@ class MaterialModelView(ModelView):
             'fields': (Brand.name,)
         },
         'types': {
-            'fields': (TypeView.specification,)
+            'fields': (TypeLOV.specification,)
         },
         'places': {
             'fields': (Place.building,)
@@ -566,16 +586,18 @@ class MaterialModelView(ModelView):
         ids = db.session.query(Material.id).all()
         for _id in ids:
             id_number = str(_id[0])
-            filename_thumb = f"qrcode/material_id_{id_number}_thumb.png"
-            filename = f"qrcode/material_id_{id_number}.png"
-            filepath_thumb = assets_filepath + filename_thumb
-            filepath = assets_filepath + filename
-            url_qrcode = request.host_url + "material/edit/?id=" + id_number
-            qrcode = pyqrcode.create(url_qrcode)
-            qrcode.png(filepath, scale=2)
-            qrcode.png(filepath_thumb, scale=1)
-            _material = Material.query.filter_by(id=_id[0]).first()
-            _material.qrcode_path = filename
+            filename_qrcode = create_one_qrcode(id_number)
+            _material = Material.query.filter_by(id=id_number).first()
+            _material.qrcode_path = filename_qrcode
+            db.session.commit()
+
+    def after_model_change(self, form, model, is_created):
+        if is_created:
+            _id = db.session.query(Material.id).order_by(Material.id.desc()).first()
+            id_number = str(_id[0])
+            filename_qrcode = create_one_qrcode(id_number)
+            _material = Material.query.filter_by(id=id_number).first()
+            _material.qrcode_path = filename_qrcode
             db.session.commit()
 
 
