@@ -11,7 +11,7 @@
         {% if current_user.has_role('superadmin') %}
             {% include 'admin/accueil_admin.html' %}
         {% else %}
-            <div> NOT Super admin </div>
+            {% include 'admin/accueil_user.html' %}
         {% endif %}
         {% else %}
         <form method="POST" action="">
