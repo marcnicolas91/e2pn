@@ -8,6 +8,11 @@
         <p class="lead">
             You are successfully authenticated and you may use the E2PB database.
         </p>
+        {% if current_user.has_role('superadmin') %}
+            {% include 'admin/accueil_admin.html' %}
+        {% else %}
+            {% include 'admin/accueil_user.html' %}
+        {% endif %}
         {% else %}
         <form method="POST" action="">
             {{ form.hidden_tag() if form.hidden_tag }}

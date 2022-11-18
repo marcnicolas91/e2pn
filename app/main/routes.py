@@ -115,3 +115,17 @@ def move_material():
 
     return redirect("/material")
 
+
+@main_bp.route("/material/search_reference/", methods=['GET', 'POST'])
+@login_required
+def search_refence_material():
+    reference_to_search = request.form.get('reference_to_search')
+    print("Ref to search : ", reference_to_search)
+    _material = Material.query.filter_by(reference=reference_to_search).first()
+    if _material:
+        print("id searched : ", _material.id)
+        return redirect("/material/edit/?id="+str(_material.id))
+    else:
+        return redirect("/")
+
+
