@@ -48,7 +48,7 @@ def create_one_qrcode(_id):
     Returns
     -------
     str
-        le nom du fichier du QRCode.
+        le nom du fichier du QRCode ('qrcode/material_id_N.png').
     """
 
     filename_thumb = f"qrcode/material_id_{_id}_thumb.png"
