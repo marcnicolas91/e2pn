@@ -12,6 +12,7 @@ from flask_mail import Mail
 from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_admin import Admin
+from flask_admin.menu import MenuLink
 
 from flask_wtf.csrf import CSRFProtect
 
@@ -79,12 +80,15 @@ def create_app(config_name) -> Flask:
     admin.init_app(app, index_view=MaterialsAdminIndexView(), url='/')
     # Add administrative views to Flask-Admin
     admin.add_view(MaterialModelView(Material, db.session))
-    admin.add_view(BrandModelView(Brand, db.session))
-    admin.add_view(TypeModelView(Type, db.session))
-    admin.add_view(TypeViewModelView(TypeLOV, db.session))
-    admin.add_view(PlaceModelView(Place, db.session))
-    admin.add_view(OwnerModelView(Owner, db.session))
-    admin.add_view(UserModelView(User, db.session))
+    admin.add_view(BrandModelView(Brand, db.session, category="Others"))
+    # admin.add_view(TypeModelView(Type, db.session))
+    admin.add_view(TypeViewModelView(TypeLOV, db.session, category="Others", name="Type"))
+    admin.add_view(PlaceModelView(Place, db.session, category="Others"))
+    admin.add_view(OwnerModelView(Owner, db.session, category="Others"))
+    admin.add_view(UserModelView(User, db.session, category="Others"))
+    admin.add_link(MenuLink(name="Page officiel", url='https://www.ijclab.in2p3.fr/enseignement/plateforme-e2pn/',
+                            category="Lien", target="_blank"))
+    admin.add_link(MenuLink(name="Doc", url='https://web-ijclab.pages.in2p3.fr/e2pn', category="Lien", target="_blank"))
 
     # Register Blueprints
     # pylint: disable=import-outside-toplevel
