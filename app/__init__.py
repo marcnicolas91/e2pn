@@ -86,9 +86,9 @@ def create_app(config_name) -> Flask:
     admin.add_view(PlaceModelView(Place, db.session, category="Others"))
     admin.add_view(OwnerModelView(Owner, db.session, category="Others"))
     admin.add_view(UserModelView(User, db.session, category="Others"))
-    admin.add_link(MenuLink(name="Page officiel", url='https://www.ijclab.in2p3.fr/enseignement/plateforme-e2pn/',
-                            category="Lien", target="_blank"))
-    admin.add_link(MenuLink(name="Doc", url='https://web-ijclab.pages.in2p3.fr/e2pn', category="Lien", target="_blank"))
+    admin.add_link(MenuLink(name="Official Page", url='https://www.ijclab.in2p3.fr/enseignement/plateforme-e2pn/',
+                            category="Links", target="_blank"))
+    admin.add_link(MenuLink(name="Documentation", url='https://web-ijclab.pages.in2p3.fr/e2pn', category="Links", target="_blank"))
 
     # Register Blueprints
     # pylint: disable=import-outside-toplevel
