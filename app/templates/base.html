@@ -1,5 +1,8 @@
 {% extends 'bootstrap/base.html' %}
-
+{% block head %}
+<link rel="shortcut icon" type="image/x-icon" href="/static/image/favicon.ico"/>
+{{ super() }}
+{% endblock %}
 {% block title %}
     {% if title %}{{ title }} - Material{% else %}E2PN Material Db{% endif %}
 {% endblock %}
