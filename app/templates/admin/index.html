@@ -4,9 +4,13 @@
 <div class="row-fluid">
     <div>
         {% if current_user.is_authenticated %}
-        <h1>E2PN database administration</h1>
+        <h1>Administration de la base pour E2PN</h1>
         <p class="lead">
-            You are successfully authenticated and you may use the E2PB database.
+            Bienvenue sur la base de donnée de la Plateforme des Enseignements Expérimentaux en Particules et Noyaux de l'université Paris-Saclay à l'IJCLab.
+            <br> Pour plus d'informations sur les objectifs de la plateforme, vous pouvez visiter le site suivant: <a href="https://www.ijclab.in2p3.fr/enseignement/plateforme-e2pn/" target="_blank">Plateforme E2PN</a>
+        </p>
+        <p>
+            Vous êtes connectés en tant que {{ current_user.roles[0].name }} Vous avez accès aux actions suivantes:
         </p>
         {% if current_user.has_role('superadmin') %}
             {% include 'admin/accueil_admin.html' %}
