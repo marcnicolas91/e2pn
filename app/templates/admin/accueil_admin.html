@@ -13,16 +13,8 @@
   transform: translate(-50%, -50%);
 }
 </style>
-<div class="container">
-    <div>
-        <li><a href="/material">Get all Material</a></li>
-    </div>
-    <form class="form-inline" method="POST" action="{{ url_for('main.search_refence_material') }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/></br>
-            <div class="form-group">
-                <label>Enter Reference to search</label><br>
-                <input type="text" name="reference_to_search"><br>
-                <button type="submit" class="btn btn-default">Search</button>
-            </div>
-    </form>
+<div>
+    <ul>
+        <li>Consulter la liste des matériels : <a href="/material">ici</a></li>
+    </ul>
 </div>

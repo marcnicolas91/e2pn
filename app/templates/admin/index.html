@@ -17,6 +17,21 @@
         {% else %}
             {% include 'admin/accueil_user.html' %}
         {% endif %}
+        <ul>
+            <li>Chercher le matériel par référence : </li>
+            <form class="form-inline" method="POST" action="{{ url_for('main.search_refence_material') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/></br>
+                <div class="form-group">
+                    <label>Entrée la référence à chercher</label><br>
+                    <input type="text" name="reference_to_search"><br>
+                    <br>
+                    <button type="submit" class="btn btn-default">Rechercher</button>
+                </div>
+            </form><br>
+            <li>Ci-dessous un planning prévisionnel de l'occupation des ressources de la plateforme
+            par différentes formations pour l'année universitaire 2022-2023 : </li><br>
+            <img width="75%" src="/static/image/occupation.png">
+        </ul>
         {% else %}
         <form method="POST" action="">
             {{ form.hidden_tag() if form.hidden_tag }}
