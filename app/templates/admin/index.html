@@ -4,13 +4,13 @@
 <div class="row-fluid">
     <div>
         {% if current_user.is_authenticated %}
-        <h1>Administration de la base pour E2PN</h1>
+        <h1>Administration de la base E2PN</h1>
         <p class="lead">
             Bienvenue sur la base de donnée de la Plateforme des Enseignements Expérimentaux en Particules et Noyaux de l'université Paris-Saclay à l'IJCLab.
-            <br> Pour plus d'informations sur les objectifs de la plateforme, vous pouvez visiter le site suivant: <a href="https://www.ijclab.in2p3.fr/enseignement/plateforme-e2pn/" target="_blank">Plateforme E2PN</a>
+            <br><br>Pour plus d'informations sur les objectifs de la plateforme, vous pouvez visiter le site de la  <a href="https://www.ijclab.in2p3.fr/enseignement/plateforme-e2pn/" target="_blank">Plateforme E2PN</a>
         </p>
         <p>
-            Vous êtes connectés en tant que {{ current_user.roles[0].name }} Vous avez accès aux actions suivantes:
+            Vous êtes connectés en tant que {{ current_user.roles[0].name }}. Vous avez accès aux actions suivantes :
         </p>
         {% if current_user.has_role('superadmin') %}
             {% include 'admin/accueil_admin.html' %}
@@ -33,8 +33,8 @@
         par différentes formations pour l'année universitaire 2022-2023 : </p><br>
         <img width="75%" src="/static/image/occupation.png"><br><br><br>
         <p>Pour toute question relative à l'usage de la plateforme vous pouvez contacter Thibaut Houdy (lien annuaire).
-        Pour plus d'informations sur la base de données, merci de consulter la documentation :
-        <a href="https://web-ijclab.pages.in2p3.fr/e2pn/" target="_blank">ici</a>
+        Pour plus d'informations sur la base de données, merci de consulter la
+        <a href="https://web-ijclab.pages.in2p3.fr/e2pn/" target="_blank">documentation</a>
         </p>
         {% else %}
         <form method="POST" action="">
