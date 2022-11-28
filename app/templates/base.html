@@ -1,19 +1,21 @@
 {% extends 'bootstrap/base.html' %}
-
+{% block head %}
+<link rel="shortcut icon" type="image/x-icon" href="/static/image/favicon.ico"/>
+{{ super() }}
+{% endblock %}
 {% block title %}
     {% if title %}{{ title }} - Material{% else %}E2PN Material Db{% endif %}
 {% endblock %}
 
 {% block navbar %}
+ {{ super() }}
     <nav class="navbar navbar-default">
+
         <div class="container">
             <div class="navbar-header">
-                <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1" aria-expanded="false">
-                    <span class="sr-only">Toggle navigation</span>
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                    <span class="icon-bar"></span>
-                </button>
+                <div class="navbar-text btn-group pull-left">
+                    <img height="32px" width="32px" src="/static/image/e2pn_logo.png" />
+                </div>
                 <a class="navbar-brand" href="{{ url_for('admin.index') }}">E2PN Materials - {{ config.VERSION }}</a>
             </div>
             <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
