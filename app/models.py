@@ -30,6 +30,7 @@ assets_filepath = os.path.join(basedir, 'assets/')
 
 
 status_Enum = db.Enum('fonctionnel', 'inconnu', 'défectueux', 'défaillant', name='status')
+status_Comment_Enum = db.Enum('', 'validé', 'archivé')
 
 # TODO: À définir dans `config/Config()` en récupérant le contexte de l'application
 # cf #70 (https://gitlab.in2p3.fr/Web-IJCLab/e2pn/-/issues/70)
@@ -234,17 +235,17 @@ class Comment(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     id_material = db.Column(
-        db.Integer,
-        db.ForeignKey(
+         db.Integer,
+         db.ForeignKey(
             'Material.id', ondelete='CASCADE', onupdate='CASCADE'
-        )
+         )
     )
 
     comment_txt = db.Column(db.Text, nullable=False)
     ens_name = db.Column(db.String(25))
     ens_mail = db.Column(db.String(45))
-    status = db.Column(db.String(15), nullable=False, default='')
-    added_on = db.Column(db.DateTime, nullable=False, default='2022-01-01')
+    status = db.Column(status_Comment_Enum)
+    added_on = db.Column(db.DateTime, nullable=False, default='')
 
     __table_args__ = (
         db.CheckConstraint("status IN ('', 'validé', 'archivé')"),
@@ -254,7 +255,7 @@ class Comment(db.Model):
         return f"<Comment {self.id}-{self.status}>"
 
     def __str__(self):
-        return self.id
+        return self.comment_txt
 
 
 # pylint: disable=too-few-public-methods
@@ -390,7 +391,6 @@ class Material(db.Model):
         default='')
     brand = db.relationship(Brand)
 
-    comment = db.Column(db.String(100), nullable=True)
     serial_id = db.Column(db.String(35), nullable=True)
 
     id_place = db.Column(
@@ -410,6 +410,10 @@ class Material(db.Model):
     added_on = db.Column(db.DateTime, nullable=False, default=datetime.now)
 
     qrcode_path = db.Column(db.String(250), unique=True)
+
+    comments = db.relationship(Comment, backref='material')
+
+    comment = db.Column(db.String(100), nullable=True)
 
     def __str__(self):
         return self.reference
@@ -707,6 +711,15 @@ class TypeViewModelView(ModelView):
     can_export = False
     column_searchable_list = ['specification']
     column_exclude_list = ["name", "subtype_of"]
+
+    def is_accessible(self):
+        return (current_user.is_active
+                and current_user.is_authenticated
+                and current_user.has_role('superadmin')
+                or current_user.has_role('admin'))
+
+
+class CommentsModelView(ModelView):
 
     def is_accessible(self):
         return (current_user.is_active
