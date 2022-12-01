@@ -73,8 +73,9 @@ CREATE TABLE Material (
 , inventory_date	VARCHAR(15)
 , id_owner		INT
 , id_place		INT
-, model		VARCHAR(15)
-, qrcode_path		VARCHAR(250) UNIQUE
+, model		    VARCHAR(15)
+, qrcode_path	VARCHAR(250) UNIQUE
+, last_login    DATETIME
 
 , CONSTRAINT "pk_material" PRIMARY KEY("id")
 , CONSTRAINT "fk_material_place"
