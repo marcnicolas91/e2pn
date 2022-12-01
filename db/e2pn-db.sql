@@ -13,6 +13,7 @@ CREATE TABLE user (
 , role_id INT
 , password VARCHAR(255)
 , active BOOLEAN
+, last_login    DATETIME
 , PRIMARY KEY (id)
 , CONSTRAINT fk_role_user
     FOREIGN KEY (role_id)
