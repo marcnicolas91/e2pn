@@ -11,12 +11,18 @@ from app.auth.email import send_password_reset_email
 from app.auth.forms import LoginForm, RegistrationForm, \
     ResetPasswordRequestForm, ResetPasswordForm
 from app.models import User
+from app.main import main_bp
+from datetime import datetime
 
 
 @auth_bp.route('/login', methods=['GET', 'POST'])
 def login():
     """Manage the log in function."""
     if current_user.is_authenticated:
+        user = User.query.filter_by(username=str(current_user)).first()
+        login_date = datetime.now()
+        user.last_login = login_date
+        db.session.commit()
         return redirect(url_for('main.index'))
     form = LoginForm()
     if form.validate_on_submit():
@@ -36,4 +42,4 @@ def login():
 def logout():
     """Manage the log out function."""
     logout_user()
-    return redirect(url_for('main.index'))
+    return redirect(url_for('auth.login'))

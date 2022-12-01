@@ -35,6 +35,7 @@ CREATE TABLE user (
 , role_id 	INT
 , password	VARCHAR(255)
 , active 	BOOLEAN
+, last_login    DATETIME
 , PRIMARY KEY (id)
 , CONSTRAINT fk_role_user
     FOREIGN KEY (role_id)
@@ -73,8 +74,8 @@ CREATE TABLE Material (
 , inventory_date	VARCHAR(15)
 , id_owner		INT
 , id_place		INT
-, model		VARCHAR(15)
-, qrcode_path		VARCHAR(250) UNIQUE
+, model		    VARCHAR(15)
+, qrcode_path	VARCHAR(250) UNIQUE
 
 , CONSTRAINT "pk_material" PRIMARY KEY("id")
 , CONSTRAINT "fk_material_place"

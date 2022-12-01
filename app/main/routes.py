@@ -15,10 +15,12 @@ from app.models import Material, Type, Brand, Place
 
 @main_bp.route('/')
 @main_bp.route('/index')
-@login_required
 def index():
     """Manage the default URLs."""
-    return redirect(url_for('admin.index'))
+    if not current_user.is_authenticated:
+        return redirect(url_for('auth.login'))
+    else:
+        return redirect("/admin")
 
 
 @main_bp.route('/material/new', methods=['GET', 'POST'])
@@ -120,10 +122,8 @@ def move_material():
 @login_required
 def search_refence_material():
     reference_to_search = request.form.get('reference_to_search')
-    print("Ref to search : ", reference_to_search)
     _material = Material.query.filter_by(reference=reference_to_search).first()
     if _material:
-        print("id searched : ", _material.id)
         return redirect("/material/edit/?id="+str(_material.id))
     else:
         return redirect("/")
