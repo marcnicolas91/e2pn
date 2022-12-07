@@ -1,3 +1,15 @@
+<style>
+  .planning {
+    margin-top: 30px;
+  }
+  .occupation {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 50px;
+    margin-bottom: 50px;
+  }
+</style>
 {% extends 'admin/master.html' %}
 {% block head %}
 <link rel="shortcut icon" type="image/x-icon" href="/static/image/favicon.ico"/>
@@ -14,56 +26,57 @@
 <div class="row-fluid">
     <div>
         {% if current_user.is_authenticated %}
-        <h1>Administration de la base E2PN</h1>
-        <p class="lead">
-            Bienvenue sur la base de donnée de la Plateforme des Enseignements Expérimentaux en Particules et Noyaux de l'université Paris-Saclay à l'IJCLab.
-            <br><br>Pour plus d'informations sur les objectifs de la plateforme, vous pouvez visiter le site de la  <a href="https://www.ijclab.in2p3.fr/enseignement/plateforme-e2pn/" target="_blank">Plateforme E2PN</a>
-        </p>
-        <p>
-            Vous êtes connectés en tant que {{ current_user.roles[0].name }}. Vous avez accès aux actions suivantes :
-        </p>
-        {% if current_user.has_role('superadmin') %}
-            {% include 'admin/accueil_admin.html' %}
+          <p class="lead">
+              Bienvenue sur la base de donnée de la <a href="https://www.ijclab.in2p3.fr/enseignement/plateforme-e2pn/" target="_blank">Plateforme des Enseignements Expérimentaux en Particules et Noyaux</a> de l'université Paris-Saclay à l'IJCLab.
+          </p>
+          <p>
+              Vous êtes connectés en tant que {{ current_user.roles[0].name }}.
+          </p>
+          {% if current_user.has_role('superadmin') %}
+              {% include 'admin/accueil_admin.html' %}
+          {% else %}
+              {% include 'admin/accueil_user.html' %}
+          {% endif %}
+          <ul>
+              <li>
+                <form class="form-inline" method="POST" action="{{ url_for('main.search_refence_material') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <div class="form-group">
+                        <label>Référence recherchée :</label>&nbsp;&nbsp;
+                        <input type="text" name="reference_to_search">&nbsp;&nbsp;
+                        <button type="submit" class="btn btn-default">Rechercher</button>
+                    </div>
+                </form>
+              </li>
+          </ul>
+          <p class="planning">
+            Planning prévisionnel de l'occupation des ressources de la plateforme
+            par différentes formations pour l'année universitaire 2022-2023 : 
+          </p>
+          <img class="occupation" width="75%" src="/static/image/occupation.png">
+          
+          <p>
+            Pour toute question relative à l'usage de la plateforme vous pouvez contacter Thibaut Houdy (lien annuaire).
+          </p>
         {% else %}
-            {% include 'admin/accueil_user.html' %}
-        {% endif %}
-        <ul>
-            <li>
-            <form class="form-inline" method="POST" action="{{ url_for('main.search_refence_material') }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/></br>
-                <div class="form-group">
-                    <label>Entrer la référence recherchée</label>&nbsp;&nbsp;
-                    <input type="text" name="reference_to_search">&nbsp;&nbsp;
-                    <button type="submit" class="btn btn-default">Rechercher</button>
-                </div>
-            </form></li><br>
-        </ul>
-        <p>Ci-dessous un planning prévisionnel de l'occupation des ressources de la plateforme
-        par différentes formations pour l'année universitaire 2022-2023 : </p><br>
-        <img width="75%" src="/static/image/occupation.png"><br><br><br>
-        <p>Pour toute question relative à l'usage de la plateforme vous pouvez contacter Thibaut Houdy (lien annuaire).
-        Pour plus d'informations sur la base de données, merci de consulter la
-        <a href="https://web-ijclab.pages.in2p3.fr/e2pn/" target="_blank">documentation</a>
-        </p>
-        {% else %}
-        <form method="POST" action="">
-            {{ form.hidden_tag() if form.hidden_tag }}
-            {% for f in form if f.type != 'CSRFTokenField' %}
-            <div class="form-group">
-            {{ f.label }}<br>
-            {{ f }}
-            {% if f.errors %}
-            <ul>
-                {% for e in f.errors %}
-                <li>{{ e }}</li>
-                {% endfor %}
-            </ul>
-            {% endif %}
-            </div>
-            {% endfor %}
-            <button class="btn btn-primary" type="submit">Submit</button>
-        </form>
-        {{ link | safe }}
+          <form method="POST" action="">
+              {{ form.hidden_tag() if form.hidden_tag }}
+              {% for f in form if f.type != 'CSRFTokenField' %}
+              <div class="form-group">
+              {{ f.label }}<br>
+              {{ f }}
+              {% if f.errors %}
+              <ul>
+                  {% for e in f.errors %}
+                  <li>{{ e }}</li>
+                  {% endfor %}
+              </ul>
+              {% endif %}
+              </div>
+              {% endfor %}
+              <button class="btn btn-primary" type="submit">Submit</button>
+          </form>
+          {{ link | safe }}
         {% endif %}
     </div>
 </div>

@@ -19,7 +19,7 @@
 </style>
 <div>
     <ul>
-        <li>Consulter la liste des matériels : <a href="/material">ici</a></li>
-        <li>{{ current_user.username|get_count_new_comment }} nouveau(x) commentaire(s)</li>
+        <li>Liste des <a href="/material">matériels</a></li>
+        <li>Nouveau(x) commentaire(s) : {{ current_user.username|get_count_new_comment }}</li>
     </ul>
 </div>
