@@ -28,9 +28,8 @@ from reportlab.lib.pagesizes import A4
 basedir = os.path.abspath(os.path.dirname(__file__))
 assets_filepath = os.path.join(basedir, 'assets/')
 
-
 status_Enum = db.Enum('fonctionnel', 'inconnu', 'défectueux', 'défaillant', name='status')
-status_Comment_Enum = db.Enum('', 'validé', 'archivé')
+status_Comment_Enum = db.Enum('en attente', 'validé', 'archivé')
 
 # TODO: À définir dans `config/Config()` en récupérant le contexte de l'application
 # cf #70 (https://gitlab.in2p3.fr/Web-IJCLab/e2pn/-/issues/70)
@@ -90,6 +89,7 @@ class User(UserMixin, db.Model):
     password = db.Column(db.String(255))
     active = db.Column(db.Boolean())
     last_login = db.Column(db.DateTime)
+    previous_login = db.Column(db.DateTime)
 
     roles = db.relationship(
         'Role',
@@ -248,7 +248,7 @@ class Comment(db.Model):
     added_on = db.Column(db.DateTime, nullable=False, default='')
 
     __table_args__ = (
-        db.CheckConstraint("status IN ('', 'validé', 'archivé')"),
+        db.CheckConstraint("status IN ('en attente', 'validé', 'archivé')"),
     )
 
     def __repr__(self):  # noqa: D105
@@ -681,6 +681,9 @@ class OwnerModelView(ModelView):
 
 class UserModelView(ModelView):
     """Customized User View"""
+
+    column_list = ["username", "email", "roles"]
+
     def is_accessible(self):
         return (current_user.is_active
                 and current_user.is_authenticated
@@ -694,13 +697,11 @@ class UserModelView(ModelView):
             self.can_create = True
             self.can_delete = True
             self.can_edit = True
-            self.column_choices = ["username", "email"]
         else:
             self.can_export = False
             self.can_create = False
             self.can_delete = False
             self.can_edit = False
-            self.column_choices = ["username"]
 
 
 class TypeViewModelView(ModelView):
@@ -722,8 +723,15 @@ class TypeViewModelView(ModelView):
 
 class CommentsModelView(ModelView):
 
-    def is_accessible(self):
-        return (current_user.is_active
-                and current_user.is_authenticated
-                and current_user.has_role('superadmin')
-                or current_user.has_role('admin'))
+    def _handle_view(self, name, **kwargs):
+
+        if current_user.has_role('superadmin'):
+            self.can_export = True
+            self.can_create = True
+            self.can_delete = True
+            self.can_edit = True
+        else:
+            self.can_export = False
+            self.can_create = True
+            self.can_delete = False
+            self.can_edit = False
