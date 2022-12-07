@@ -21,8 +21,12 @@ def login():
     if current_user.is_authenticated:
         user = User.query.filter_by(username=str(current_user)).first()
         login_date = datetime.now()
+        if user.last_login:
+            user.previous_login = user.last_login
+            db.session.commit()
         user.last_login = login_date
         db.session.commit()
+
         return redirect(url_for('main.index'))
     form = LoginForm()
     if form.validate_on_submit():
