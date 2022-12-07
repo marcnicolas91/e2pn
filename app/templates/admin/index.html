@@ -32,7 +32,7 @@
             <form class="form-inline" method="POST" action="{{ url_for('main.search_refence_material') }}">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/></br>
                 <div class="form-group">
-                    <label>Entrée la référence à chercher</label>&nbsp;&nbsp;
+                    <label>Entrer la référence recherchée</label>&nbsp;&nbsp;
                     <input type="text" name="reference_to_search">&nbsp;&nbsp;
                     <button type="submit" class="btn btn-default">Rechercher</button>
                 </div>
