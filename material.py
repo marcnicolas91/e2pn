@@ -11,8 +11,9 @@ from app.models import (
     Material,
     Brand, Type,
     Place,
-    Role
-    # Repair, Comment,
+    Role,
+    Comment,
+    # Repair,
     # Stored, Place
 )
 
@@ -33,11 +34,27 @@ def make_shell_context():
         'Material': Material,
         'Brand': Brand,
         'Type': Type,
-        # 'Repair': Repair,
-        # 'Comment': Comment,
-        # 'Stored': Stored,
+        'Comment': Comment,
         'Place': Place
+        # 'Repair': Repair,
+        # Stored': Stored,
     }
+
+
+def get_count_new_comment(username_to_query):
+    """Calculate a new color per day
+
+    Return a color string
+    """
+    user_login = User.query.filter_by(username=username_to_query).first()
+    all_new_comment = Comment.query.where(Comment.added_on.between(user_login.previous_login, user_login.last_login)).count()
+
+    count_new_comment = Comment.query.where(Comment.status =="en attente").count()
+
+    return all_new_comment
+
+
+app.add_template_filter(get_count_new_comment)
 
 
 if __name__ == '__main__':

@@ -1,2 +1,4 @@
 ALTER TABLE user
-	ADD last_login DATETIME;
+	 ADD COLUMN last_login DATETIME;
+ALTER TABLE user
+	 ADD COLUMN previous_login DATETIME;
