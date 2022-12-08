@@ -11,7 +11,7 @@ import config
 from config import Config
 import jwt
 from flask import current_app, flash, redirect, url_for, request, send_file
-from flask_admin import AdminIndexView, form
+from flask_admin import AdminIndexView, expose
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import current_user
@@ -721,6 +721,14 @@ class TypeViewModelView(ModelView):
 
 
 class CommentsModelView(ModelView):
+    @expose('/new')
+    def create_form(self):
+        form = super(CommentsModelView, self).create_form()
+        id_mat = request.args.get('id_material')
+        mater = Material.query.filter_by(id=id_mat).first()
+        form.material.data = mater
+        form.status.data = "en attente"
+        return form
 
     def _handle_view(self, name, **kwargs):
 
