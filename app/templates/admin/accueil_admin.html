@@ -12,14 +12,18 @@
   -ms-transform: translate(-50%, -50%);
   transform: translate(-50%, -50%);
 }
+
+.liste {
+  font-weight: bold;
+}
 <!--{% macro get_count_new_comment() %}-->
 <!--select count(id) from Comment where Comment.added_on >-->
 <!--    (select last_login from user where username={{current_user.username}})-->
 <!--{% endmacro %}-->
 </style>
 <div>
-    <ul>
-        <li>Consulter la liste des matériels : <a href="/material">ici</a></li>
-        <li>{{ current_user.username|get_count_new_comment }} nouveau(x) commentaire(s)</li>
+    <ul class="liste">
+        <li>Liste des <a href="/material">matériels</a></li>
+        <li>Nouveau(x) commentaire(s) : {{ current_user.username|get_count_new_comment }}</li>
     </ul>
 </div>
