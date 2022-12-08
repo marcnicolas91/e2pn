@@ -450,7 +450,6 @@ class MaterialModelView(ModelView):
 
     column_display_pk = False
     can_view_details = True
-    edit_template = 'admin/edit_material.html'
     column_list = [
         'reference',
         'brand',

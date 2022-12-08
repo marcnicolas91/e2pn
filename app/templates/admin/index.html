@@ -13,7 +13,25 @@
 {% extends 'admin/master.html' %}
 {% block head %}
 <link rel="shortcut icon" type="image/x-icon" href="/static/image/favicon.ico"/>
-{{ super() }}
+<style>
+.container {
+  height: 200px;
+  position: relative;
+}
+
+.center {
+  margin: 0;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  -ms-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+}
+
+.liste {
+  font-weight: bold;
+}
+</style>
 {% endblock %}
 {% block brand %}
     <div class="navbar-text btn-group pull-left">
@@ -35,9 +53,11 @@
           {% if current_user.has_role('superadmin') %}
               {% include 'admin/accueil_admin.html' %}
           {% else %}
-              {% include 'admin/accueil_user.html' %}
+            <ul class="liste">
+                <li>Liste des <a href="/material/?flt2_39=fonctionnel%2Cinconnu">matériels fonctionnels</a></li>
+            </ul>
           {% endif %}
-          <ul>
+          <ul class="liste">
               <li>
                 <form class="form-inline" method="POST" action="{{ url_for('main.search_refence_material') }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
@@ -47,6 +67,9 @@
                         <button type="submit" class="btn btn-default">Rechercher</button>
                     </div>
                 </form>
+              </li>
+              <li>
+                  Ajouter un nouveau commentaire : <a href="/comment/new">ici</a>
               </li>
           </ul>
           <p class="planning">
