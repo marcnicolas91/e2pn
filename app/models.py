@@ -450,6 +450,7 @@ class MaterialModelView(ModelView):
 
     column_display_pk = False
     can_view_details = True
+    edit_template = "admin/edit_material.html"
     column_list = [
         'reference',
         'brand',
@@ -461,6 +462,7 @@ class MaterialModelView(ModelView):
         'inventory_date',
         'serial_id',
         'comment',
+        'comments',
         'qrcode_path'
     ]
     column_sortable_list = [
@@ -488,7 +490,8 @@ class MaterialModelView(ModelView):
         },
 
     }
-
+    form_columns = ('id', 'reference', 'brand', 'types', 'model', 'status', 'places', 'owner', 'inventory_date',
+                    'serial_id', 'comment', 'comments', 'qrcode_path')
     form_excluded_columns = ('added_on',)
 
     form_ajax_refs = {
@@ -540,16 +543,17 @@ class MaterialModelView(ModelView):
     }
 
     def on_form_prefill(self, form, id):
+        form.id.render_kw = {'disabled': "disabled"}
         if not current_user.has_role('superadmin') and not current_user.has_role('admin'):
-            form.reference.render_kw = {'readonly': True}
-            form.brand.render_kw = {'readonly': True}
-            form.types.render_kw = {'readonly': True}
-            form.model.render_kw = {'readonly': True}
-            form.places.render_kw = {'readonly': True}
-            form.owner.render_kw = {'readonly': True}
-            form.inventory_date.render_kw = {'readonly': True}
-            form.serial_id.render_kw = {'readonly': True}
-            form.qrcode_path.render_kw = {'readonly': True}
+            form.reference.render_kw = {'disabled': "disabled"}
+            form.brand.render_kw = {'disabled': "disabled"}
+            form.types.render_kw = {'disabled': "disabled"}
+            form.model.render_kw = {'disabled': "disabled"}
+            form.places.render_kw = {'disabled': "disabled"}
+            form.owner.render_kw = {'disabled': "disabled"}
+            form.inventory_date.render_kw = {'disabled': "disabled"}
+            form.serial_id.render_kw = {'disabled': "disabled"}
+            form.qrcode_path.render_kw = {'disabled': "disabled"}
 
     def _handle_view(self, name, *args, **kwargs):
         if not current_user.is_authenticated:
@@ -721,13 +725,19 @@ class TypeViewModelView(ModelView):
 
 
 class CommentsModelView(ModelView):
+
     @expose('/new')
     def create_form(self):
         form = super(CommentsModelView, self).create_form()
         id_mat = request.args.get('id_material')
         mater = Material.query.filter_by(id=id_mat).first()
         form.material.data = mater
+        form.material.render_kw = {'disabled':"disabled"}
         form.status.data = "en attente"
+        form.status.render_kw = {'disabled':"disabled"}
+        form.added_on.data = datetime.now()
+        form.added_on.render_kw = {'disabled':"disabled"}
+
         return form
 
     def _handle_view(self, name, **kwargs):
