@@ -732,7 +732,8 @@ class CommentsModelView(ModelView):
         id_mat = request.args.get('id_material')
         mater = Material.query.filter_by(id=id_mat).first()
         form.material.data = mater
-        form.material.render_kw = {'disabled':"disabled"}
+        if mater is not None:
+            form.material.render_kw = {'disabled':"disabled"}
         form.status.data = "en attente"
         form.status.render_kw = {'disabled':"disabled"}
         form.added_on.data = datetime.now()
