@@ -490,7 +490,7 @@ class MaterialModelView(ModelView):
         },
 
     }
-    form_columns = ('id', 'reference', 'brand', 'types', 'model', 'status', 'places', 'owner', 'inventory_date',
+    form_columns = ('reference', 'brand', 'types', 'model', 'status', 'places', 'owner', 'inventory_date',
                     'serial_id', 'comment', 'comments', 'qrcode_path')
     form_excluded_columns = ('added_on',)
 
@@ -543,7 +543,6 @@ class MaterialModelView(ModelView):
     }
 
     def on_form_prefill(self, form, id):
-        form.id.render_kw = {'disabled': "disabled"}
         if not current_user.has_role('superadmin') and not current_user.has_role('admin'):
             form.reference.render_kw = {'disabled': "disabled"}
             form.brand.render_kw = {'disabled': "disabled"}

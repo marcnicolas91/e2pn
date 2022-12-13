@@ -42,19 +42,23 @@ def make_shell_context():
 
 
 def get_count_new_comment(username_to_query):
-    """Calculate a new color per day
+    """Calculate count of new comment between to login of admin
 
-    Return a color string
+    Return the count
     """
     user_login = User.query.filter_by(username=username_to_query).first()
     all_new_comment = Comment.query.where(Comment.added_on.between(user_login.previous_login, user_login.last_login)).count()
 
-    count_new_comment = Comment.query.where(Comment.status =="en attente").count()
-
     return all_new_comment
 
 
+def get_id_mater_from_reference(reference):
+    mater = Material.query.filter_by(reference=reference).first()
+    return mater.id
+
+
 app.add_template_filter(get_count_new_comment)
+app.add_template_filter(get_id_mater_from_reference)
 
 
 if __name__ == '__main__':
