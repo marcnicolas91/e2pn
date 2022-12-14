@@ -11,7 +11,7 @@ import config
 from config import Config
 import jwt
 from flask import current_app, flash, redirect, url_for, request, send_file
-from flask_admin import AdminIndexView, expose
+from flask_admin import AdminIndexView, expose, BaseView
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import current_user
@@ -19,7 +19,6 @@ from flask_security import UserMixin, RoleMixin
 from jinja2.utils import markupsafe
 from werkzeug.security import check_password_hash
 
-import app
 from app import db, login
 import pyqrcode
 from reportlab.pdfgen import canvas
@@ -725,18 +724,19 @@ class TypeViewModelView(ModelView):
 
 class CommentsModelView(ModelView):
 
-    @expose('/new')
+    @expose("/new")
     def create_form(self):
         form = super(CommentsModelView, self).create_form()
-        id_mat = request.args.get('id_material')
-        mater = Material.query.filter_by(id=id_mat).first()
-        form.material.data = mater
-        if mater is not None:
-            form.material.render_kw = {'disabled':"disabled"}
+        if request.args.get('id_material'):
+            id_mat = request.args.get('id_material')
+            mater = Material.query.filter_by(id=id_mat).first()
+            form.material.data = mater
+            form.material.render_kw = {'disabled': "disabled"}
+
         form.status.data = "en attente"
-        form.status.render_kw = {'disabled':"disabled"}
+        form.status.render_kw = {'disabled': "disabled"}
         form.added_on.data = datetime.now()
-        form.added_on.render_kw = {'disabled':"disabled"}
+        form.added_on.render_kw = {'disabled': "disabled"}
 
         return form
 
@@ -752,3 +752,25 @@ class CommentsModelView(ModelView):
             self.can_create = True
             self.can_delete = False
             self.can_edit = False
+
+
+class GetComments(BaseView):
+    def is_visible(self):
+        return False
+
+    @expose("/")
+    def get_comments_from_ids(self):
+        l_cid = request.args.getlist("comments_ids")
+        _comments = Comment.query.filter(Comment.id.in_(l_cid))
+        all_status = ('validé', 'en attente', 'archivé')
+
+        for comment in _comments:
+            print(comment.ens_mail)
+
+        return self.render('admin/comment.html', comments=_comments, all_status=all_status)
+
+    def is_accessible(self):
+        return (current_user.is_active
+                and current_user.is_authenticated
+                and current_user.has_role('superadmin')
+                or current_user.has_role('admin'))

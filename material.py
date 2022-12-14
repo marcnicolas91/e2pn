@@ -52,12 +52,22 @@ def get_count_new_comment(username_to_query):
     return all_new_comment
 
 
+def get_ids_new_comment(username_to_query):
+    user_login = User.query.filter_by(username=username_to_query).first()
+    comments_id = Comment.query.where(Comment.added_on.between(user_login.previous_login, user_login.last_login))
+    comments_ids_url = ""
+    for comment_id in comments_id:
+        comments_ids_url += "comments_ids="+str(comment_id.id)+"&"
+    return comments_ids_url[:-1]
+
+
 def get_id_mater_from_reference(reference):
     mater = Material.query.filter_by(reference=reference).first()
     return mater.id
 
 
 app.add_template_filter(get_count_new_comment)
+app.add_template_filter(get_ids_new_comment)
 app.add_template_filter(get_id_mater_from_reference)
 
 
