@@ -253,9 +253,6 @@ class Comment(db.Model):
     def __repr__(self):  # noqa: D105
         return f"<Comment {self.id}-{self.status}>"
 
-    def __str__(self):
-        return self.comment_txt
-
 
 # pylint: disable=too-few-public-methods
 class Repair(db.Model):
@@ -460,7 +457,6 @@ class MaterialModelView(ModelView):
         'owner',
         'inventory_date',
         'serial_id',
-        'comment',
         'comments',
         'qrcode_path'
     ]
@@ -474,7 +470,7 @@ class MaterialModelView(ModelView):
         ('owner', 'owner.name'),
         'inventory_date',
         'serial_id',
-        'comment',
+        ('comments', 'comments.comment_txt'),
     ]
     column_labels = {
         'qrcode_path': "QRCode"
@@ -490,7 +486,7 @@ class MaterialModelView(ModelView):
 
     }
     form_columns = ('reference', 'brand', 'types', 'model', 'status', 'places', 'owner', 'inventory_date',
-                    'serial_id', 'comment', 'comments', 'qrcode_path')
+                    'serial_id', 'comments', 'qrcode_path')
     form_excluded_columns = ('added_on',)
 
     form_ajax_refs = {
@@ -505,6 +501,10 @@ class MaterialModelView(ModelView):
         },
         'owner': {
             'fields': (Owner.name,)
+        },
+        'comments':
+        {
+            'fields': (Comment.comment_txt,)
         }
     }
 
@@ -536,9 +536,14 @@ class MaterialModelView(ModelView):
         material_url = f"{request.host_url}material/edit/?id={model.id}"
         return markupsafe.Markup(f"<a href={material_url}>{model.reference}</a>")
 
+    def _show_last_comment(self, context, model, name):
+        if model.comments:
+            return markupsafe.Markup(f"{model.comments[-1].comment_txt}")
+
     column_formatters = {
         'qrcode_path': _list_thumbnail,
-        'reference': _html_link_reference
+        'reference': _html_link_reference,
+        'comments': _show_last_comment,
     }
 
     def on_form_prefill(self, form, id):
