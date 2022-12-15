@@ -1,0 +1,32 @@
+{% extends 'admin/master.html' %}
+{{ super() }}
+{% block body %}
+    <h1>Comment:</h1>
+
+    <table class="table table-hover">
+      <tr>
+        <th>id</th>
+        <th>comment_txt</th>
+        <th>ens_name</th>
+        <th>ens_mail</th>
+        <th>status</th>
+        <th>added_on</th>
+      </tr>
+    {% for comment in comments %}
+      <tr>
+          <td>{{ comment.id }}</td>
+          <td>{{ comment.comment_txt }}</td>
+          <td>{{ comment.ens_name }}</td>
+          <td>{{ comment.ens_mail }}</td>
+          <td>
+              <select choices={{ all_status }} selected="{{ comment.status }}">
+                  {% for status in all_status %}
+                    <option name="{{ status }}" {% if  comment.status == status %} selected {% endif %}>{{ status }}</option>
+                  {% endfor %}
+              </select>
+          </td>
+          <td>{{ comment.added_on }}</td>
+      </tr>
+{% endfor %}
+            </table>
+{% endblock %}
