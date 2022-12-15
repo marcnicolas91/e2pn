@@ -75,7 +75,8 @@ def create_app(config_name) -> Flask:
         Place, PlaceModelView,
         User, UserModelView,
         Owner, OwnerModelView,
-        Comment, CommentsModelView
+        Comment, CommentsModelView,
+        GetComments
     )
     admin.name = "E2PN Materials - " + app.config['VERSION']
     admin.init_app(app, index_view=MaterialsAdminIndexView(), url='/')
@@ -92,6 +93,7 @@ def create_app(config_name) -> Flask:
                             category="Links", target="_blank"))
     admin.add_link(MenuLink(name="Documentation", url='https://web-ijclab.pages.in2p3.fr/e2pn',
                             category="Links", target="_blank"))
+    admin.add_view(GetComments('GetComments', url='/get_new_comments'))
 
     # Register Blueprints
     # pylint: disable=import-outside-toplevel
