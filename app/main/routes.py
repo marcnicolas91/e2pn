@@ -124,7 +124,7 @@ def search_refence_material():
     reference_to_search = request.form.get('reference_to_search')
     _material = Material.query.filter_by(reference=reference_to_search).first()
     if _material:
-        return redirect("/material/edit/?id="+str(_material.id))
+        return redirect("/material/details/?id="+str(_material.id))
     else:
         return redirect("/")
 

@@ -61,14 +61,15 @@ def get_ids_new_comment(username_to_query):
     return comments_ids_url[:-1]
 
 
-def get_id_mater_from_reference(reference):
-    mater = Material.query.filter_by(reference=reference).first()
-    return mater.id
+def get_id_mater_from_markdown(reference):
+    _id = reference.split("?")[1].split(">")[0].split("=")[1]
+    mater = Material.query.filter_by(id=reference).first()
+    return _id
 
 
 app.add_template_filter(get_count_new_comment)
 app.add_template_filter(get_ids_new_comment)
-app.add_template_filter(get_id_mater_from_reference)
+app.add_template_filter(get_id_mater_from_markdown)
 
 
 if __name__ == '__main__':
