@@ -9,7 +9,7 @@ used via a `config` dictionary as argument in `app.create_app`.
 
 import os
 from dotenv import load_dotenv
-
+from flask import request
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 load_dotenv(os.path.join(basedir, '.env'))
@@ -40,6 +40,8 @@ class Config():
 
     TEXT_LENGTH = 100
     ITEMS_PER_PAGE = 1000
+
+    URL_SERVER = "http://e2pn.ijclab.in2p3.fr/"
 
     @staticmethod
     def init_app(app):  # noqa: D102
