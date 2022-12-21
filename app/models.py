@@ -446,7 +446,7 @@ class MaterialModelView(ModelView):
 
     column_display_pk = False
     can_view_details = True
-    details_template = "admin/details_material.html"
+    details_template = "admin/material_details.html"
     column_list = [
         'reference',
         'brand',
