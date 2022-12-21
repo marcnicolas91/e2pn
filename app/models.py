@@ -54,9 +54,7 @@ def create_one_qrcode(_id):
     filename = f"qrcode/material_id_{_id}.png"
     filepath_thumb = assets_filepath + filename_thumb
     filepath = assets_filepath + filename
-    # Mise en dur de l'host pour que Thibaut puisse créer ses QRcodes
-    # url_qrcode = request.host_url + "material/details/?id=" + _id
-    url_qrcode = "http://e2pn.ijclab.in2p3.fr/" + "material/details/?id=" + _id
+    url_qrcode = Config.URL_SERVER + "material/details/?id=" + _id
 
     qrcode = pyqrcode.create(url_qrcode)
     qrcode.png(filepath, scale=2)
@@ -474,6 +472,7 @@ class MaterialModelView(ModelView):
         'serial_id',
         ('comments', 'comments.comment_txt'),
     ]
+
     column_labels = {
         'qrcode_path': "QRCode"
     }
@@ -536,8 +535,7 @@ class MaterialModelView(ModelView):
             (url_for('static', filename=model.qrcode_path)))
 
     def _html_link_reference(self, context, model, name):
-        # material_url = f"{request.host_url}material/edit/?id={model.id}"
-        material_url = f"{request.host_url}material/details/?id={model.id}"
+        material_url = f"{Config.URL_SERVER}material/details/?id={model.id}"
         return markupsafe.Markup(f"<a href={material_url}>{model.reference}</a>")
 
     def _show_last_comment(self, context, model, name):
