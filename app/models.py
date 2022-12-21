@@ -748,10 +748,7 @@ class CommentsModelView(ModelView):
         return form
 
     def is_visible(self):
-        if current_user.has_role("superadmin") or current_user.has_role("admin"):
-            return True
-        else:
-            return False
+        return current_user.has_role("superadmin") or current_user.has_role("admin")
 
     def _handle_view(self, name, **kwargs):
 
