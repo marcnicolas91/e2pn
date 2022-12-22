@@ -535,7 +535,7 @@ class MaterialModelView(ModelView):
             (url_for('static', filename=model.qrcode_path)))
 
     def _html_link_reference(self, context, model, name):
-        material_url = f"{Config.URL_SERVER}material/details/?id={model.id}"
+        material_url = f"{request.host_url}material/details/?id={model.id}"
         return markupsafe.Markup(f"<a href={material_url}>{model.reference}</a>")
 
     def _show_last_comment(self, context, model, name):
