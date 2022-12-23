@@ -129,3 +129,8 @@ def search_refence_material():
         return redirect("/")
 
 
+@main_bp.route("/comment/validate/")
+@login_required
+def change_comment_status():
+    comment_ids = request.form.get('commentsids')
+    print(comment_ids)

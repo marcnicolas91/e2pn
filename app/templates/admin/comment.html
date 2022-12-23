@@ -1,20 +1,34 @@
 {% extends 'admin/master.html' %}
 {{ super() }}
+
 {% block body %}
+<script>
+  function comment_to_validate() {
+    var checkboxes = document.getElementsByName('statuss');
+    var commentids = "";
+    for (var checkbox of checkboxes)
+    {
+        if (checkbox.checked) {
+            commentids += checkbox.value + ";"
+        }
+    }
+    alert(commentids);
+    return commentids;
+  }
+</script>
     <h1>Comment:</h1>
 
     <table class="table table-hover">
       <tr>
-        <th>id</th>
         <th>comment_txt</th>
         <th>ens_name</th>
         <th>ens_mail</th>
         <th>status</th>
         <th>added_on</th>
+        <th>validate ?</th>
       </tr>
     {% for comment in comments %}
       <tr>
-          <td>{{ comment.id }}</td>
           <td>{{ comment.comment_txt }}</td>
           <td>{{ comment.ens_name }}</td>
           <td>{{ comment.ens_mail }}</td>
@@ -26,7 +40,12 @@
               </select>
           </td>
           <td>{{ comment.added_on }}</td>
+          <td><input type="checkbox" id="status" name="statuss" value="{{ comment.id }}"></td>
       </tr>
+
 {% endfor %}
-            </table>
+    </table>
+<button type="submit" formaction="/comment/validate/?commentsids=5&commentsids=9">Valider Commentaire</button>
+<p>{< comment_to_validate >}</p>
+    <!-- <a href="/comment/validate/?comments" class="btn btn-success" role="button">{{ _gettext('Valider commentaires') }}</a> -->
 {% endblock %}
