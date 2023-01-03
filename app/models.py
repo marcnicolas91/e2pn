@@ -772,12 +772,7 @@ class GetComments(BaseView):
     def get_comments_from_ids(self):
         l_cid = request.args.getlist("comments_ids")
         _comments = Comment.query.filter(Comment.id.in_(l_cid))
-        all_status = ('validé', 'en attente', 'archivé')
-
-        for comment in _comments:
-            print(comment.ens_mail)
-
-        return self.render('admin/comment.html', comments=_comments, all_status=all_status)
+        return self.render('admin/comment.html', comments=_comments)
 
     def is_accessible(self):
         return (current_user.is_active

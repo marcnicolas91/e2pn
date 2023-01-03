@@ -23,7 +23,6 @@
         <th>comment_txt</th>
         <th>ens_name</th>
         <th>ens_mail</th>
-<!--        <th>status</th> -->
         <th>added_on</th>
         <th>validate ?</th>
       </tr>
@@ -32,13 +31,6 @@
           <td>{{ comment.comment_txt }}</td>
           <td>{{ comment.ens_name }}</td>
           <td>{{ comment.ens_mail }}</td>
-<!--          <td>
-              <select choices={{ all_status }} selected="{{ comment.status }}">
-                  {% for status in all_status %}
-                    <option name="{{ status }}" {% if  comment.status == status %} selected {% endif %}>{{ status }}</option>
-                  {% endfor %}
-              </select>
-          </td>  -->
           <td>{{ comment.added_on }}</td>
           <td><input type="checkbox" onclick="status_checked()" name="status" value="{{ comment.id }}"></td>
       </tr>
@@ -47,5 +39,4 @@
     </table>
     <a id="validate_comments">Valider Commentaire</a>
 </form>
-    <!-- <a href="/comment/validate/?comments" class="btn btn-success" role="button">{{ _gettext('Valider commentaires') }}</a> -->
 {% endblock %}
