@@ -42,7 +42,7 @@ def make_shell_context():
 
 
 def get_count_comment_waiting_validation(username_to_query):
-    """Calculate count of new comment between to login of admin
+    """Calculate count of comment with 'en attente' status"
 
     Return the count
     """
