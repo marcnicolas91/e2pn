@@ -3,27 +3,27 @@
 
 {% block body %}
 <script>
-  function comment_to_validate() {
-    var checkboxes = document.getElementsByName('statuss');
-    var commentids = "";
+  function status_checked(){
+    var checkboxes = document.getElementsByName('status');
+    var _ids = "";
     for (var checkbox of checkboxes)
     {
         if (checkbox.checked) {
-            commentids += checkbox.value + ";"
+            _ids += "commentsids="+checkbox.value + "&"
         }
     }
-    alert(commentids);
-    return commentids;
+    var a_comments = document.getElementById("validate_comments")
+    a_comments.href = "/comment/validate/?"+_ids
   }
 </script>
-    <h1>Comment:</h1>
-
+    <h1>Comment to Validate :</h1>
+<form>
     <table class="table table-hover">
       <tr>
         <th>comment_txt</th>
         <th>ens_name</th>
         <th>ens_mail</th>
-        <th>status</th>
+<!--        <th>status</th> -->
         <th>added_on</th>
         <th>validate ?</th>
       </tr>
@@ -32,20 +32,20 @@
           <td>{{ comment.comment_txt }}</td>
           <td>{{ comment.ens_name }}</td>
           <td>{{ comment.ens_mail }}</td>
-          <td>
+<!--          <td>
               <select choices={{ all_status }} selected="{{ comment.status }}">
                   {% for status in all_status %}
                     <option name="{{ status }}" {% if  comment.status == status %} selected {% endif %}>{{ status }}</option>
                   {% endfor %}
               </select>
-          </td>
+          </td>  -->
           <td>{{ comment.added_on }}</td>
-          <td><input type="checkbox" id="status" name="statuss" value="{{ comment.id }}"></td>
+          <td><input type="checkbox" onclick="status_checked()" name="status" value="{{ comment.id }}"></td>
       </tr>
 
 {% endfor %}
     </table>
-<button type="submit" formaction="/comment/validate/?commentsids=5&commentsids=9">Valider Commentaire</button>
-<p>{< comment_to_validate >}</p>
+    <a id="validate_comments">Valider Commentaire</a>
+</form>
     <!-- <a href="/comment/validate/?comments" class="btn btn-success" role="button">{{ _gettext('Valider commentaires') }}</a> -->
 {% endblock %}

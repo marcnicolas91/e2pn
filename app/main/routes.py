@@ -10,7 +10,7 @@ from flask_login import current_user, login_required
 from app import db
 from app.main import main_bp
 from app.main.forms import MaterialForm
-from app.models import Material, Type, Brand, Place
+from app.models import Material, Type, Brand, Place, Comment
 
 
 @main_bp.route('/')
@@ -129,8 +129,12 @@ def search_refence_material():
         return redirect("/")
 
 
-@main_bp.route("/comment/validate/")
+@main_bp.route("/comment/validate/", methods=['GET', 'POST'])
 @login_required
 def change_comment_status():
-    comment_ids = request.form.get('commentsids')
-    print(comment_ids)
+    comment_ids = request.args.getlist('commentsids')
+    for ids in comment_ids:
+        _comments = Comment.query.filter_by(id=ids).first()
+        _comments.status = "validé"
+        db.session.commit()
+    return redirect("/")
