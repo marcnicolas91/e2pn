@@ -9,17 +9,18 @@
     for (var checkbox of checkboxes)
     {
         if (checkbox.checked) {
-            _ids += "commentsids="+checkbox.value + "&"
+            _ids += "commentsids=" + checkbox.value + "&"
         }
     }
     var a_comments = document.getElementById("validate_comments")
     a_comments.href = "/comment/validate/?"+_ids
   }
 </script>
-    <h1>Comment to Validate :</h1>
+    <h1>Commentaire(s) à valider :</h1>
 <form>
     <table class="table table-hover">
       <tr>
+        <th>material</th>
         <th>comment_txt</th>
         <th>ens_name</th>
         <th>ens_mail</th>
@@ -28,6 +29,7 @@
       </tr>
     {% for comment in comments %}
       <tr>
+          <td>{{ materials[comment.id_material-1] }}</td>
           <td>{{ comment.comment_txt }}</td>
           <td>{{ comment.ens_name }}</td>
           <td>{{ comment.ens_mail }}</td>
@@ -37,6 +39,6 @@
 
 {% endfor %}
     </table>
-    <a id="validate_comments">Valider Commentaire</a>
+    <a id="validate_comments">Valider le(s) commentaire(s)</a>
 </form>
 {% endblock %}
