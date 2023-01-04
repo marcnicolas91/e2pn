@@ -586,7 +586,7 @@ class MaterialModelView(ModelView):
         for _id in ids:
             _mater = Material.query.get(_id)
             c1.drawString(x + 10, y - 20, _mater.reference)
-            filename = os.path.abspath(current_app.root_path + "/assets" + _mater.qrcode_path)
+            filename = os.path.abspath(current_app.root_path + "/assets/" + _mater.qrcode_path)
             c1.drawImage(filename, x, y)
             y -= 120
             if y < 90:
