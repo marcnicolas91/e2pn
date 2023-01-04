@@ -20,18 +20,16 @@
 <form>
     <table class="table table-hover">
       <tr>
-        <th>material</th>
-        <th>id mater</th>
-        <th>comment_txt</th>
-        <th>ens_name</th>
-        <th>ens_mail</th>
-        <th>added_on</th>
-        <th>validate ?</th>
+        <th>Matériel</th>
+        <th>Commentaire</th>
+        <th>Nom de l'enseignant</th>
+        <th>Mail de l'enseignant</th>
+        <th>Date d'ajout</th>
+        <th>Validation ?</th>
       </tr>
     {% for comment in comments %}
       <tr>
           <td>{{ materials[comment.id_material-1] }}</td>
-          <td>{{ comment.id_material }}</td>
           <td>{{ comment.comment_txt }}</td>
           <td>{{ comment.ens_name }}</td>
           <td>{{ comment.ens_mail }}</td>
