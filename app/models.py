@@ -57,7 +57,7 @@ def create_one_qrcode(_id):
     url_qrcode = Config.URL_SERVER + "material/details/?id=" + _id
 
     qrcode = pyqrcode.create(url_qrcode)
-    qrcode.png(filepath, scale=2)
+    qrcode.png(filepath, scale=1)
     qrcode.png(filepath_thumb, scale=1)
     return filename
 
@@ -581,17 +581,40 @@ class MaterialModelView(ModelView):
     def action_export_qrcode(self, ids):
         file_n = assets_filepath + "qrcode.pdf"
         c1 = canvas.Canvas(file_n, pagesize=A4)
-        x = (A4[0] / 2) - 45
-        y = A4[1] - 120
-        for _id in ids:
-            _mater = Material.query.get(_id)
-            c1.drawString(x + 10, y - 20, _mater.reference)
-            filename = os.path.abspath(current_app.root_path + "/assets/" + _mater.qrcode_path)
-            c1.drawImage(filename, x, y)
-            y -= 120
-            if y < 90:
-                c1.showPage()
-                y = A4[1] - 120
+        xs = [25, 25 + (A4[0] / 4), 25 + 2 * (A4[0] / 4), 25 + 3 * (A4[0] / 4)]
+        ys = [A4[1] - 100, A4[1] - 200, A4[1] - 300, A4[1] - 400, A4[1] - 500, A4[1] - 600, A4[1] - 700]
+        nb_qrcode_in_one_page = 28
+        nb_pages = int(len(ids)/28)+1
+        nb_qrcode_par_ligne = 4
+        tab_ids = []
+        for i in range(nb_pages):
+            tab_ids.append([])
+            for j in range(nb_qrcode_in_one_page):
+                tab_ids[i].append(0)
+
+        nbQR1page = 0
+        nbPAGE = 0
+        for lid in ids:
+            if nbQR1page > 27:
+                nbPAGE += 1
+                nbQR1page = 0
+            tab_ids[nbPAGE][nbQR1page] = lid
+            nbQR1page += 1
+
+        for nbP in range(nb_pages):
+            for j in range(28):
+                if tab_ids[nbP][j] == 0:
+                    break
+                num_ligne = j % nb_qrcode_par_ligne
+                num_col = int(j/nb_qrcode_par_ligne)
+                _mater = Material.query.get(tab_ids[nbP][j])
+                x = xs[num_ligne]
+                y = ys[num_col]
+                c1.drawString(x + 5, y - 10, _mater.reference)
+                filename = os.path.abspath(current_app.root_path + "/assets/" + _mater.qrcode_path)
+                c1.drawImage(filename, x, y)
+
+            c1.showPage()
         c1.save()
         qrcodes_filename = "qrcodes_from_" + str(ids[0]) + "_to_" + str(ids[-1]) + ".pdf"
         return send_file(file_n, as_attachment=True, download_name=qrcodes_filename)
