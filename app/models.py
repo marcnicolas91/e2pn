@@ -7,7 +7,6 @@ from time import time
 from wtforms import validators
 import os
 
-import config
 from config import Config
 import jwt
 from flask import current_app, flash, redirect, url_for, request, send_file
@@ -234,10 +233,10 @@ class Comment(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     id_material = db.Column(
-         db.Integer,
-         db.ForeignKey(
+        db.Integer,
+        db.ForeignKey(
             'Material.id', ondelete='CASCADE', onupdate='CASCADE'
-         )
+        )
     )
 
     comment_txt = db.Column(db.Text, nullable=False)
@@ -486,8 +485,8 @@ class MaterialModelView(ModelView):
         },
 
     }
-    form_columns = ('reference', 'brand', 'types', 'model', 'status', 'places', 'owner', 'inventory_date',
-                    'serial_id', 'comments', 'qrcode_path')
+    form_columns = ('reference', 'brand', 'types', 'model', 'status', 'places', 'owner',
+                    'inventory_date', 'serial_id', 'comments', 'qrcode_path')
     form_excluded_columns = ('added_on',)
 
     form_ajax_refs = {
