@@ -582,33 +582,33 @@ class MaterialModelView(ModelView):
         file_n = assets_filepath + "qrcode.pdf"
         c1 = canvas.Canvas(file_n, pagesize=A4)
         xs = [25, 25 + (A4[0] / 4), 25 + 2 * (A4[0] / 4), 25 + 3 * (A4[0] / 4)]
-        ys = [A4[1] - 100, A4[1] - 200, A4[1] - 300, A4[1] - 400, A4[1] - 500, A4[1] - 600, A4[1] - 700]
-        nb_qrcode_in_one_page = 28
-        nb_pages = int(len(ids)/28)+1
-        nb_qrcode_par_ligne = 4
+        ys = [A4[1] - 50, A4[1] - 150, A4[1] - 250, A4[1] - 350, A4[1] - 450, A4[1] - 550, A4[1] - 650]
+        NB_QRCODES_PER_PAGE = 28
+        NB_PAGES = int(len(ids)/28)+1
+        NB_QRCODE_PER_LINE = 4
         tab_ids = []
-        for i in range(nb_pages):
+        for i in range(NB_PAGES):
             tab_ids.append([])
-            for j in range(nb_qrcode_in_one_page):
+            for j in range(NB_QRCODES_PER_PAGE):
                 tab_ids[i].append(0)
 
-        nbQR1page = 0
-        nbPAGE = 0
+        NB_QRCODE_PAGE = 0
+        NBPAGE = 0
         for lid in ids:
-            if nbQR1page > 27:
-                nbPAGE += 1
-                nbQR1page = 0
-            tab_ids[nbPAGE][nbQR1page] = lid
-            nbQR1page += 1
+            if NB_QRCODE_PAGE > NB_QRCODES_PER_PAGE - 1:
+                NBPAGE += 1
+                NB_QRCODE_PAGE = 0
+            tab_ids[NBPAGE][NB_QRCODE_PAGE] = lid
+            NB_QRCODE_PAGE += 1
 
-        for nbP in range(nb_pages):
+        for nbP in range(NB_PAGES):
             for j in range(28):
                 if tab_ids[nbP][j] == 0:
                     break
-                num_ligne = j % nb_qrcode_par_ligne
-                num_col = int(j/nb_qrcode_par_ligne)
+                num_line = j % NB_QRCODE_PER_LINE
+                num_col = int(j/NB_QRCODE_PER_LINE)
                 _mater = Material.query.get(tab_ids[nbP][j])
-                x = xs[num_ligne]
+                x = xs[num_line]
                 y = ys[num_col]
                 c1.drawString(x + 5, y - 10, _mater.reference)
                 filename = os.path.abspath(current_app.root_path + "/assets/" + _mater.qrcode_path)
