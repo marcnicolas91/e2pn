@@ -56,7 +56,7 @@ def create_one_qrcode(_id):
     url_qrcode = Config.URL_SERVER + "material/details/?id=" + _id
 
     qrcode = pyqrcode.create(url_qrcode)
-    qrcode.png(filepath, scale=1)
+    qrcode.png(filepath, scale=2)
     qrcode.png(filepath_thumb, scale=1)
     return filename
 
@@ -591,13 +591,13 @@ class MaterialModelView(ModelView):
             25 + 3 * (A4[0] / 4)
         ]
         ys = [
-            A4[1] - 50,
-            A4[1] - 160,
-            A4[1] - 270,
-            A4[1] - 380,
-            A4[1] - 490,
-            A4[1] - 600,
-            A4[1] - 710
+            A4[1] - 100,
+            A4[1] - 215,
+            A4[1] - 325,
+            A4[1] - 435,
+            A4[1] - 545,
+            A4[1] - 655,
+            A4[1] - 765
         ]
         nb_pages = int(len(ids) / 28) + 1
         tab_ids = []
@@ -624,7 +624,7 @@ class MaterialModelView(ModelView):
                 _material = Material.query.get(tab_ids[page][qrcode])
                 x = xs[num_line]
                 y = ys[num_col]
-                c1.drawString(x + 5, y - 10, _material.reference)
+                c1.drawString(x + 5, y - 9, _material.reference)
                 filename = os.path.abspath(
                     current_app.root_path + "/assets/" + _material.qrcode_path
                 )
