@@ -1,4 +1,4 @@
-{% extends 'admin/master.html' %}
+{% extends 'admin/model/details.html' %}
 {{ super() }}
 
 {% block body %}
@@ -33,7 +33,7 @@
           <td>{{ comment.comment_txt }}</td>
           <td>{{ comment.ens_name }}</td>
           <td>{{ comment.ens_mail }}</td>
-          <td>{{ comment.added_on }}</td>
+          <td>{{ comment.added_on.strftime("%d/%m/%Y %H:%M:%S") }}</td>
           <td><input type="checkbox" onclick="status_checked()" name="status" value="{{ comment.id }}"></td>
       </tr>
 
