@@ -1,32 +1,102 @@
-{% extends 'admin/master.html' %}
+{% extends 'admin/model/details.html' %}
 {{ super() }}
-{% block body %}
-    <h1>Comment:</h1>
 
-    <table class="table table-hover">
-      <tr>
-        <th>id</th>
-        <th>comment_txt</th>
-        <th>ens_name</th>
-        <th>ens_mail</th>
-        <th>status</th>
-        <th>added_on</th>
-      </tr>
+{% block body %}
+<script>
+  function status_checked(){
+    var checkboxes = document.getElementsByName('status');
+    var _ids = "";
+    for (var checkbox of checkboxes)
+    {
+        if (checkbox.checked) {
+            _ids += "commentsids=" + checkbox.value + "&"
+        }
+    }
+    var url_comment = document.getElementById("validate_comments")
+    url_comment.href = "/comment/validate/?"+_ids
+  }
+
+  function sortTable(n) {
+    var table, rows, switching, i, x, y, shouldSwitch, dir, switchcount = 0;
+    table = document.getElementById("comments_table");
+    switching = true;
+    // Set the sorting direction to ascending:
+    dir = "asc";
+    /* Make a loop that will continue until
+    no switching has been done: */
+    while (switching) {
+        // Start by saying: no switching is done:
+        switching = false;
+        rows = table.rows;
+        /* Loop through all table rows (except the
+        first, which contains table headers): */
+        for (i = 1; i < (rows.length - 1); i++) {
+            // Start by saying there should be no switching:
+            shouldSwitch = false;
+            /* Get the two elements you want to compare,
+            one from current row and one from the next: */
+            x = rows[i].getElementsByTagName("TD")[n];
+            y = rows[i + 1].getElementsByTagName("TD")[n];
+            /* Check if the two rows should switch place,
+            based on the direction, asc or desc: */
+            if (dir == "asc") {
+                if (x.innerHTML.toLowerCase() > y.innerHTML.toLowerCase()) {
+                    // If so, mark as a switch and break the loop:
+                    shouldSwitch = true;
+                    break;
+                }
+            } else if (dir == "desc") {
+                if (x.innerHTML.toLowerCase() < y.innerHTML.toLowerCase()) {
+                    // If so, mark as a switch and break the loop:
+                    shouldSwitch = true;
+                    break;
+                }
+            }
+        }
+        if (shouldSwitch) {
+            /* If a switch has been marked, make the switch
+            and mark that a switch has been done: */
+            rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+            switching = true;
+            // Each time a switch is done, increase this count by 1:
+            switchcount ++;
+        } else {
+            /* If no switching has been done AND the direction is "asc",
+            set the direction to "desc" and run the while loop again. */
+            if (switchcount == 0 && dir == "asc") {
+                dir = "desc";
+                switching = true;
+            }
+        }
+    }
+}
+</script>
+    <h1>Commentaire(s) à valider :</h1>
+<form>
+    <table id="comments_table" class="table table-hover">
+      <thead>
+        <tr>
+          <th onclick="sortTable(0)" style="cursor:pointer">Matériel</th>
+          <th>Commentaire</th>
+          <th>Nom de l'enseignant</th>
+          <th>Mail de l'enseignant</th>
+          <th>Date d'ajout</th>
+          <th>Validation ?</th>
+        </tr>
+      </thead>
     {% for comment in comments %}
-      <tr>
-          <td>{{ comment.id }}</td>
+      <tbody>
+        <tr>
+          <td>{{ materials[comment.id_material-1] }}</td>
           <td>{{ comment.comment_txt }}</td>
           <td>{{ comment.ens_name }}</td>
           <td>{{ comment.ens_mail }}</td>
-          <td>
-              <select choices={{ all_status }} selected="{{ comment.status }}">
-                  {% for status in all_status %}
-                    <option name="{{ status }}" {% if  comment.status == status %} selected {% endif %}>{{ status }}</option>
-                  {% endfor %}
-              </select>
-          </td>
-          <td>{{ comment.added_on }}</td>
-      </tr>
+          <td>{{ comment.added_on.strftime("%d/%m/%Y %H:%M:%S") }}</td>
+          <td><input type="checkbox" onclick="status_checked()" name="status" value="{{ comment.id }}"></td>
+        </tr>
+      </tbody>
 {% endfor %}
-            </table>
+    </table><br><br>
+    <a class="btn btn-success" style="float:right;" id="validate_comments">Valider le(s) commentaire(s)</a>
+</form>
 {% endblock %}

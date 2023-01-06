@@ -41,20 +41,21 @@ def make_shell_context():
     }
 
 
-def get_count_new_comment(username_to_query):
-    """Calculate count of new comment between to login of admin
+def get_count_comment_waiting_validation(username_to_query):
+    """Calculate count of comment with 'en attente' status"
 
     Return the count
     """
     user_login = User.query.filter_by(username=username_to_query).first()
-    all_new_comment = Comment.query.where(Comment.added_on.between(user_login.previous_login, user_login.last_login)).count()
+    all_new_comment =  Comment.query.where(Comment.status == "en attente").count()
 
     return all_new_comment
 
 
 def get_ids_new_comment(username_to_query):
     user_login = User.query.filter_by(username=username_to_query).first()
-    comments_id = Comment.query.where(Comment.added_on.between(user_login.previous_login, user_login.last_login))
+    # comments_id = Comment.query.where(Comment.added_on.between(user_login.previous_login, user_login.last_login))
+    comments_id = Comment.query.where(Comment.status == "en attente")
     comments_ids_url = ""
     for comment_id in comments_id:
         comments_ids_url += "comments_ids="+str(comment_id.id)+"&"
@@ -67,7 +68,7 @@ def get_id_mater_from_markdown(reference):
     return _id
 
 
-app.add_template_filter(get_count_new_comment)
+app.add_template_filter(get_count_comment_waiting_validation)
 app.add_template_filter(get_ids_new_comment)
 app.add_template_filter(get_id_mater_from_markdown)
 
