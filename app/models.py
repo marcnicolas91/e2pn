@@ -770,6 +770,14 @@ class TypeViewModelView(ModelView):
 
 class CommentsModelView(ModelView):
 
+    def _format_date_added_on(self, context, model, name):
+        if model.added_on:
+            return model.added_on.strftime("%d/%m/%Y %H:%M:%S")
+
+    column_formatters = {
+        'added_on': _format_date_added_on,
+    }
+
     @expose("/new")
     def create_form(self):
         form = super(CommentsModelView, self).create_form()
