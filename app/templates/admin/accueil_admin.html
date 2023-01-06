@@ -22,6 +22,6 @@
     <ul class="liste">
         <li>Liste des <a href="/material">matériels</a></li>
         <li>Nouveau(x) commentaire(s) : <a href="/get_new_comments/?{{ current_user.username|get_ids_new_comment }}">
-            {{ current_user.username|get_count_new_comment }}</a></li>
+            {{ current_user.username|get_count_comment_waiting_validation }}</a></li>
     </ul>
 </div>

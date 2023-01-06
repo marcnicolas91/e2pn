@@ -769,6 +769,14 @@ class TypeViewModelView(ModelView):
 
 
 class CommentsModelView(ModelView):
+    
+    def _format_date_added_on(self, context, model, name):
+        if model.added_on:
+            return model.added_on.strftime("%d/%m/%Y %H:%M:%S")
+
+    column_formatters = {
+        'added_on': _format_date_added_on,
+    }
 
     def _format_date_added_on(self, context, model, name):
         if model.added_on:
@@ -819,12 +827,8 @@ class GetComments(BaseView):
     def get_comments_from_ids(self):
         l_cid = request.args.getlist("comments_ids")
         _comments = Comment.query.filter(Comment.id.in_(l_cid))
-        all_status = ('validé', 'en attente', 'archivé')
-
-        for comment in _comments:
-            print(comment.ens_mail)
-
-        return self.render('admin/comment.html', comments=_comments, all_status=all_status)
+        _all_materials = Material.query.all()
+        return self.render('admin/comment.html', comments=_comments, materials=_all_materials)
 
     def is_accessible(self):
         return (current_user.is_active
