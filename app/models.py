@@ -56,7 +56,7 @@ def create_one_qrcode(_id):
     url_qrcode = Config.URL_SERVER + "material/details/?id=" + _id
 
     qrcode = pyqrcode.create(url_qrcode)
-    qrcode.png(filepath, scale=2)
+    qrcode.png(filepath, scale=1)
     qrcode.png(filepath_thumb, scale=1)
     return filename
 
