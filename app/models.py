@@ -7,7 +7,6 @@ from time import time
 from wtforms import validators
 import os
 
-import config
 from config import Config
 import jwt
 from flask import current_app, flash, redirect, url_for, request, send_file
@@ -234,10 +233,10 @@ class Comment(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     id_material = db.Column(
-         db.Integer,
-         db.ForeignKey(
+        db.Integer,
+        db.ForeignKey(
             'Material.id', ondelete='CASCADE', onupdate='CASCADE'
-         )
+        )
     )
 
     comment_txt = db.Column(db.Text, nullable=False)
@@ -486,8 +485,8 @@ class MaterialModelView(ModelView):
         },
 
     }
-    form_columns = ('reference', 'brand', 'types', 'model', 'status', 'places', 'owner', 'inventory_date',
-                    'serial_id', 'comments', 'qrcode_path')
+    form_columns = ('reference', 'brand', 'types', 'model', 'status', 'places', 'owner',
+                    'inventory_date', 'serial_id', 'comments', 'qrcode_path')
     form_excluded_columns = ('added_on',)
 
     form_ajax_refs = {
@@ -579,39 +578,56 @@ class MaterialModelView(ModelView):
 
     @action('export_qrcode', 'Export QR Code')
     def action_export_qrcode(self, ids):
+
+        NB_QRCODES_PER_PAGE = 28
+        NB_QRCODE_PER_LINE = 4
+
         file_n = assets_filepath + "qrcode.pdf"
         c1 = canvas.Canvas(file_n, pagesize=A4)
-        xs = [25, 25 + (A4[0] / 4), 25 + 2 * (A4[0] / 4), 25 + 3 * (A4[0] / 4)]
-        ys = [A4[1] - 50, A4[1] - 150, A4[1] - 250, A4[1] - 350, A4[1] - 450, A4[1] - 550, A4[1] - 650]
-        NB_QRCODES_PER_PAGE = 28
-        NB_PAGES = int(len(ids)/28)+1
-        NB_QRCODE_PER_LINE = 4
+        xs = [
+            25,
+            25 + (A4[0] / 4),
+            25 + 2 * (A4[0] / 4),
+            25 + 3 * (A4[0] / 4)
+        ]
+        ys = [
+            A4[1] - 120,
+            A4[1] - 235,
+            A4[1] - 345,
+            A4[1] - 455,
+            A4[1] - 565,
+            A4[1] - 675,
+            A4[1] - 785
+        ]
+        nb_pages = int(len(ids) / 28) + 1
         tab_ids = []
-        for i in range(NB_PAGES):
+        for i in range(nb_pages):
             tab_ids.append([])
             for j in range(NB_QRCODES_PER_PAGE):
                 tab_ids[i].append(0)
 
-        NB_QRCODE_PAGE = 0
-        NBPAGE = 0
-        for lid in ids:
-            if NB_QRCODE_PAGE > NB_QRCODES_PER_PAGE - 1:
-                NBPAGE += 1
-                NB_QRCODE_PAGE = 0
-            tab_ids[NBPAGE][NB_QRCODE_PAGE] = lid
-            NB_QRCODE_PAGE += 1
+        nb_qrcode_page = 0
+        nbpage = 0
+        for _id in ids:
+            if nb_qrcode_page > NB_QRCODES_PER_PAGE - 1:
+                nbpage += 1
+                nb_qrcode_page = 0
+            tab_ids[nbpage][nb_qrcode_page] = _id
+            nb_qrcode_page += 1
 
-        for nbP in range(NB_PAGES):
-            for j in range(28):
-                if tab_ids[nbP][j] == 0:
+        for page in range(nb_pages):
+            for qrcode in range(NB_QRCODES_PER_PAGE):
+                if tab_ids[page][qrcode] == 0:
                     break
-                num_line = j % NB_QRCODE_PER_LINE
-                num_col = int(j/NB_QRCODE_PER_LINE)
-                _mater = Material.query.get(tab_ids[nbP][j])
+                num_line = qrcode % NB_QRCODE_PER_LINE
+                num_col = int(qrcode / NB_QRCODE_PER_LINE)
+                _material = Material.query.get(tab_ids[page][qrcode])
                 x = xs[num_line]
                 y = ys[num_col]
-                c1.drawString(x + 5, y - 10, _mater.reference)
-                filename = os.path.abspath(current_app.root_path + "/assets/" + _mater.qrcode_path)
+                c1.drawString(x + 5, y - 9, _material.reference)
+                filename = os.path.abspath(
+                    current_app.root_path + "/assets/" + _material.qrcode_path
+                )
                 c1.drawImage(filename, x, y)
 
             c1.showPage()
