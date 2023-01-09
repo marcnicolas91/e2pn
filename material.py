@@ -4,6 +4,7 @@
 import os
 
 from flask_security import Security,  SQLAlchemyUserDatastore
+from sqlalchemy import desc
 
 from app import create_app, db
 from app.models import (
@@ -46,15 +47,12 @@ def get_count_comment_waiting_validation(username_to_query):
 
     Return the count
     """
-    user_login = User.query.filter_by(username=username_to_query).first()
-    all_new_comment =  Comment.query.where(Comment.status == "en attente").count()
+    all_new_comment = Comment.query.where(Comment.status == "en attente").count()
 
     return all_new_comment
 
 
 def get_ids_new_comment(username_to_query):
-    user_login = User.query.filter_by(username=username_to_query).first()
-    # comments_id = Comment.query.where(Comment.added_on.between(user_login.previous_login, user_login.last_login))
     comments_id = Comment.query.where(Comment.status == "en attente")
     comments_ids_url = ""
     for comment_id in comments_id:
@@ -64,13 +62,20 @@ def get_ids_new_comment(username_to_query):
 
 def get_id_mater_from_markdown(reference):
     _id = reference.split("?")[1].split(">")[0].split("=")[1]
-    mater = Material.query.filter_by(id=reference).first()
     return _id
+
+
+def get_comments_from_ref(ref):
+    mater = Material.query.filter_by(id=ref).first()
+    comments = Comment.query.where(Comment.id_material == mater.id).where(Comment.status != "en attente")\
+        .order_by(Comment.added_on.desc())
+    return comments
 
 
 app.add_template_filter(get_count_comment_waiting_validation)
 app.add_template_filter(get_ids_new_comment)
 app.add_template_filter(get_id_mater_from_markdown)
+app.add_template_filter(get_comments_from_ref)
 
 
 if __name__ == '__main__':
