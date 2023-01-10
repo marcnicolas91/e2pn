@@ -47,9 +47,9 @@ def get_count_comment_waiting_validation(username_to_query):
 
     Return the count
     """
-    all_new_comment = Comment.query.where(Comment.status == "en attente").count()
+    all_new_comments = Comment.query.where(Comment.status == "en attente").count()
 
-    return all_new_comment
+    return all_new_comments
 
 
 def get_ids_new_comment(username_to_query):
@@ -60,7 +60,7 @@ def get_ids_new_comment(username_to_query):
     return comments_ids_url[:-1]
 
 
-def get_id_mater_from_markdown(reference):
+def get_id_material_from_markdown(reference):
     _id = reference.split("?")[1].split(">")[0].split("=")[1]
     return _id
 
@@ -74,7 +74,7 @@ def get_comments_from_ref(ref):
 
 app.add_template_filter(get_count_comment_waiting_validation)
 app.add_template_filter(get_ids_new_comment)
-app.add_template_filter(get_id_mater_from_markdown)
+app.add_template_filter(get_id_material_from_markdown)
 app.add_template_filter(get_comments_from_ref)
 
 

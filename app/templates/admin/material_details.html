@@ -8,7 +8,7 @@
           {% for c, name in details_columns %}
             {% if name == "Reference" %}
                 {% set ref = get_value(model, c)  %}
-                <a href="/comment/new/?id_material={{ ref|get_id_mater_from_markdown }}" class="btn btn-success" role="button">{{ _gettext('Adding Comment') }}</a>
+                <a href="/comment/new/?id_material={{ ref|get_id_material_from_markdown }}" class="btn btn-success" role="button">{{ _gettext('Adding Comment') }}</a>
             {% endif %}
           {% endfor %}
          {% endif %}
