@@ -769,20 +769,27 @@ class TypeViewModelView(ModelView):
 
 
 class CommentsModelView(ModelView):
-    
+
+    column_list = [
+        'material',
+        'comment_txt',
+        'ens_name',
+        'ens_mail',
+        'status',
+        'added_on'
+    ]
+
     def _format_date_added_on(self, context, model, name):
         if model.added_on:
-            return model.added_on.strftime("%d/%m/%Y %H:%M:%S")
+            return model.added_on.strftime("%d/%m/%Y %H:%M")
+
+    def _html_link_material(self, context, model, name):
+        material_url = f"{request.host_url}material/details/?id={model.id_material}"
+        mater = Material.query.filter_by(id=model.id_material).first()
+        return markupsafe.Markup(f"<a href={material_url}>{mater.reference}</a>")
 
     column_formatters = {
-        'added_on': _format_date_added_on,
-    }
-
-    def _format_date_added_on(self, context, model, name):
-        if model.added_on:
-            return model.added_on.strftime("%d/%m/%Y %H:%M:%S")
-
-    column_formatters = {
+        'material': _html_link_material,
         'added_on': _format_date_added_on,
     }
 

@@ -2,7 +2,7 @@
 
 {% block details_table %}
 {{ super() }}
-      {% set refa = ""  %}
+
       <div class="col-md-offset-2 col-md-10 submit-row">
         {% if admin_view.name  == "Material" %}
           {% for c, name in details_columns %}
@@ -34,8 +34,8 @@
           <td>{{ comment.comment_txt }}</td>
           <td>{{ comment.ens_name }}</td>
           <td>{{ comment.ens_mail }}</td>
-          <td>{{ comment.added_on.strftime("%d/%m/%Y %H:%M:%S") }}</td>
-            <td>{{ comment.status }}</td>
+          <td>{{ comment.added_on.strftime("%d/%m/%Y %H:%M") }}</td>
+          <td>{{ comment.status }}</td>
         </tr>
       </tbody>
 {% endfor %}

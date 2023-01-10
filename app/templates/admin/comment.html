@@ -87,11 +87,11 @@
     {% for comment in comments %}
       <tbody>
         <tr>
-          <td>{{ materials[comment.id_material-1] }}</td>
+          <td><a href="/material/details/?id={{ comment.id_material }}"  target="_blank">{{ materials[comment.id_material-1] }}</a></td>
           <td>{{ comment.comment_txt }}</td>
           <td>{{ comment.ens_name }}</td>
           <td>{{ comment.ens_mail }}</td>
-          <td>{{ comment.added_on.strftime("%d/%m/%Y %H:%M:%S") }}</td>
+          <td>{{ comment.added_on.strftime("%d/%m/%Y %H:%M") }}</td>
           <td><input type="checkbox" onclick="status_checked()" name="status" value="{{ comment.id }}"></td>
         </tr>
       </tbody>
