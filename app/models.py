@@ -584,20 +584,24 @@ class MaterialModelView(ModelView):
 
         file_n = assets_filepath + "qrcode.pdf"
         c1 = canvas.Canvas(file_n, pagesize=A4)
+        y_inter = 115
+        y_dep = 85
+        x_dep = 50
+
         xs = [
-            25,
-            25 + (A4[0] / 4),
-            25 + 2 * (A4[0] / 4),
-            25 + 3 * (A4[0] / 4)
+            x_dep,
+            x_dep + ((A4[0] / 4) - 20),
+            x_dep + 2 * ((A4[0] / 4) - 20),
+            x_dep + 3 * ((A4[0] / 4) - 20)
         ]
         ys = [
-            A4[1] - 120,
-            A4[1] - 235,
-            A4[1] - 345,
-            A4[1] - 455,
-            A4[1] - 565,
-            A4[1] - 675,
-            A4[1] - 785
+            A4[1] - y_dep,  # A4[1] - 120,
+            A4[1] - (y_dep + y_inter),  # A4[1] - 235,
+            A4[1] - (y_dep + 2 * y_inter),  # A4[1] - 345,
+            A4[1] - (y_dep + 3 * y_inter),  # A4[1] - 455,
+            A4[1] - (y_dep + 4 * y_inter),  # A4[1] - 565,
+            A4[1] - (y_dep + 5 * y_inter),  # A4[1] - 675,
+            A4[1] - (y_dep + 6 * y_inter),  # A4[1] - 785
         ]
         nb_pages = int(len(ids) / 28) + 1
         tab_ids = []
