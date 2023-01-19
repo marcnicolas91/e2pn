@@ -4,12 +4,11 @@
 The routes are the different URLs that the application implements.
 """
 
-from flask import render_template, flash, redirect, url_for, g, request, current_app
+from flask import render_template, redirect, url_for, g, request, current_app
 from flask_login import current_user, login_required
 
 from app import db
 from app.main import main_bp
-from app.main.forms import MaterialForm
 from app.models import Material, Type, Brand, Place, Comment
 
 
@@ -21,31 +20,6 @@ def index():
         return redirect(url_for('auth.login'))
     else:
         return redirect("/admin")
-
-
-@main_bp.route('/material/new', methods=['GET', 'POST'])
-@login_required
-def new_material():
-    """Handle the Material form creation."""
-    form = MaterialForm()
-    if form.validate_on_submit():
-        id_place_dict = db.session.execute(db.session.query(Place.id).filter(Place.building == form.building.data,
-                                                                             Place.room == form.room.data)).fetchone()
-        for row in id_place_dict:
-            id_place = row
-
-        _material = Material()
-        _material.reference = form.reference.data
-        _material.status = form.status.data
-        _material.id_brand = form.brand.data
-        _material.type = form.type.data
-        _material.id_place = id_place
-
-        db.session.add(_material)
-        db.session.commit()
-        flash('A new material is now in database!')
-        return redirect(url_for('main.materials'))
-    return render_template('.new_material.html', title='New Material', form=form)
 
 
 @main_bp.route('/material/<path:id>')

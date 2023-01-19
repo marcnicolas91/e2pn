@@ -98,63 +98,8 @@ class User(UserMixin, db.Model):
     def __repr__(self):  # noqa: D105
         return f"<User {self.username}>"
 
-    def check_password(self, password):
-        """Check a password against its hash value using a Werkzeug utility."""
-        return check_password_hash(self.password_hash, password)
-
-    def get_reset_password_token(self, expires_in=600):
-        """Generate a JWT token as a string.
-
-        The decode(’utf-8’) is necessary because the jwt.encode() function returns
-        the token as a byte sequence, but in the application it is more convenient
-        to have the token as a string.
-        """
-        return jwt.encode(
-            {'reset_password': self.id, 'exp': time() + expires_in},
-            current_app.config['SECRET_KEY'],
-            algorithm='HS256'
-        ).decode('utf-8')
-
-    # pylint: disable=inconsistent-return-statements
-    @staticmethod
-    def verify_reset_password_token(token):
-        """Take a token and attempt to decode it by invoking PyJWT’s jwt.decode() function.
-
-        If the token cannot be validated or is expired, an exception will be raised,
-        and in that case we catch it to prevent the error, and then return None to the caller.
-        If the token is valid, then the value of the reset_password key from the token’s payload
-        is the ID of the user, so we can load the user and return it.
-        """
-        # pylint: disable=broad-except
-        try:
-            user_id = jwt.decode(
-                token,
-                current_app.config['SECRET_KEY'],
-                algorithms=['HS256']
-            )['reset_password']
-        except jwt.ExpiredSignatureError:
-            flash("Signature expired. Please log in again.")
-            return
-        except jwt.InvalidTokenError:
-            flash("Invalid token. Please log in again.")
-            return
-        except Exception as _:  # noqa: F841
-            return
-        return User.query.get(user_id)
-
     def __str__(self):
         return self.username
-
-
-@login.user_loader
-def load_user(user_id):
-    """Get a user from database.
-
-    The user loader is registered with Flask-Login with the @login.user_loader decorator.
-    The id that Flask-Login passes to the function as an argument is going to be a string,
-    so databases that use numeric IDs need to convert the string to integer.
-    """
-    return User.query.get(int(user_id))
 
 
 class RolesUsers(db.Model):
