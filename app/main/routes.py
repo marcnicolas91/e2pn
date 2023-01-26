@@ -20,61 +20,7 @@ def index():
         return redirect(url_for('auth.login'))
     else:
         return redirect("/admin")
-
-
-@main_bp.route('/material/<path:id>')
-@login_required
-def material(id):  # pylint: disable=redefined-builtin, invalid-name
-    """Handle the Material display."""
-    reference_max_length = 250  # See models.Material
-    _material = Material.query.filter_by(id=id).first()
-    all_types = db.session.query(Type.id_type, Type.name).all()
-    all_brands = db.session.query(Brand.id_brand, Brand.name).all()
-    all_places = db.session.query(Place.id, Place.room, Place.building).all()
-
-    return render_template(
-        '.material.html',
-        title='Material',
-        material=_material,
-        text_length=reference_max_length,
-        all_types=all_types,
-        all_brands=all_brands,
-        all_places=all_places
-    )
-
-
-@main_bp.route('/Materials')
-@login_required
-def materials():
-    """Handle the Materials list display with pagination."""
-    text_length = current_app.config['TEXT_LENGTH']
-    page = request.args.get('page', 1, type=int)
-    _materials = Material.query.paginate(
-        page,
-        current_app.config['MATERIALS_PER_PAGE'],
-        False
-    )
-    all_types = db.session.query(Type.id_type, Type.name).all()
-    all_brands = db.session.query(Brand.id_brand, Brand.name).all()
-    all_places = db.session.query(Place.id, Place.room, Place.building).all()
-
-    next_url = url_for('main.materials', page=_materials.next_num) \
-        if _materials.has_next else None
-    prev_url = url_for('main.materials', page=_materials.prev_num) \
-        if _materials.has_prev else None
-
-    return render_template(
-        '.materials.html',
-        title='Materials',
-        materials=_materials.items,
-        text_length=text_length,
-        next_url=next_url,
-        prev_url=prev_url,
-        all_types=all_types,
-        all_brands=all_brands,
-        all_places=all_places
-    )
-
+    
 
 @main_bp.route("/material/move/", methods=['GET', 'POST'])
 @login_required
