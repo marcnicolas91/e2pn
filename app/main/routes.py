@@ -138,3 +138,13 @@ def change_comment_status():
         _comments.status = "validé"
         db.session.commit()
     return redirect("/")
+
+
+@main_bp.route("/comment/remove/", methods=['GET', 'POST'])
+@login_required
+def suppress_comments():
+    comment_ids = request.args.getlist('commentsids')
+    for id in comment_ids:
+        Comment.query.filter_by(id=id).delete()
+        db.session.commit()
+    return redirect("/")
