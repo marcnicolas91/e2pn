@@ -40,7 +40,7 @@ def move_material():
 
 @main_bp.route("/material/search_reference/", methods=['GET', 'POST'])
 @login_required
-def search_refence_material():
+def search_reference_material():
     reference_to_search = request.form.get('reference_to_search')
     _material = Material.query.filter_by(reference=reference_to_search).first()
     if _material:
