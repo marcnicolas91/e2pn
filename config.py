@@ -9,7 +9,6 @@ used via a `config` dictionary as argument in `app.create_app`.
 
 import os
 from dotenv import load_dotenv
-from flask import request
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 load_dotenv(os.path.join(basedir, '.env'))

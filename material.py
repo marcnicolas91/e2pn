@@ -4,7 +4,6 @@
 import os
 
 from flask_security import Security,  SQLAlchemyUserDatastore
-from sqlalchemy import desc
 
 from app import create_app, db
 from app.models import (
