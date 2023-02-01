@@ -5,8 +5,8 @@
 
 </style>
 <div>
-    <ul class="liste">
-        <li>Nouveau(x) commentaire(s) : <a href="/get_new_comments/?{{ current_user.username|get_ids_new_comment }}">
-            {{ current_user.username|get_count_comment_waiting_validation }}</a></li>
-    </ul>
+    <li>
+      Nouveau(x) commentaire(s) : <a href="/get_new_comments/?{{ current_user.username|get_ids_new_comment }}">
+        {{ current_user.username|get_count_comment_waiting_validation }}</a>
+    </li>
 </div>
