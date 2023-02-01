@@ -54,7 +54,8 @@
               Vous êtes connectés en tant que {{ current_user.roles[0].name }}.
           </p>
           {% if current_user.has_role('superadmin') %}
-              {% include 'admin/accueil_admin.html' %}
+              {% include 'admin/material_list_admin.html' %}
+              {% include 'admin/new_comment_admin.html' %}
           {% else %}
             <ul class="list">
                 <li>Liste des <a href="/material/?flt2_39=fonctionnel%2Cinconnu">matériels fonctionnels</a></li>
