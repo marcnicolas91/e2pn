@@ -3,13 +3,14 @@
 
 import os
 
-from flask_security import Security,  SQLAlchemyUserDatastore
+from flask_security import Security, SQLAlchemyUserDatastore
 
 from app import create_app, db
 from app.models import (
     User,
     Material,
-    Brand, Type,
+    Brand,
+    Type,
     Place,
     Role,
     Comment,
@@ -18,7 +19,7 @@ from app.models import (
 )
 
 
-app = create_app(os.getenv('FLASK_ENVIRONMENT') or 'default')
+app = create_app(os.getenv("FLASK_ENVIRONMENT") or "default")
 
 # Setup Flask-Security
 user_datastore = SQLAlchemyUserDatastore(db, User, Role)
@@ -29,13 +30,13 @@ security = Security(app, user_datastore)
 def make_shell_context():
     """Create a shell context that adds the DB instance and models to the shell session."""
     return {
-        'db': db,
-        'User': User,
-        'Material': Material,
-        'Brand': Brand,
-        'Type': Type,
-        'Comment': Comment,
-        'Place': Place
+        "db": db,
+        "User": User,
+        "Material": Material,
+        "Brand": Brand,
+        "Type": Type,
+        "Comment": Comment,
+        "Place": Place
         # 'Repair': Repair,
         # Stored': Stored,
     }
@@ -55,7 +56,7 @@ def get_ids_new_comment(username_to_query):
     comments_id = Comment.query.where(Comment.status == "en attente")
     comments_ids_url = ""
     for comment_id in comments_id:
-        comments_ids_url += "comments_ids="+str(comment_id.id)+"&"
+        comments_ids_url += "comments_ids=" + str(comment_id.id) + "&"
     return comments_ids_url[:-1]
 
 
@@ -66,8 +67,11 @@ def get_id_material_from_markdown(reference):
 
 def get_comments_from_ref(ref):
     mater = Material.query.filter_by(id=ref).first()
-    comments = Comment.query.where(Comment.id_material == mater.id).where(Comment.status != "en attente")\
+    comments = (
+        Comment.query.where(Comment.id_material == mater.id)
+        .where(Comment.status != "en attente")
         .order_by(Comment.added_on.desc())
+    )
     return comments
 
 
@@ -77,6 +81,5 @@ app.add_template_filter(get_id_material_from_markdown)
 app.add_template_filter(get_comments_from_ref)
 
 
-if __name__ == '__main__':
-    app.run(host=os.environ['FLASK_HOST'], port=os.environ['FLASK_PORT'])
-
+if __name__ == "__main__":
+    app.run(host=os.environ["FLASK_HOST"], port=os.environ["FLASK_PORT"])

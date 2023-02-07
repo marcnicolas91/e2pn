@@ -11,10 +11,10 @@ from app.models import User
 class LoginForm(FlaskForm):
     """Create the form to log in."""
 
-    username = StringField('Username', validators=[DataRequired()])
-    password = PasswordField('Password', validators=[DataRequired()])
-    remember_me = BooleanField('Remember Me')
-    submit = SubmitField('Sign In')
+    username = StringField("Username", validators=[DataRequired()])
+    password = PasswordField("Password", validators=[DataRequired()])
+    remember_me = BooleanField("Remember Me")
+    submit = SubmitField("Sign In")
 
 
 class RegistrationForm(FlaskForm):
@@ -30,44 +30,41 @@ class RegistrationForm(FlaskForm):
     See https://wtforms.readthedocs.io/en/latest/forms.html#in-line-validators
     """
 
-    username = StringField('Username', validators=[DataRequired()])
-    email = StringField('Email', validators=[DataRequired(), Email()])
-    password = PasswordField('Password', validators=[DataRequired()])
+    username = StringField("Username", validators=[DataRequired()])
+    email = StringField("Email", validators=[DataRequired(), Email()])
+    password = PasswordField("Password", validators=[DataRequired()])
     password2 = PasswordField(
-        'Repeat Password', validators=[DataRequired(), EqualTo('password')])
-    submit = SubmitField('Register')
+        "Repeat Password", validators=[DataRequired(), EqualTo("password")]
+    )
+    submit = SubmitField("Register")
 
     # pylint: disable=no-self-use
     def validate_username(self, username):
         """Check if the username isn't already used."""
         user = User.query.filter_by(username=username.data).first()
         if user is not None:
-            raise ValidationError('Please use a different username.')
+            raise ValidationError("Please use a different username.")
 
     # pylint: disable=no-self-use
     def validate_email(self, email):
         """Check if the mail isn't already used."""
         user = User.query.filter_by(email=email.data).first()
         if user is not None:
-            raise ValidationError('Please use a different email address.')
+            raise ValidationError("Please use a different email address.")
 
 
 class ResetPasswordRequestForm(FlaskForm):
     """Create the form to ask a reset password."""
 
-    email = StringField('Email', validators=[DataRequired(), Email()])
-    submit = SubmitField('Request Password Reset')
+    email = StringField("Email", validators=[DataRequired(), Email()])
+    submit = SubmitField("Request Password Reset")
 
 
 class ResetPasswordForm(FlaskForm):
     """Create the form to reset password."""
 
-    password = PasswordField(
-        'Password',
-        validators=[DataRequired()]
-    )
+    password = PasswordField("Password", validators=[DataRequired()])
     password2 = PasswordField(
-        'Repeat Password',
-        validators=[DataRequired(), EqualTo('password')]
+        "Repeat Password", validators=[DataRequired(), EqualTo("password")]
     )
-    submit = SubmitField('Request Password Reset')
+    submit = SubmitField("Request Password Reset")

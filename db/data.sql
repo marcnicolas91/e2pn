@@ -7,7 +7,7 @@
 
 -- Material
 -- status IN ('inconnu', 'défectueux', 'défaillant', 'fonctionnel')
-INSERT INTO material 
+INSERT INTO material
   (id, reference, type, status, id_brand)
 VALUES
   (1, 'XY-33-AB', 12, 'fonctionnel', 7)
@@ -19,7 +19,7 @@ VALUES
 
 
 -- Stored
-INSERT INTO Stored 
+INSERT INTO Stored
   (id_material, id_place, booked_on, who, why)
 VALUES
   (1, 3, '2022-09-15', 'Marie', 'TP M1')
@@ -30,7 +30,7 @@ VALUES
 ;
 
 -- Place
-INSERT INTO Place 
+INSERT INTO Place
   (id, building, room)
 VALUES
   (1, 'Bat.100', 'réserve')
@@ -89,7 +89,7 @@ VALUES
 
 
 -- Type
-INSERT INTO Type 
+INSERT INTO Type
   (id_type, name, subtype_of)
 VALUES
   (1, '', NULL)
@@ -108,5 +108,3 @@ VALUES
 , (14, 'Amp', 13)
 , (15, 'SCA', 4)
 ;
-
-

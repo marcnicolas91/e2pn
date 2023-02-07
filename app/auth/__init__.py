@@ -3,7 +3,7 @@
 from flask import Blueprint
 
 # pylint: disable=invalid-name
-auth_bp = Blueprint('auth', __name__)
+auth_bp = Blueprint("auth", __name__)
 
 # Import at the bottom to avoid circular dependencies
 # pylint: disable=wrong-import-position

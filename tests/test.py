@@ -6,11 +6,10 @@ from config import Config
 
 class TestConfig(Config):
     TESTING = True
-    SQLALCHEMY_DATABASE_URI = 'sqlite://'
+    SQLALCHEMY_DATABASE_URI = "sqlite://"
 
 
 class UserModelCase(unittest.TestCase):
-
     def setUp(self):
         self.app = create_app(TestConfig)
         self.app_context = self.app.app_context()
@@ -23,11 +22,11 @@ class UserModelCase(unittest.TestCase):
         self.app_context.pop()
 
     def test_password_hashing(self):
-        u = User(username='tester')
-        u.set_password('e2pn')
-        self.assertFalse(u.check_password('abcd'))
-        self.assertTrue(u.check_password('e2pn'))
+        u = User(username="tester")
+        u.set_password("e2pn")
+        self.assertFalse(u.check_password("abcd"))
+        self.assertTrue(u.check_password("e2pn"))
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main(verbosity=2)

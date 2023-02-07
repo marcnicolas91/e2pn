@@ -98,7 +98,7 @@ pytype:
 	@echo "=== Checking with pytype… ="
 	-pytype app
 
-# pycycle analyzes the imports and looks for imports that may cause 
+# pycycle analyzes the imports and looks for imports that may cause
 # a circular dependency problem. See https://github.com/bndr/pycycle
 pycycle:
 	@echo " "

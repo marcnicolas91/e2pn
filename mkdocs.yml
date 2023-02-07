@@ -7,9 +7,9 @@ plugins:
   - mkdocstrings:
 
 nav:
-  - E2PN : index.md
-  - Tutoriels : tutorials.md
-  - How-To Guides : how-to-guides.md
-  - Références : reference.md
-  
+  - E2PN: index.md
+  - Tutoriels: tutorials.md
+  - How-To Guides: how-to-guides.md
+  - Références: reference.md
+
 site_dir: public
