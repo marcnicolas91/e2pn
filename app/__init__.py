@@ -24,15 +24,12 @@ migrate = Migrate()  # pylint: disable=invalid-name
 
 login = LoginManager()  # pylint: disable=invalid-name
 # The name of the view to redirect to when the user needs to log in
-login.login_view = 'auth.login'
+login.login_view = "auth.login"
 
 bootstrap = Bootstrap()  # pylint: disable=invalid-name
 mail = Mail()  # pylint: disable=invalid-name
 
-admin = Admin(
-    base_template='my_master.html',
-    template_mode='bootstrap3'
-)
+admin = Admin(base_template="my_master.html", template_mode="bootstrap3")
 
 
 def create_app(config_name) -> Flask:
@@ -44,15 +41,15 @@ def create_app(config_name) -> Flask:
         __name__,
         instance_relative_config=False,
         static_folder=os.path.abspath(os.path.dirname(__file__)) + "/assets/",
-        static_url_path='/static'
+        static_url_path="/static",
     )
 
     app.config.from_object(config[config_name])
     config[config_name].init_app(app)
-    app.config['SECURITY_PASSWORD_SALT'] = "AZERTYSDFRT"
-    app.config['SECURITY_LOGIN_USER_TEMPLATE'] = "auth/login.html"
+    app.config["SECURITY_PASSWORD_SALT"] = "AZERTYSDFRT"
+    app.config["SECURITY_LOGIN_USER_TEMPLATE"] = "auth/login.html"
 
-    if not app.config['SQLALCHEMY_DATABASE_URI']:
+    if not app.config["SQLALCHEMY_DATABASE_URI"]:
         raise ValueError("No SQLALCHEMY_DATABASE_URI set.")
 
     # Initialize Plugins
@@ -68,83 +65,103 @@ def create_app(config_name) -> Flask:
     # pylint: disable=import-outside-toplevel
     from app.models import MaterialsAdminIndexView
     from app.models import (
-        Material, MaterialModelView,
-        Brand, BrandModelView,
-        Type, TypeModelView,
-        TypeLOV, TypeViewModelView,
-        Place, PlaceModelView,
-        User, UserModelView,
-        Owner, OwnerModelView,
-        Comment, CommentsModelView,
-        GetComments
+        Material,
+        MaterialModelView,
+        Brand,
+        BrandModelView,
+        TypeLOV,
+        TypeViewModelView,
+        Place,
+        PlaceModelView,
+        User,
+        UserModelView,
+        Owner,
+        OwnerModelView,
+        Comment,
+        CommentsModelView,
+        GetComments,
     )
-    admin.name = "E2PN Materials - " + app.config['VERSION']
-    admin.init_app(app, index_view=MaterialsAdminIndexView(), url='/')
+
+    admin.name = "E2PN Materials - " + app.config["VERSION"]
+    admin.init_app(app, index_view=MaterialsAdminIndexView(), url="/")
     # Add administrative views to Flask-Admin
     admin.add_view(MaterialModelView(Material, db.session))
     admin.add_view(BrandModelView(Brand, db.session, category="Others"))
-    # admin.add_view(TypeModelView(Type, db.session))
-    admin.add_view(TypeViewModelView(TypeLOV, db.session, category="Others", name="Type"))
+    admin.add_view(
+        TypeViewModelView(TypeLOV, db.session, category="Others", name="Type")
+    )
     admin.add_view(PlaceModelView(Place, db.session, category="Others"))
     admin.add_view(OwnerModelView(Owner, db.session, category="Others"))
     admin.add_view(UserModelView(User, db.session, category="Others"))
     admin.add_view(CommentsModelView(Comment, db.session))
-    admin.add_link(MenuLink(name="E2PN Platform", url='https://www.ijclab.in2p3.fr/enseignement/plateforme-e2pn/',
-                            category="Links", target="_blank"))
-    admin.add_link(MenuLink(name="Documentation", url='https://web-ijclab.pages.in2p3.fr/e2pn',
-                            category="Links", target="_blank"))
-    admin.add_view(GetComments('GetComments', url='/get_new_comments'))
+    admin.add_link(
+        MenuLink(
+            name="E2PN Platform",
+            url="https://www.ijclab.in2p3.fr/enseignement/plateforme-e2pn/",
+            category="Links",
+            target="_blank",
+        )
+    )
+    admin.add_link(
+        MenuLink(
+            name="Documentation",
+            url="https://web-ijclab.pages.in2p3.fr/e2pn",
+            category="Links",
+            target="_blank",
+        )
+    )
+    admin.add_view(GetComments("GetComments", url="/get_new_comments"))
 
     # Register Blueprints
     # pylint: disable=import-outside-toplevel
     from app.errors import errors_bp
+
     app.register_blueprint(errors_bp)
 
     # pylint: disable=import-outside-toplevel
     from app.auth import auth_bp
-    app.register_blueprint(auth_bp, url_prefix='/auth')
+
+    app.register_blueprint(auth_bp, url_prefix="/auth")
 
     # pylint: disable=import-outside-toplevel
     from app.main import main_bp
+
     app.register_blueprint(main_bp)
 
     # pylint: disable=no-member
     if not app.debug and not app.testing:
-        if app.config['MAIL_SERVER']:
+        if app.config["MAIL_SERVER"]:
             auth = None
-            if app.config['MAIL_USERNAME'] or app.config['MAIL_PASSWORD']:
-                auth = (app.config['MAIL_USERNAME'],
-                        app.config['MAIL_PASSWORD'])
+            if app.config["MAIL_USERNAME"] or app.config["MAIL_PASSWORD"]:
+                auth = (app.config["MAIL_USERNAME"], app.config["MAIL_PASSWORD"])
             secure = None
-            if app.config['MAIL_USE_TLS']:
-                secure = ('',)
+            if app.config["MAIL_USE_TLS"]:
+                secure = ("",)
             mail_handler = SMTPHandler(
-                mailhost=(app.config['MAIL_SERVER'], app.config['MAIL_PORT']),
-                fromaddr='no-reply@' + app.config['MAIL_SERVER'],
-                toaddrs=app.config['ADMINS'],
-                subject='E2PN Materials Failure',
+                mailhost=(app.config["MAIL_SERVER"], app.config["MAIL_PORT"]),
+                fromaddr="no-reply@" + app.config["MAIL_SERVER"],
+                toaddrs=app.config["ADMINS"],
+                subject="E2PN Materials Failure",
                 credentials=auth,
-                secure=secure
+                secure=secure,
             )
             mail_handler.setLevel(logging.ERROR)
             app.logger.addHandler(mail_handler)
 
-        if not os.path.exists('logs'):
-            os.mkdir('logs')
+        if not os.path.exists("logs"):
+            os.mkdir("logs")
         file_handler = RotatingFileHandler(
-            'logs/materials.log',
-            maxBytes=10240,
-            backupCount=10
+            "logs/materials.log", maxBytes=10240, backupCount=10
         )
         file_handler.setFormatter(
             logging.Formatter(
-                '%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]'
+                "%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]"
             )
         )
         file_handler.setLevel(logging.INFO)
         app.logger.addHandler(file_handler)
         app.logger.setLevel(logging.INFO)
-        app.logger.info('E2PN Materials startup')
+        app.logger.info("E2PN Materials startup")
 
     return app
 

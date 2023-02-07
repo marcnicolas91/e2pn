@@ -1,11 +1,11 @@
 -- -----------------------------------------------------
 -- Schema E2PN
--- 
+--
 -- Schéma compatible avec SQLite :
 --   pas d'utilisation de ENUM
 --   mais, avec une utilisation de MySQL, on devrait utiliser
 --   ENUM plutôt que CHECK (accepté mais non utilisé par MySQL)
--- 
+--
 -- -----------------------------------------------------
 -- CREATE SCHEMA IF NOT EXISTS E2PN DEFAULT CHARACTER SET utf8;
 -- USE E2PN;
@@ -16,7 +16,7 @@
 
 DROP TABLE IF EXISTS User;
 
--- La table User étant créée de cette manière, 
+-- La table User étant créée de cette manière,
 -- l'appli ne fonctionne pas
 -- CREATE TABLE IF NOT EXISTS User (
 --   id              INT           NOT NULL
@@ -57,7 +57,7 @@ CREATE TABLE "roles_users" (
 
 -- -----------------------------------------------------
 -- Table E2PN.Material
--- 
+--
 -- Temporary adding id_place; will be dropped when Stored
 -- association will be implemented.
 -- -----------------------------------------------------
@@ -134,11 +134,11 @@ CREATE TABLE IF NOT EXISTS Stored (
 , who         CHAR(25)
 , why         CHAR(30)
 , CONSTRAINT pk_stored PRIMARY KEY (id_place, id_material, booked_on)
-, CONSTRAINT fk_stored_material 
-    FOREIGN KEY (id_material) 
+, CONSTRAINT fk_stored_material
+    FOREIGN KEY (id_material)
     REFERENCES Material(id)
-, CONSTRAINT fk_stored_place 
-    FOREIGN KEY (id_place) 
+, CONSTRAINT fk_stored_place
+    FOREIGN KEY (id_place)
     REFERENCES Place(id)
 );
 
@@ -157,8 +157,8 @@ CREATE TABLE IF NOT EXISTS Comment (
 , added_on      DATE      NOT NULL DEFAULT '2022-01-01'
 , CONSTRAINT pk_comment PRIMARY KEY (id)
 , CONSTRAINT ck_comment_status CHECK (status IN ('', 'validé', 'archivé'))
-, CONSTRAINT fk_comment_material 
-    FOREIGN KEY (id_material) 
+, CONSTRAINT fk_comment_material
+    FOREIGN KEY (id_material)
     REFERENCES Material(id)
 );
 
@@ -176,15 +176,15 @@ CREATE TABLE IF NOT EXISTS Repair (
 , CONSTRAINT pk_repair PRIMARY KEY (id)
 , CONSTRAINT ck_repair_status CHECK (status IN ('', 'en panne', 'en réparation', 'réparé'))
 , CONSTRAINT ck_repair_dates CHECK (added < repaired)
-, CONSTRAINT fk_repair_material 
-    FOREIGN KEY (id_material) 
+, CONSTRAINT fk_repair_material
+    FOREIGN KEY (id_material)
     REFERENCES Material(id)
 );
 
 
 -- -----------------------------------------------------
 -- Table E2PN.Brand
--- 
+--
 -- Brand is a values list for Material
 -- -----------------------------------------------------
 DROP TABLE IF EXISTS Brand;
@@ -197,7 +197,7 @@ CREATE TABLE IF NOT EXISTS Brand (
 
 -- -----------------------------------------------------
 -- Table E2PN.Type
--- 
+--
 -- Type table is used to manage 'type' and 'specification'
 -- material's attributs.
 -- Specification is a hierarchical subtype.
@@ -213,37 +213,37 @@ CREATE TABLE IF NOT EXISTS Type (
 
 -- -----------------------------------------------------
 -- View E2PN.Type_view
--- 
--- This view shows the type hierarchy 
+--
+-- This view shows the type hierarchy
 -- and gives all specifications
 -- -----------------------------------------------------
 DROP VIEW IF EXISTS Type_view;
 CREATE VIEW IF NOT EXISTS Type_view AS
   WITH RECURSIVE Type_hierarchy AS (
-    SELECT    
+    SELECT
       id_type
     , name                AS name
     , subtype_of
     , CAST (name AS text) AS specification
-    FROM 
+    FROM
       Type
-    WHERE 
-      subtype_of IS NULL 
+    WHERE
+      subtype_of IS NULL
 
     UNION ALL
 
-    SELECT    
+    SELECT
       Type.id_type
     , Type.name
     , Type.subtype_of
     , Type_hierarchy.specification || ' ' || Type.name
-    FROM 
+    FROM
       Type INNER JOIN Type_hierarchy
         ON Type.subtype_of = Type_hierarchy.id_type
   )
-  SELECT 
+  SELECT
     *
-  FROM 
+  FROM
     Type_hierarchy
   WHERE
     subtype_of IS NOT NULL

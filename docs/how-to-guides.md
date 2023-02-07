@@ -6,4 +6,3 @@ courantes en les illustrant avec les solutions proposées
 par l'application.
 
 ## Comment ajouter un nouveau matériel ?
-

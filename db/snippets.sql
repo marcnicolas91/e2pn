@@ -1,7 +1,7 @@
 -- snippets.sql
--- 
+--
 -- Tests de requêtes pour évaluer le schema E2PN.materials
--- 
+--
 -- List of Materials with their (last) booking
 -- .width 7 15 10 20 12 15 20
 SELECT
@@ -13,7 +13,7 @@ SELECT
 , Material.status     AS 'Status'
 , Material.added_on   AS 'Added on'
 FROM
-  Material 
+  Material
     INNER JOIN Stored ON Material.id = Stored.id_material
     INNER JOIN Place ON Stored.id_place = Place.id
 ;
@@ -28,8 +28,7 @@ SELECT
 , Material.status         AS 'Status'
 , Material.added_on       AS 'Added on'
 FROM
-  Material 
+  Material
     INNER JOIN Brand ON Material.id = Brand.id_brand
     INNER JOIN Type_view ON Material.type = Type_view.id_type
 ;
-

@@ -4,7 +4,7 @@
 from flask import Blueprint
 
 # pylint: disable=invalid-name
-errors_bp = Blueprint('errors', __name__)
+errors_bp = Blueprint("errors", __name__)
 
 # Import at the bottom to avoid circular dependencies
 # pylint: disable=wrong-import-position

@@ -1,7 +1,7 @@
 -- E2PN Database
--- 
+--
 -- Vue pour permettre l'affichage de la Liste de Valeurs (LOV) des Types de matériels.
--- 
+--
 DROP VIEW IF EXISTS Type_lov;
 CREATE VIEW Type_lov AS
   WITH RECURSIVE Type_hierarchy AS (

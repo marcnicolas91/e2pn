@@ -1,9 +1,9 @@
 -- E2PN database schema
--- 
+--
 -- File got with hereafter sqlite commands
 -- .once e2pn-db.sql
 -- .dump
--- 
+--
 PRAGMA foreign_keys=OFF;
 BEGIN TRANSACTION;
 CREATE TABLE user (
@@ -33,11 +33,11 @@ CREATE TABLE Stored (
 , who         CHAR(25)
 , why         CHAR(30)
 , CONSTRAINT pk_stored PRIMARY KEY (id_place, id_material, booked_on)
-, CONSTRAINT fk_stored_material 
-    FOREIGN KEY (id_material) 
+, CONSTRAINT fk_stored_material
+    FOREIGN KEY (id_material)
     REFERENCES Material(id)
-, CONSTRAINT fk_stored_place 
-    FOREIGN KEY (id_place) 
+, CONSTRAINT fk_stored_place
+    FOREIGN KEY (id_place)
     REFERENCES Place(id)
 );
 CREATE TABLE IF NOT EXISTS "roles_users" (
@@ -129,30 +129,30 @@ CREATE UNIQUE INDEX ix_user_username ON user (username);
 
 CREATE VIEW Type_view AS
   WITH RECURSIVE Type_hierarchy AS (
-    SELECT    
+    SELECT
       id_type
     , name                AS name
     , subtype_of
     , CAST (name AS text) AS specification
-    FROM 
+    FROM
       Type
-    WHERE 
-      subtype_of IS NULL 
+    WHERE
+      subtype_of IS NULL
 
     UNION ALL
 
-    SELECT    
+    SELECT
       Type.id_type
     , Type.name
     , Type.subtype_of
     , Type_hierarchy.specification || ' ' || Type.name
-    FROM 
+    FROM
       Type INNER JOIN Type_hierarchy
         ON Type.subtype_of = Type_hierarchy.id_type
   )
-  SELECT 
+  SELECT
     *
-  FROM 
+  FROM
     Type_hierarchy
   WHERE
     subtype_of IS NOT NULL

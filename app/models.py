@@ -2,32 +2,29 @@
 """Material Database Model."""
 
 from datetime import datetime
-from time import time
-
 from wtforms import validators
 import os
-
 from config import Config
-import jwt
-from flask import current_app, flash, redirect, url_for, request, send_file
+from flask import current_app, redirect, url_for, request, send_file
 from flask_admin import AdminIndexView, expose, BaseView
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import current_user
 from flask_security import UserMixin, RoleMixin
 from jinja2.utils import markupsafe
-from werkzeug.security import check_password_hash
 
-from app import db, login
+from app import db
 import pyqrcode
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
 
 basedir = os.path.abspath(os.path.dirname(__file__))
-assets_filepath = os.path.join(basedir, 'assets/')
+assets_filepath = os.path.join(basedir, "assets/")
 
-status_Enum = db.Enum('fonctionnel', 'inconnu', 'défectueux', 'défaillant', name='status')
-status_Comment_Enum = db.Enum('en attente', 'validé', 'archivé')
+status_Enum = db.Enum(
+    "fonctionnel", "inconnu", "défectueux", "défaillant", name="status"
+)
+status_Comment_Enum = db.Enum("en attente", "validé", "archivé")
 
 # TODO: À définir dans `config/Config()` en récupérant le contexte de l'application
 # cf #70 (https://gitlab.in2p3.fr/Web-IJCLab/e2pn/-/issues/70)
@@ -90,9 +87,7 @@ class User(UserMixin, db.Model):
     previous_login = db.Column(db.DateTime)
 
     roles = db.relationship(
-        'Role',
-        secondary='roles_users',
-        backref=db.backref('users', lazy='dynamic')
+        "Role", secondary="roles_users", backref=db.backref("users", lazy="dynamic")
     )
 
     def __repr__(self):  # noqa: D105
@@ -103,15 +98,16 @@ class User(UserMixin, db.Model):
 
 
 class RolesUsers(db.Model):
-    __tablename__ = 'roles_users'
+    __tablename__ = "roles_users"
     id = db.Column(db.Integer(), primary_key=True)
-    user_id = db.Column('user_id', db.Integer(), db.ForeignKey(User.id))
-    role_id = db.Column('role_id', db.Integer(), db.ForeignKey(Role.id))
+    user_id = db.Column("user_id", db.Integer(), db.ForeignKey(User.id))
+    role_id = db.Column("role_id", db.Integer(), db.ForeignKey(Role.id))
 
 
 class Owner(db.Model):
     """Define a Owner."""
-    __tablename__ = 'Owner'
+
+    __tablename__ = "Owner"
     id_owner = db.Column(db.Integer(), primary_key=True)
     name = db.Column(db.String(15))
 
@@ -125,8 +121,8 @@ class Place(db.Model):
     __tablename__ = "Place"
 
     id = db.Column(db.Integer, primary_key=True)
-    building = db.Column(db.String(10), nullable=False, default='Bat.100')
-    room = db.Column(db.String(25), nullable=False, default='réserve')
+    building = db.Column(db.String(10), nullable=False, default="Bat.100")
+    room = db.Column(db.String(25), nullable=False, default="réserve")
 
     def __repr__(self):  # noqa: D105
         return f"<Place {self.id} - {self.building  } - {self.room}>"
@@ -153,11 +149,11 @@ class Stored(db.Model):
     who = db.Column(db.String(25))
     why = db.Column(db.String(30))
 
-    db.ForeignKeyConstraint(['id_material'], ['material.id'], name='fk_Stored_Material')
-    db.ForeignKeyConstraint(['id_place'], ['place.id'], name='fk_Stored_Place')
+    db.ForeignKeyConstraint(["id_material"], ["material.id"], name="fk_Stored_Material")
+    db.ForeignKeyConstraint(["id_place"], ["place.id"], name="fk_Stored_Place")
 
     __table_args__ = (
-        db.PrimaryKeyConstraint('id_place', 'id_material', 'booked_on'),
+        db.PrimaryKeyConstraint("id_place", "id_material", "booked_on"),
         {},
     )
 
@@ -178,17 +174,14 @@ class Comment(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     id_material = db.Column(
-        db.Integer,
-        db.ForeignKey(
-            'Material.id', ondelete='CASCADE', onupdate='CASCADE'
-        )
+        db.Integer, db.ForeignKey("Material.id", ondelete="CASCADE", onupdate="CASCADE")
     )
 
     comment_txt = db.Column(db.Text, nullable=False)
     ens_name = db.Column(db.String(25))
     ens_mail = db.Column(db.String(45))
     status = db.Column(status_Comment_Enum)
-    added_on = db.Column(db.DateTime, nullable=False, default='')
+    added_on = db.Column(db.DateTime, nullable=False, default="")
 
     __table_args__ = (
         db.CheckConstraint("status IN ('en attente', 'validé', 'archivé')"),
@@ -211,14 +204,11 @@ class Repair(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     id_material = db.Column(
-        db.Integer,
-        db.ForeignKey(
-            'Material.id', ondelete='CASCADE', onupdate='CASCADE'
-        )
+        db.Integer, db.ForeignKey("Material.id", ondelete="CASCADE", onupdate="CASCADE")
     )
-    added = db.Column(db.DateTime, nullable=False, default='2022-01-01')
+    added = db.Column(db.DateTime, nullable=False, default="2022-01-01")
     repaired = db.Column(db.DateTime, nullable=True)
-    status = db.Column(db.String(15), nullable=False, default='')
+    status = db.Column(db.String(15), nullable=False, default="")
 
     __table_args__ = (
         db.CheckConstraint("status IN ('', 'en panne', 'en réparation', 'réparé')"),
@@ -241,7 +231,7 @@ class Brand(db.Model):
     __tablename__ = "Brand"
 
     id_brand = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(20), nullable=False, default='')
+    name = db.Column(db.String(20), nullable=False, default="")
 
     def __str__(self):
         return self.name
@@ -259,12 +249,10 @@ class Type(db.Model):
     __tablename__ = "Type"
 
     id_type = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(20), nullable=False, default='')
+    name = db.Column(db.String(20), nullable=False, default="")
     subtype_of = db.Column(db.Integer)
 
-    __table_args__ = (
-        db.PrimaryKeyConstraint('id_type'),
-    )
+    __table_args__ = (db.PrimaryKeyConstraint("id_type"),)
 
     def __str__(self):
         return self.name
@@ -272,6 +260,7 @@ class Type(db.Model):
 
 class TypeView(db.Model):
     """Define TypeView model to get specification from the sql view TypeView."""
+
     __tablename__ = "Type_view"
 
     id_type = db.Column(db.Integer, primary_key=True)
@@ -286,6 +275,7 @@ class TypeView(db.Model):
 class TypeLOV(db.Model):
     """Define Type LOV (List Of Values) model to get specification from
     the SQL view Type_lov."""
+
     __tablename__ = "Type_lov"
 
     id_type = db.Column(db.Integer, primary_key=True)
@@ -315,29 +305,22 @@ class Material(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     reference = db.Column(db.String(15), nullable=False)
     type = db.Column(
-        db.Integer,
-        db.ForeignKey(TypeLOV.id_type),
-        nullable=False,
-        default=1
+        db.Integer, db.ForeignKey(TypeLOV.id_type), nullable=False, default=1
     )
     types = db.relationship(TypeLOV)
     model = db.Column(db.String(15))
     status = db.Column(status_Enum)
 
     id_brand = db.Column(
-        db.Integer,
-        db.ForeignKey(Brand.id_brand),
-        nullable=False,
-        default='')
+        db.Integer, db.ForeignKey(Brand.id_brand), nullable=False, default=""
+    )
     brand = db.relationship(Brand)
 
     serial_id = db.Column(db.String(35), nullable=True)
 
     id_place = db.Column(
-        db.Integer,
-        db.ForeignKey(Place.id),
-        nullable=True,
-        default='1')
+        db.Integer, db.ForeignKey(Place.id), nullable=True, default="1"
+    )
     places = db.relationship(Place)
 
     id_owner = db.Column(
@@ -351,7 +334,7 @@ class Material(db.Model):
 
     qrcode_path = db.Column(db.String(250), unique=True)
 
-    comments = db.relationship(Comment, backref='material')
+    comments = db.relationship(Comment, backref="material")
 
     comment = db.Column(db.String(100), nullable=True)
 
@@ -361,13 +344,13 @@ class Material(db.Model):
 
 class FilterStatusNotDefaillant(BaseSQLAFilter):
     def apply(self, query, value, alias=None):
-        if value != '0':
+        if value != "0":
             return query.filter(self.column == "défaillant")
         else:
             return query.filter(self.column != "défaillant")
 
     def operation(self):
-        return 'défaillant ?'
+        return "défaillant ?"
 
 
 class MaterialsAdminIndexView(AdminIndexView):
@@ -383,7 +366,7 @@ class MaterialsAdminIndexView(AdminIndexView):
         return current_user.is_authenticated
 
     def inaccessible_callback(self, name, **kwargs):
-        return redirect(url_for('main.index'))
+        return redirect(url_for("main.index"))
 
 
 class MaterialModelView(ModelView):
@@ -392,91 +375,84 @@ class MaterialModelView(ModelView):
     can_view_details = True
     details_template = "admin/material_details.html"
     column_list = [
-        'reference',
-        'brand',
-        'types',
-        'model',
-        'status',
-        'places',
-        'owner',
-        'inventory_date',
-        'serial_id',
-        'comments',
-        'qrcode_path'
+        "reference",
+        "brand",
+        "types",
+        "model",
+        "status",
+        "places",
+        "owner",
+        "inventory_date",
+        "serial_id",
+        "comments",
+        "qrcode_path",
     ]
     column_sortable_list = [
-        'reference',
-        ('brand', 'brand.name'),
-        ('types', 'types.specification'),
-        'model',
-        'status',
-        ('places', 'places.room'),
-        ('owner', 'owner.name'),
-        'inventory_date',
-        'serial_id',
-        ('comments', 'comments.comment_txt'),
+        "reference",
+        ("brand", "brand.name"),
+        ("types", "types.specification"),
+        "model",
+        "status",
+        ("places", "places.room"),
+        ("owner", "owner.name"),
+        "inventory_date",
+        "serial_id",
+        ("comments", "comments.comment_txt"),
     ]
 
-    column_labels = {
-        'qrcode_path': "QRCode"
-    }
+    column_labels = {"qrcode_path": "QRCode"}
 
     column_hide_backrefs = False
 
     form_args = {
-        'reference': {
-            'label': 'Reference',
-            'validators': [validators.DataRequired()]
-        },
-
+        "reference": {"label": "Reference", "validators": [validators.DataRequired()]},
     }
-    form_columns = ('reference', 'brand', 'types', 'model', 'status', 'places', 'owner',
-                    'inventory_date', 'serial_id', 'comments', 'qrcode_path')
-    form_excluded_columns = ('added_on',)
+    form_columns = (
+        "reference",
+        "brand",
+        "types",
+        "model",
+        "status",
+        "places",
+        "owner",
+        "inventory_date",
+        "serial_id",
+        "comments",
+        "qrcode_path",
+    )
+    form_excluded_columns = ("added_on",)
 
     form_ajax_refs = {
-        'brand': {
-            'fields': (Brand.name,)
-        },
-        'types': {
-            'fields': (TypeLOV.specification,)
-        },
-        'places': {
-            'fields': (Place.building,)
-        },
-        'owner': {
-            'fields': (Owner.name,)
-        },
-        'comments':
-        {
-            'fields': (Comment.comment_txt,)
-        }
+        "brand": {"fields": (Brand.name,)},
+        "types": {"fields": (TypeLOV.specification,)},
+        "places": {"fields": (Place.building,)},
+        "owner": {"fields": (Owner.name,)},
+        "comments": {"fields": (Comment.comment_txt,)},
     }
 
     column_details_list = form_columns
-    column_searchable_list = ['reference', 'status', 'comment', 'serial_id']
+    column_searchable_list = ["reference", "status", "comment", "serial_id"]
 
     column_filters = (
         FilterStatusNotDefaillant(
-            Material.status,
-            "status défailllant",
-            options=(('1', 'Oui'), ('0', 'Non'))
+            Material.status, "status défailllant", options=(("1", "Oui"), ("0", "Non"))
         ),
-        'reference',
-        'serial_id',
-        'types.specification',
-        'places',
-        'status',
+        "reference",
+        "serial_id",
+        "types.specification",
+        "places",
+        "status",
     )
     page_size = ITEMS_PER_PAGE
     can_set_page_size = True
 
     def _list_thumbnail(view, context, model, name):
         if not model.qrcode_path:
-            return markupsafe.Markup('<p>&#8709;</p>')
+            return markupsafe.Markup("<p>&#8709;</p>")
         return markupsafe.Markup(
-            '<a href="%s" target="_blank"><p>&#10004 </p<a>' %
-            (url_for('static', filename=model.qrcode_path)))
+            '<a href="%s" target="_blank"><p>&#10004 </p<a>'
+            % (url_for("static", filename=model.qrcode_path))
+        )
 
     def _html_link_reference(self, context, model, name):
         material_url = f"{request.host_url}material/details/?id={model.id}"
@@ -487,28 +463,30 @@ class MaterialModelView(ModelView):
             return markupsafe.Markup(f"{model.comments[-1].comment_txt}")
 
     column_formatters = {
-        'qrcode_path': _list_thumbnail,
-        'reference': _html_link_reference,
-        'comments': _show_last_comment,
+        "qrcode_path": _list_thumbnail,
+        "reference": _html_link_reference,
+        "comments": _show_last_comment,
     }
 
     def on_form_prefill(self, form, id):
-        if not current_user.has_role('superadmin') and not current_user.has_role('admin'):
-            form.reference.render_kw = {'disabled': "disabled"}
-            form.brand.render_kw = {'disabled': "disabled"}
-            form.types.render_kw = {'disabled': "disabled"}
-            form.model.render_kw = {'disabled': "disabled"}
-            form.places.render_kw = {'disabled': "disabled"}
-            form.owner.render_kw = {'disabled': "disabled"}
-            form.inventory_date.render_kw = {'disabled': "disabled"}
-            form.serial_id.render_kw = {'disabled': "disabled"}
-            form.qrcode_path.render_kw = {'disabled': "disabled"}
+        if not current_user.has_role("superadmin") and not current_user.has_role(
+            "admin"
+        ):
+            form.reference.render_kw = {"disabled": "disabled"}
+            form.brand.render_kw = {"disabled": "disabled"}
+            form.types.render_kw = {"disabled": "disabled"}
+            form.model.render_kw = {"disabled": "disabled"}
+            form.places.render_kw = {"disabled": "disabled"}
+            form.owner.render_kw = {"disabled": "disabled"}
+            form.inventory_date.render_kw = {"disabled": "disabled"}
+            form.serial_id.render_kw = {"disabled": "disabled"}
+            form.qrcode_path.render_kw = {"disabled": "disabled"}
 
     def _handle_view(self, name, *args, **kwargs):
         if not current_user.is_authenticated:
-            return redirect(url_for('security.login', next=request.url))
+            return redirect(url_for("security.login", next=request.url))
 
-        if current_user.has_role('superadmin'):
+        if current_user.has_role("superadmin"):
             self.can_export = True
             self.can_create = True
             self.can_delete = True
@@ -521,7 +499,7 @@ class MaterialModelView(ModelView):
 
     from flask_admin.actions import action
 
-    @action('export_qrcode', 'Export QR Code')
+    @action("export_qrcode", "Export QR Code")
     def action_export_qrcode(self, ids):
 
         NB_QRCODES_PER_PAGE = 28
@@ -537,7 +515,7 @@ class MaterialModelView(ModelView):
             x_dep,
             x_dep + ((A4[0] / 4) - 20),
             x_dep + 2 * ((A4[0] / 4) - 20),
-            x_dep + 3 * ((A4[0] / 4) - 20)
+            x_dep + 3 * ((A4[0] / 4) - 20),
         ]
         ys = [
             A4[1] - y_dep,  # A4[1] - 120,
@@ -581,15 +559,21 @@ class MaterialModelView(ModelView):
 
             c1.showPage()
         c1.save()
-        qrcodes_filename = "qrcodes_from_" + str(ids[0]) + "_to_" + str(ids[-1]) + ".pdf"
+        qrcodes_filename = (
+            "qrcodes_from_" + str(ids[0]) + "_to_" + str(ids[-1]) + ".pdf"
+        )
         return send_file(file_n, as_attachment=True, download_name=qrcodes_filename)
 
-    @action('moving', 'Moving material', 'Are you sure you want to move selected material(s)?')
+    @action(
+        "moving",
+        "Moving material",
+        "Are you sure you want to move selected material(s)?",
+    )
     def action_move(self, ids):
         _places = db.session.query(Place).all()
-        return self.render('admin/move_material.html', places=_places, ids=ids)
+        return self.render("admin/move_material.html", places=_places, ids=ids)
 
-    @action('generate_qrcode', 'Generate Qrcode')
+    @action("generate_qrcode", "Generate Qrcode")
     def action_generate_qrcode(self, ids):
         # En attendant de pouvoir afficher tous les Material sur la meme page
         # on génère tous les QRCodes quelque soit la sélection cochée
@@ -613,66 +597,78 @@ class MaterialModelView(ModelView):
 
 class PlaceModelView(ModelView):
     """Customized Place View in order to allow delete places"""
+
     can_delete = True  # enable model deletion
     column_display_pk = False  # disable primary key displaying
     column_hide_backrefs = True
 
     can_export = True  # enable model exporting
-    column_searchable_list = ['room']
+    column_searchable_list = ["room"]
 
     def is_accessible(self):
-        return (current_user.is_active
-                and current_user.is_authenticated
-                and current_user.has_role('superadmin')
-                or current_user.has_role('admin'))
+        return (
+            current_user.is_active
+            and current_user.is_authenticated
+            and current_user.has_role("superadmin")
+            or current_user.has_role("admin")
+        )
 
 
 class BrandModelView(ModelView):
     """Customized Brand View"""
+
     page_size = 10
     column_display_pk = False  # disable primary key displaying
     column_hide_backrefs = True
 
     can_export = True  # enable model exporting
-    column_searchable_list = ['name']
+    column_searchable_list = ["name"]
 
     def is_accessible(self):
-        return (current_user.is_active
-                and current_user.is_authenticated
-                and current_user.has_role('superadmin')
-                or current_user.has_role('admin'))
+        return (
+            current_user.is_active
+            and current_user.is_authenticated
+            and current_user.has_role("superadmin")
+            or current_user.has_role("admin")
+        )
 
 
 class TypeModelView(ModelView):
     """Customized Type View in order to allow delete places"""
+
     can_delete = True  # enable model deletion
     column_display_pk = True  # enable primary key displaying
     column_hide_backrefs = True
 
     can_export = True  # enable model exporting
-    column_searchable_list = ['name']
+    column_searchable_list = ["name"]
 
     def is_accessible(self):
-        return (current_user.is_active
-                and current_user.is_authenticated
-                and current_user.has_role('superadmin')
-                or current_user.has_role('admin'))
+        return (
+            current_user.is_active
+            and current_user.is_authenticated
+            and current_user.has_role("superadmin")
+            or current_user.has_role("admin")
+        )
 
 
 class OwnerModelView(ModelView):
     """Customized Owner View in order to allow delete places"""
+
     can_delete = True  # enable model deletion
     column_display_pk = False  # disable primary key displaying
     column_hide_backrefs = True
 
     can_export = True  # enable model exporting
-    column_searchable_list = ['name']
+    column_searchable_list = ["name"]
 
     def is_accessible(self):
-        return (current_user.is_active
-                and current_user.is_authenticated
-                and current_user.has_role('superadmin')
-                or current_user.has_role('admin'))
+        return (
+            current_user.is_active
+            and current_user.is_authenticated
+            and current_user.has_role("superadmin")
+            or current_user.has_role("admin")
+        )
 
 
 class UserModelView(ModelView):
@@ -681,14 +677,16 @@ class UserModelView(ModelView):
     column_list = ["username", "email", "roles"]
 
     def is_accessible(self):
-        return (current_user.is_active
-                and current_user.is_authenticated
-                and current_user.has_role('superadmin')
-                or current_user.has_role('admin'))
+        return (
+            current_user.is_active
+            and current_user.is_authenticated
+            and current_user.has_role("superadmin")
+            or current_user.has_role("admin")
+        )
 
     def _handle_view(self, name, **kwargs):
 
-        if current_user.has_role('superadmin'):
+        if current_user.has_role("superadmin"):
             self.can_export = True
             self.can_create = True
             self.can_delete = True
@@ -702,30 +700,33 @@ class UserModelView(ModelView):
 
 class TypeViewModelView(ModelView):
     """Customized TypeView View in order to allow delete places"""
+
     can_edit = False
     can_delete = False
     column_display_pk = False
     can_create = False
     can_export = False
-    column_searchable_list = ['specification']
+    column_searchable_list = ["specification"]
     column_exclude_list = ["name", "subtype_of"]
 
     def is_accessible(self):
-        return (current_user.is_active
-                and current_user.is_authenticated
-                and current_user.has_role('superadmin')
-                or current_user.has_role('admin'))
+        return (
+            current_user.is_active
+            and current_user.is_authenticated
+            and current_user.has_role("superadmin")
+            or current_user.has_role("admin")
+        )
 
 
 class CommentsModelView(ModelView):
 
     column_list = [
-        'material',
-        'comment_txt',
-        'ens_name',
-        'ens_mail',
-        'status',
-        'added_on'
+        "material",
+        "comment_txt",
+        "ens_name",
+        "ens_mail",
+        "status",
+        "added_on",
     ]
 
     def _format_date_added_on(self, context, model, name):
@@ -738,23 +739,23 @@ class CommentsModelView(ModelView):
         return markupsafe.Markup(f"<a href={material_url}>{mater.reference}</a>")
 
     column_formatters = {
-        'material': _html_link_material,
-        'added_on': _format_date_added_on,
+        "material": _html_link_material,
+        "added_on": _format_date_added_on,
     }
 
     @expose("/new")
     def create_form(self):
         form = super(CommentsModelView, self).create_form()
-        if request.args.get('id_material'):
-            id_mat = request.args.get('id_material')
+        if request.args.get("id_material"):
+            id_mat = request.args.get("id_material")
             mater = Material.query.filter_by(id=id_mat).first()
             form.material.data = mater
-            form.material.render_kw = {'disabled': "disabled"}
+            form.material.render_kw = {"disabled": "disabled"}
 
         form.status.data = "en attente"
-        form.status.render_kw = {'disabled': "disabled"}
+        form.status.render_kw = {"disabled": "disabled"}
         form.added_on.data = datetime.now()
-        form.added_on.render_kw = {'disabled': "disabled"}
+        form.added_on.render_kw = {"disabled": "disabled"}
 
         return form
 
@@ -763,7 +764,7 @@ class CommentsModelView(ModelView):
 
     def _handle_view(self, name, **kwargs):
 
-        if current_user.has_role('superadmin'):
+        if current_user.has_role("superadmin"):
             self.can_export = True
             self.can_create = True
             self.can_delete = True
@@ -784,10 +785,14 @@ class GetComments(BaseView):
         l_cid = request.args.getlist("comments_ids")
         _comments = Comment.query.filter(Comment.id.in_(l_cid))
         _all_materials = Material.query.all()
-        return self.render('admin/comment.html', comments=_comments, materials=_all_materials)
+        return self.render(
+            "admin/comment.html", comments=_comments, materials=_all_materials
+        )
 
     def is_accessible(self):
-        return (current_user.is_active
-                and current_user.is_authenticated
-                and current_user.has_role('superadmin')
-                or current_user.has_role('admin'))
+        return (
+            current_user.is_active
+            and current_user.is_authenticated
+            and current_user.has_role("superadmin")
+            or current_user.has_role("admin")
+        )

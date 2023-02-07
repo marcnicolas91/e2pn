@@ -1,4 +1,4 @@
-INSERT INTO Brand 
+INSERT INTO Brand
   (id_brand, name)
 VALUES
   (1, 'BRANDS')

@@ -32,84 +32,103 @@
     text-align: center;
   }
 </style>
-{% extends 'admin/master.html' %}
-{% block head %}
-<link rel="shortcut icon" type="image/x-icon" href="/static/image/favicon.ico"/>
-{% endblock %}
-{% block brand %}
-    <div class="navbar-text btn-group pull-left">
-        <img height="32px" width="32px" src="/static/image/e2pn_logo.png" />
-    </div>
-    {{ super() }}
-{% endblock brand %}
-{% block body %}
-{{ super() }}
+{% extends 'admin/master.html' %} {% block head %}
+<link
+  rel="shortcut icon"
+  type="image/x-icon"
+  href="/static/image/favicon.ico"
+/>
+{% endblock %} {% block brand %}
+<div class="navbar-text btn-group pull-left">
+  <img height="32px" width="32px" src="/static/image/e2pn_logo.png" />
+</div>
+{{ super() }} {% endblock brand %} {% block body %} {{ super() }}
 <div class="row-fluid">
+  <div>
+    {% if current_user.is_authenticated %}
+    <p class="title">
+      Base de données de la plateforme
+      <a
+        href="https://www.ijclab.in2p3.fr/enseignement/plateforme-e2pn/"
+        target="_blank"
+        >E2PN</a
+      >
+      de l'université Paris-Saclay à l'IJCLab.
+    </p>
+    <p>Vous êtes connectés en tant que {{ current_user.roles[0].name }}.</p>
     <div>
-        {% if current_user.is_authenticated %}
-          <p class="title">
-              Base de données de la plateforme <a href="https://www.ijclab.in2p3.fr/enseignement/plateforme-e2pn/" target="_blank">E2PN</a> de l'université Paris-Saclay à l'IJCLab.
-          </p>
-          <p>
-              Vous êtes connectés en tant que {{ current_user.roles[0].name }}.
-          </p>
-          <div>
-            <ul class="liste">
-              {% if current_user.has_role('superadmin') %}
-                <li>Liste des <a href="/material">matériels</a></li>
-              {% else %}
-                <li>Liste des <a href="/material/?flt2_39=fonctionnel%2Cinconnu">matériels fonctionnels</a>.</li>
-              {% endif %}
-              <li>
-                <form class="form-inline" method="POST" action="{{ url_for('main.search_reference_material') }}">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-                    <div class="form-group">
-                        <label>Rechercher un matériel :</label>&nbsp;&nbsp;
-                        <input type="text" name="reference_to_search" placeholder="référence">&nbsp;&nbsp;
-                        <button type="submit" class="btn btn-default">Rechercher</button>
-                    </div>
-                </form>
-              </li>
-            </ul>
-          </div>
-          <ul class="list">
-              {% if current_user.has_role('superadmin') %}
-                <li>
-                  Nouveau(x) commentaire(s) : <a href="/get_new_comments/?{{ current_user.username|get_ids_new_comment }}">
-                    {{ current_user.username|get_count_comment_waiting_validation }}</a>
-                </li>
-              {% endif %}
-              <li><a href="/comment/new/">Ajouter</a> un nouveau commentaire.</li>
-          </ul>
-          <p class="planning">
-            Planning prévisionnel de l'occupation des ressources de la plateforme
-            par différentes formations pour l'année universitaire 2022-2023 : 
-          </p>
-          <img class="occupation" width="75%" src="/static/image/occupation.png">
-          
-          <p class="p-center">
-            Pour toute question relative à l'usage de la plateforme vous pouvez contacter <strong>Thibaut Houdy</strong> (lien annuaire).
-          </p>
+      <ul class="liste">
+        {% if current_user.has_role('superadmin') %}
+        <li>Liste des <a href="/material">matériels</a></li>
         {% else %}
-          <form method="POST" action="">
-              {{ form.hidden_tag() if form.hidden_tag }}
-              {% for f in form if f.type != 'CSRFTokenField' %}
-              <div class="form-group">
-              {{ f.label }}<br>
-              {{ f }}
-              {% if f.errors %}
-              <ul>
-                  {% for e in f.errors %}
-                  <li>{{ e }}</li>
-                  {% endfor %}
-              </ul>
-              {% endif %}
-              </div>
-              {% endfor %}
-              <button class="btn btn-primary" type="submit">Submit</button>
-          </form>
-          {{ link | safe }}
+        <li>
+          Liste des
+          <a href="/material/?flt2_39=fonctionnel%2Cinconnu"
+            >matériels fonctionnels</a
+          >.
+        </li>
         {% endif %}
+        <li>
+          <form
+            class="form-inline"
+            method="POST"
+            action="{{ url_for('main.search_reference_material') }}"
+          >
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="form-group">
+              <label>Rechercher un matériel :</label>&nbsp;&nbsp;
+              <input
+                type="text"
+                name="reference_to_search"
+                placeholder="référence"
+              />&nbsp;&nbsp;
+              <button type="submit" class="btn btn-default">Rechercher</button>
+            </div>
+          </form>
+        </li>
+      </ul>
     </div>
+    <ul class="list">
+      {% if current_user.has_role('superadmin') %}
+      <li>
+        Nouveau(x) commentaire(s) :
+        <a
+          href="/get_new_comments/?{{ current_user.username|get_ids_new_comment }}"
+        >
+          {{ current_user.username|get_count_comment_waiting_validation }}</a
+        >
+      </li>
+      {% endif %}
+      <li><a href="/comment/new/">Ajouter</a> un nouveau commentaire.</li>
+    </ul>
+    <p class="planning">
+      Planning prévisionnel de l'occupation des ressources de la plateforme par
+      différentes formations pour l'année universitaire 2022-2023 :
+    </p>
+    <img class="occupation" width="75%" src="/static/image/occupation.png" />
+
+    <p class="p-center">
+      Pour toute question relative à l'usage de la plateforme vous pouvez
+      contacter <strong>Thibaut Houdy</strong> (lien annuaire).
+    </p>
+    {% else %}
+    <form method="POST" action="">
+      {{ form.hidden_tag() if form.hidden_tag }} {% for f in form if f.type !=
+      'CSRFTokenField' %}
+      <div class="form-group">
+        {{ f.label }}<br />
+        {{ f }} {% if f.errors %}
+        <ul>
+          {% for e in f.errors %}
+          <li>{{ e }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      {% endfor %}
+      <button class="btn btn-primary" type="submit">Submit</button>
+    </form>
+    {{ link | safe }} {% endif %}
+  </div>
 </div>
 {% endblock body %}

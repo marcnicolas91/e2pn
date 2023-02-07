@@ -15,7 +15,7 @@ def not_found_error(error):
     404 Bad request
     The request could not be fulfilled due to the incorrect syntax of the request.
     """
-    return render_template('errors/404.html'), 404
+    return render_template("errors/404.html"), 404
 
 
 @errors_bp.errorhandler(500)
@@ -26,4 +26,4 @@ def internal_error(error):
     A generic status for an error in the server itself.
     """
     db.session.rollback()
-    return render_template('errors/500.html'), 500
+    return render_template("errors/500.html"), 500

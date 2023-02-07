@@ -6,9 +6,9 @@ La Plateforme Enseignements Expérimentaux en Physique Nucléaire (E2PN) est une
 
 Le projet utilise l'environnement [mkdocstrings](https://github.com/mkdocstrings), et plus précisemment les outils suivants :
 
-* [MkDocs](https://www.mkdocs.org/) pour la génération du site statique
-* [mkdocstrings](http://mkdocstrings.github.io/) pour générer la documentation de développement
-* le style [Material for MkDocs](https://github.com/squidfunk/mkdocs-material)
+- [MkDocs](https://www.mkdocs.org/) pour la génération du site statique
+- [mkdocstrings](http://mkdocstrings.github.io/) pour générer la documentation de développement
+- le style [Material for MkDocs](https://github.com/squidfunk/mkdocs-material)
 
 ## Organisation technique de la documentation
 
@@ -18,4 +18,3 @@ Le projet utilise l'environnement [mkdocstrings](https://github.com/mkdocstrings
         tutorials.md      # Tutorials
         how-to-guides.md  # How-to
         reference.md      # Development reference
-

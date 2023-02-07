@@ -12,7 +12,7 @@ from app.models import User
 from datetime import datetime
 
 
-@auth_bp.route('/login', methods=['GET', 'POST'])
+@auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     """Manage the log in function."""
     if current_user.is_authenticated:
@@ -24,23 +24,23 @@ def login():
         user.last_login = login_date
         db.session.commit()
 
-        return redirect(url_for('main.index'))
+        return redirect(url_for("main.index"))
     form = LoginForm()
     if form.validate_on_submit():
         user = User.query.filter_by(username=form.username.data).first()
         if user is None or not user.check_password(form.password.data):
-            flash('Invalid username or password')
-            return redirect(url_for('auth.login'))
+            flash("Invalid username or password")
+            return redirect(url_for("auth.login"))
         login_user(user, remember=form.remember_me.data)
-        next_page = request.args.get('next')
-        if not next_page or url_parse(next_page).netloc != '':
-            next_page = url_for('main.index')
+        next_page = request.args.get("next")
+        if not next_page or url_parse(next_page).netloc != "":
+            next_page = url_for("main.index")
         return redirect(next_page)
-    return redirect(url_for('security.login', next=request.url))
+    return redirect(url_for("security.login", next=request.url))
 
 
-@auth_bp.route('/logout')
+@auth_bp.route("/logout")
 def logout():
     """Manage the log out function."""
     logout_user()
-    return redirect(url_for('auth.login'))
+    return redirect(url_for("auth.login"))
