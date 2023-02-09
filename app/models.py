@@ -425,7 +425,7 @@ class MaterialModelView(ModelView):
     form_ajax_refs = {
         "brand": {"fields": (Brand.name,)},
         "types": {"fields": (TypeLOV.specification,)},
-        "places": {"fields": (Place.building,)},
+        "places": {"fields": (Place.room, Place.building)},
         "owner": {"fields": (Owner.name,)},
         "comments": {"fields": (Comment.comment_txt,)},
     }
