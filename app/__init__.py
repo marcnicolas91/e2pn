@@ -85,7 +85,7 @@ def create_app(config_name) -> Flask:
     admin.name = "E2PN Materials - " + app.config["VERSION"]
     admin.init_app(app, index_view=MaterialsAdminIndexView(), url="/")
     # Add administrative views to Flask-Admin
-    admin.add_view(MaterialModelView(Material, db.session))
+    admin.add_view(MaterialModelView(Material, db.session, name="Matériel"))
     admin.add_view(BrandModelView(Brand, db.session, category="Others"))
     admin.add_view(
         TypeViewModelView(TypeLOV, db.session, category="Others", name="Type")

@@ -370,7 +370,6 @@ class MaterialsAdminIndexView(AdminIndexView):
 
 
 class MaterialModelView(ModelView):
-
     column_display_pk = False
     can_view_details = True
     details_template = "admin/material_details.html"
@@ -400,7 +399,19 @@ class MaterialModelView(ModelView):
         ("comments", "comments.comment_txt"),
     ]
 
-    column_labels = {"qrcode_path": "QRCode"}
+    column_labels = {
+        "reference": "Reference",
+        "brand": "Marque",
+        "types": "Type",
+        "model": "Modèle",
+        "status": "Status",
+        "places": "Lieux",
+        "owner": "Propriétaire",
+        "inventory_date": "Date d'inventaire",
+        "serial_id": "Numéro de série",
+        "comments": "Commentaires",
+        "qrcode_path": "QRCode",
+    }
 
     column_hide_backrefs = False
 
