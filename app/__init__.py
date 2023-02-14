@@ -83,22 +83,26 @@ def create_app(config_name) -> Flask:
     )
 
     admin.name = "E2PN Materials - " + app.config["VERSION"]
-    admin.init_app(app, index_view=MaterialsAdminIndexView(), url="/")
+    admin.init_app(app, index_view=MaterialsAdminIndexView(name="Accueil"), url="/")
     # Add administrative views to Flask-Admin
     admin.add_view(MaterialModelView(Material, db.session, name="Matériel"))
-    admin.add_view(BrandModelView(Brand, db.session, category="Others"))
+    admin.add_view(BrandModelView(Brand, db.session, name="Marque", category="Autres"))
     admin.add_view(
-        TypeViewModelView(TypeLOV, db.session, category="Others", name="Type")
+        TypeViewModelView(TypeLOV, db.session, category="Autres", name="Type")
     )
-    admin.add_view(PlaceModelView(Place, db.session, category="Others"))
-    admin.add_view(OwnerModelView(Owner, db.session, category="Others"))
-    admin.add_view(UserModelView(User, db.session, category="Others"))
-    admin.add_view(CommentsModelView(Comment, db.session))
+    admin.add_view(PlaceModelView(Place, db.session, name="Lieux", category="Autres"))
+    admin.add_view(
+        OwnerModelView(Owner, db.session, name="Propriétaire", category="Autres")
+    )
+    admin.add_view(
+        UserModelView(User, db.session, name="Utilisateurs", category="Autres")
+    )
+    admin.add_view(CommentsModelView(Comment, db.session, name="Commentaires"))
     admin.add_link(
         MenuLink(
-            name="E2PN Platform",
+            name="Plateforme E2PN",
             url="https://www.ijclab.in2p3.fr/enseignement/plateforme-e2pn/",
-            category="Links",
+            category="Liens",
             target="_blank",
         )
     )
@@ -106,7 +110,7 @@ def create_app(config_name) -> Flask:
         MenuLink(
             name="Documentation",
             url="https://web-ijclab.pages.in2p3.fr/e2pn",
-            category="Links",
+            category="Liens",
             target="_blank",
         )
     )
