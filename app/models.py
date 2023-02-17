@@ -615,6 +615,10 @@ class PlaceModelView(ModelView):
 
     can_export = True  # enable model exporting
     column_searchable_list = ["room"]
+    column_labels = {
+        "building": "Bâtiment",
+        "room": "Salle",
+    }
 
     def is_accessible(self):
         return (
@@ -634,6 +638,8 @@ class BrandModelView(ModelView):
 
     can_export = True  # enable model exporting
     column_searchable_list = ["name"]
+
+    column_labels = {"name": "Marque"}
 
     def is_accessible(self):
         return (
@@ -672,6 +678,7 @@ class OwnerModelView(ModelView):
 
     can_export = True  # enable model exporting
     column_searchable_list = ["name"]
+    column_labels = {"name": "Nom"}
 
     def is_accessible(self):
         return (
@@ -739,6 +746,14 @@ class CommentsModelView(ModelView):
         "status",
         "added_on",
     ]
+
+    column_labels = {
+        "Material": "Materiel",
+        "comment_txt": "Commentaires",
+        "ens_name": "Nom de l'enseignant",
+        "ens_mail": "Mail de l'enseignant",
+        "added_on": "Ajouté le",
+    }
 
     def _format_date_added_on(self, context, model, name):
         if model.added_on:
