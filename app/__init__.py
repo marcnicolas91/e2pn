@@ -85,19 +85,37 @@ def create_app(config_name) -> Flask:
     admin.name = "E2PN Materials - " + app.config["VERSION"]
     admin.init_app(app, index_view=MaterialsAdminIndexView(name="Accueil"), url="/")
     # Add administrative views to Flask-Admin
-    admin.add_view(MaterialModelView(Material, db.session, name="Matériel"))
-    admin.add_view(BrandModelView(Brand, db.session, name="Marque", category="Autres"))
+    admin.add_view(
+        MaterialModelView(Material, db.session, name="Matériel", url="/materiel")
+    )
+    admin.add_view(
+        BrandModelView(
+            Brand, db.session, name="Marque", category="Autres", url="marques"
+        )
+    )
     admin.add_view(
         TypeViewModelView(TypeLOV, db.session, category="Autres", name="Type")
     )
-    admin.add_view(PlaceModelView(Place, db.session, name="Lieux", category="Autres"))
     admin.add_view(
-        OwnerModelView(Owner, db.session, name="Propriétaire", category="Autres")
+        PlaceModelView(Place, db.session, name="Lieux", category="Autres", url="lieu")
     )
     admin.add_view(
-        UserModelView(User, db.session, name="Utilisateurs", category="Autres")
+        OwnerModelView(
+            Owner,
+            db.session,
+            name="Propriétaire",
+            category="Autres",
+            url="proprietaires",
+        )
     )
-    admin.add_view(CommentsModelView(Comment, db.session, name="Commentaires"))
+    admin.add_view(
+        UserModelView(
+            User, db.session, name="Utilisateurs", category="Autres", url="utilisateurs"
+        )
+    )
+    admin.add_view(
+        CommentsModelView(Comment, db.session, name="Commentaires", url="commentaires")
+    )
     admin.add_link(
         MenuLink(
             name="Plateforme E2PN",
