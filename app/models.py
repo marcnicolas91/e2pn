@@ -370,7 +370,6 @@ class MaterialsAdminIndexView(AdminIndexView):
 
 
 class MaterialModelView(ModelView):
-
     column_display_pk = False
     can_view_details = True
     details_template = "admin/material_details.html"
@@ -400,7 +399,19 @@ class MaterialModelView(ModelView):
         ("comments", "comments.comment_txt"),
     ]
 
-    column_labels = {"qrcode_path": "QRCode"}
+    column_labels = {
+        "reference": "Référence",
+        "brand": "Marque",
+        "types": "Type",
+        "model": "Modèle",
+        "status": "Status",
+        "places": "Lieux",
+        "owner": "Propriétaire",
+        "inventory_date": "Date d'inventaire",
+        "serial_id": "Numéro de série",
+        "comments": "Commentaires",
+        "qrcode_path": "QRCode",
+    }
 
     column_hide_backrefs = False
 
@@ -604,6 +615,10 @@ class PlaceModelView(ModelView):
 
     can_export = True  # enable model exporting
     column_searchable_list = ["room"]
+    column_labels = {
+        "building": "Bâtiment",
+        "room": "Salle",
+    }
 
     def is_accessible(self):
         return (
@@ -623,6 +638,8 @@ class BrandModelView(ModelView):
 
     can_export = True  # enable model exporting
     column_searchable_list = ["name"]
+
+    column_labels = {"name": "Marque"}
 
     def is_accessible(self):
         return (
@@ -661,6 +678,7 @@ class OwnerModelView(ModelView):
 
     can_export = True  # enable model exporting
     column_searchable_list = ["name"]
+    column_labels = {"name": "Nom"}
 
     def is_accessible(self):
         return (
@@ -675,6 +693,11 @@ class UserModelView(ModelView):
     """Customized User View"""
 
     column_list = ["username", "email", "roles"]
+    column_labels = {
+        "username": "Nom",
+        "email": "Mail",
+        "roles": "Rôle",
+    }
 
     def is_accessible(self):
         return (
@@ -708,6 +731,9 @@ class TypeViewModelView(ModelView):
     can_export = False
     column_searchable_list = ["specification"]
     column_exclude_list = ["name", "subtype_of"]
+    column_labels = {
+        "specification": "Spécification",
+    }
 
     def is_accessible(self):
         return (
@@ -728,6 +754,14 @@ class CommentsModelView(ModelView):
         "status",
         "added_on",
     ]
+
+    column_labels = {
+        "material": "Matériel",
+        "comment_txt": "Commentaires",
+        "ens_name": "Nom de l'enseignant",
+        "ens_mail": "Mail de l'enseignant",
+        "added_on": "Ajouté le",
+    }
 
     def _format_date_added_on(self, context, model, name):
         if model.added_on:
