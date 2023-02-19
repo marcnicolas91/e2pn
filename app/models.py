@@ -400,7 +400,7 @@ class MaterialModelView(ModelView):
     ]
 
     column_labels = {
-        "reference": "Reference",
+        "reference": "Référence",
         "brand": "Marque",
         "types": "Type",
         "model": "Modèle",
@@ -693,6 +693,11 @@ class UserModelView(ModelView):
     """Customized User View"""
 
     column_list = ["username", "email", "roles"]
+    column_labels = {
+        "username": "Nom",
+        "email": "Mail",
+        "roles": "Rôle",
+    }
 
     def is_accessible(self):
         return (
@@ -726,6 +731,9 @@ class TypeViewModelView(ModelView):
     can_export = False
     column_searchable_list = ["specification"]
     column_exclude_list = ["name", "subtype_of"]
+    column_labels = {
+        "specification": "Spécification",
+    }
 
     def is_accessible(self):
         return (
@@ -748,7 +756,7 @@ class CommentsModelView(ModelView):
     ]
 
     column_labels = {
-        "Material": "Materiel",
+        "material": "Matériel",
         "comment_txt": "Commentaires",
         "ens_name": "Nom de l'enseignant",
         "ens_mail": "Mail de l'enseignant",
