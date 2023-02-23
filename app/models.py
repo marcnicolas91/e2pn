@@ -442,7 +442,17 @@ class MaterialModelView(ModelView):
     }
 
     column_details_list = form_columns
-    column_searchable_list = ["reference", "status", "comment", "serial_id"]
+    column_searchable_list = [
+        "reference",
+        "brand.name",
+        "types.specification",
+        "model",
+        "status",
+        "places.room",
+        "owner.name",
+        "serial_id",
+        "comments.comment_txt",
+    ]
 
     column_filters = (
         FilterStatusNotDefaillant(
