@@ -23,7 +23,7 @@
       <th>Status</th>
     </tr>
   </thead>
-  {% for c, name in details_columns %} {% if name == "Comments" %} {% set
+  {% for c, name in details_columns %} {% if c == "comments" %} {% set
   all_comments = model.id|get_comments_from_ref %} {% for comment in
   all_comments %}
   <tbody>
