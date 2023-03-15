@@ -42,6 +42,16 @@ class Config:
 
     URL_SERVER = "http://e2pn.ijclab.in2p3.fr/"
 
+    SECURITY_TRACKABLE = False
+    SECURITY_TWO_FACTOR = False
+    SECURITY_CONFIRMABLE = False
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    REMEMBER_COOKIE_SAMESITE = "strict"
+    SESSION_COOKIE_SAMESITE = "strict"
+    SQLALCHEMY_ENGINE_OPTIONS = {
+        "pool_pre_ping": True,
+    }
+
     @staticmethod
     def init_app(app):  # noqa: D102
         pass

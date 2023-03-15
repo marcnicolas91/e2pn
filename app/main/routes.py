@@ -6,6 +6,7 @@ The routes are the different URLs that the application implements.
 
 from flask import redirect, url_for, request
 from flask_login import current_user, login_required
+from flask_security import auth_required
 
 from app import db
 from app.main import main_bp
@@ -13,11 +14,12 @@ from app.models import Material, Comment
 
 
 @main_bp.route("/")
-@main_bp.route("/index")
+@auth_required("")
 def index():
     """Manage the default URLs."""
+    print("BBBBBB : ", current_user.is_authenticated)
     if not current_user.is_authenticated:
-        return redirect(url_for("auth.login"))
+        return redirect(url_for("security.login"))
     else:
         return redirect("/admin")
 
@@ -68,3 +70,10 @@ def suppress_comments():
         Comment.query.filter_by(id=id).delete()
         db.session.commit()
     return redirect("/")
+
+
+@main_bp.route("/test")
+@auth_required("basic")
+def test():
+    print(current_user.username)
+    return redirect("/material/details/?id=" + str(1))

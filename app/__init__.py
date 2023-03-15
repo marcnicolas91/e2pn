@@ -46,10 +46,11 @@ def create_app(config_name) -> Flask:
 
     app.config.from_object(config[config_name])
     config[config_name].init_app(app)
+
     app.config["SECURITY_PASSWORD_SALT"] = "AZERTYSDFRT"
     app.config["SECURITY_LOGIN_USER_TEMPLATE"] = "auth/login.html"
 
-    app.config["SECURITY_USER_IDENTITY_ATTRIBUTES"] = ("username", "email")
+    # app.config["SECURITY_USER_IDENTITY_ATTRIBUTES"] = ("username", "email")
     app.config["SECURITY_USERNAME_ENABLE"] = True
 
     if not app.config["SQLALCHEMY_DATABASE_URI"]:
