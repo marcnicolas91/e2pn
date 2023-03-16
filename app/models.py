@@ -10,9 +10,10 @@ from flask_admin import AdminIndexView, expose, BaseView
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import current_user
-from flask_security import UserMixin, RoleMixin
 
-# from flask_security.models import fsqla_v2 as fsqla
+# from flask_security import UserMixin, RoleMixin
+
+from flask_security.models import fsqla_v2 as fsqla
 from jinja2.utils import markupsafe
 
 from app import db
@@ -61,7 +62,7 @@ def create_one_qrcode(_id):
 
 
 # Define models for the users and user roles
-class Role(RoleMixin, db.Model):
+class Role(fsqla.FsRoleMixin, db.Model):
     __tablename__ = "Role"
     id = db.Column(db.Integer(), primary_key=True)
     name = db.Column(db.String(80), unique=True)
@@ -72,7 +73,7 @@ class Role(RoleMixin, db.Model):
         return self.name
 
 
-class User(UserMixin, db.Model):
+class User(fsqla.FsUserMixin, db.Model):
     """Define a User with its password management.
 
     The mixin class 'UserMixin' is provided by Flask-Login; it gives some
