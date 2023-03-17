@@ -17,11 +17,10 @@ from app.models import Material, Comment
 @auth_required("")
 def index():
     """Manage the default URLs."""
-    print("BBBBBB : ", current_user.is_authenticated)
     if not current_user.is_authenticated:
         return redirect(url_for("security.login"))
     else:
-        return redirect("/admin")
+        return redirect("/")
 
 
 @main_bp.route("/material/move/", methods=["GET", "POST"])
@@ -70,10 +69,3 @@ def suppress_comments():
         Comment.query.filter_by(id=id).delete()
         db.session.commit()
     return redirect("/")
-
-
-@main_bp.route("/test")
-@auth_required("basic")
-def test():
-    print(current_user.username)
-    return redirect("/material/details/?id=" + str(1))

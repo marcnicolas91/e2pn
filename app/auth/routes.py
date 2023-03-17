@@ -43,4 +43,4 @@ def login():
 def logout():
     """Manage the log out function."""
     logout_user()
-    return redirect(url_for("auth.login"))
+    return redirect("/")

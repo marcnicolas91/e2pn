@@ -11,9 +11,7 @@ from flask_admin.contrib.sqla import ModelView
 from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import current_user
 
-# from flask_security import UserMixin, RoleMixin
-
-from flask_security.models import fsqla_v2 as fsqla
+from flask_security.models import fsqla
 from jinja2.utils import markupsafe
 
 from app import db
@@ -371,7 +369,7 @@ class MaterialsAdminIndexView(AdminIndexView):
         return current_user.is_authenticated
 
     def inaccessible_callback(self, name, **kwargs):
-        return redirect(url_for("security.index"))
+        return redirect(url_for("main.index"))
 
 
 class MaterialModelView(ModelView):
