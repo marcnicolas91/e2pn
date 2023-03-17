@@ -46,8 +46,16 @@ def create_app(config_name) -> Flask:
 
     app.config.from_object(config[config_name])
     config[config_name].init_app(app)
+
     app.config["SECURITY_PASSWORD_SALT"] = "AZERTYSDFRT"
     app.config["SECURITY_LOGIN_USER_TEMPLATE"] = "auth/login.html"
+    # Configuration pour ne pas ajouter des champs dans le User model qui ne nous servent pas
+    app.config["SECURITY_CONFIRMABLE"] = False
+    app.config["SECURITY_TRACKABLE"] = False
+    app.config["SECURITY_TWO_FACTOR"] = False
+    app.config["SECURITY_UNIFIED_SIGNIN"] = False
+    app.config["SECURITY_WEBAUTHN"] = False
+    app.config["SECURITY_USERNAME_ENABLE"] = True
 
     if not app.config["SQLALCHEMY_DATABASE_URI"]:
         raise ValueError("No SQLALCHEMY_DATABASE_URI set.")

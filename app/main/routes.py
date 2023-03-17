@@ -13,11 +13,10 @@ from app.models import Material, Comment
 
 
 @main_bp.route("/")
-@main_bp.route("/index")
 def index():
     """Manage the default URLs."""
     if not current_user.is_authenticated:
-        return redirect(url_for("auth.login"))
+        return redirect(url_for("security.login"))
     else:
         return redirect("/admin")
 

@@ -10,7 +10,8 @@ from flask_admin import AdminIndexView, expose, BaseView
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import current_user
-from flask_security import UserMixin, RoleMixin
+
+from flask_security.models import fsqla
 from jinja2.utils import markupsafe
 
 from app import db
@@ -59,17 +60,18 @@ def create_one_qrcode(_id):
 
 
 # Define models for the users and user roles
-class Role(RoleMixin, db.Model):
+class Role(fsqla.FsRoleMixin, db.Model):
     __tablename__ = "Role"
     id = db.Column(db.Integer(), primary_key=True)
     name = db.Column(db.String(80), unique=True)
     description = db.Column(db.String(255))
+    permissions = db.Column(db.UnicodeText)
 
     def __str__(self):
         return self.name
 
 
-class User(UserMixin, db.Model):
+class User(fsqla.FsUserMixin, db.Model):
     """Define a User with its password management.
 
     The mixin class 'UserMixin' is provided by Flask-Login; it gives some
@@ -85,6 +87,7 @@ class User(UserMixin, db.Model):
     active = db.Column(db.Boolean())
     last_login = db.Column(db.DateTime)
     previous_login = db.Column(db.DateTime)
+    fs_uniquifier = db.Column(db.String(255))
 
     roles = db.relationship(
         "Role", secondary="roles_users", backref=db.backref("users", lazy="dynamic")
@@ -504,9 +507,6 @@ class MaterialModelView(ModelView):
             form.qrcode_path.render_kw = {"disabled": "disabled"}
 
     def _handle_view(self, name, *args, **kwargs):
-        if not current_user.is_authenticated:
-            return redirect(url_for("security.login", next=request.url))
-
         if current_user.has_role("superadmin"):
             self.can_export = True
             self.can_create = True
