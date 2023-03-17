@@ -22,7 +22,7 @@ class Config:
 
     SECRET_KEY = os.environ.get("SECRET_KEY") or "e2pn-secret-key"
 
-    VERSION = "0.9"
+    VERSION = "1.0"
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
