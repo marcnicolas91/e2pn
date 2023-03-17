@@ -38,3 +38,9 @@ WHERE user.username = "ens";
 UPDATE user
 SET fs_uniquifier = "37b45fa7a91b4506948a54527d2c214"
 WHERE user.username = "admin";
+
+
+ALTER TABLE Role
+	 ADD COLUMN permissions VARCHAR;
+ALTER TABLE Role
+	 ADD COLUMN update_datetime DATETIME;
