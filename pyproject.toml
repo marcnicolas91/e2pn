@@ -23,6 +23,7 @@ PyQRCode = "^1.2.1"
 pypng = "^0.20220715.0"
 bcrypt = "^4.0.1"
 Flask-Security-Too = "^5.1.2"
+bleach = "^6.0.0"
 
 [tool.poetry.dev-dependencies]
 pylint = "^2.14.5"
