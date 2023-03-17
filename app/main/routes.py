@@ -6,7 +6,6 @@ The routes are the different URLs that the application implements.
 
 from flask import redirect, url_for, request
 from flask_login import current_user, login_required
-from flask_security import auth_required
 
 from app import db
 from app.main import main_bp
@@ -14,13 +13,12 @@ from app.models import Material, Comment
 
 
 @main_bp.route("/")
-@auth_required("")
 def index():
     """Manage the default URLs."""
     if not current_user.is_authenticated:
         return redirect(url_for("security.login"))
     else:
-        return redirect("/")
+        return redirect("/admin")
 
 
 @main_bp.route("/material/move/", methods=["GET", "POST"])
