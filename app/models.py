@@ -773,6 +773,19 @@ class CommentsModelView(ModelView):
         "added_on": "Ajouté le",
     }
 
+    form_columns = (
+        "material",
+        "comment_txt",
+        "ens_name",
+        "ens_mail",
+        "status",
+        "added_on",
+    )
+
+    form_args = {
+        "material": {"validators": [validators.InputRequired()]},
+    }
+
     def _format_date_added_on(self, context, model, name):
         if model.added_on:
             return model.added_on.strftime("%d/%m/%Y %H:%M")
