@@ -1,40 +1,49 @@
-{% extends 'bootstrap/base.html' %} {% block head %}
-<link
-  rel="shortcut icon"
-  type="image/x-icon"
-  href="/static/image/favicon.ico"
-/>
-{{ super() }} {% endblock %} {% block title %} {% if title %}{{ title }} -
-Material{% else %}E2PN Material Db{% endif %} {% endblock %} {% block navbar %}
-{{ super() }}
-<nav class="navbar navbar-default">
-  <div class="container">
-    <div class="navbar-header">
-      <div class="navbar-text btn-group pull-left">
-        <img height="32px" width="32px" src="/static/image/e2pn_logo.png" />
+{% extends 'bootstrap/base.html' %}
+{% block head %}
+  <link
+    rel="shortcut icon"
+    type="image/x-icon"
+    href="/static/image/favicon.ico"
+  />
+  {{ super() }}
+{% endblock %}
+
+{% block title %}
+  {% if title %}{{ title }} - Material{% else %}E2PN Material Db{% endif %}
+{% endblock %}
+
+{% block navbar %}
+  {{ super() }}
+  <nav class="navbar navbar-default">
+    <div class="container">
+      <div class="navbar-header">
+        <div class="navbar-text btn-group pull-left">
+          <img height="32px" width="32px" src="/static/image/e2pn_logo.png" />
+        </div>
+        <a class="navbar-brand" href="{{ url_for('admin.index') }}"
+          >E2PN Materials - {{ config.VERSION }}</a
+        >
       </div>
-      <a class="navbar-brand" href="{{ url_for('admin.index') }}"
-        >E2PN Materials - {{ config.VERSION }}</a
-      >
+      <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+        <ul class="nav navbar-nav navbar-right">
+          {% if current_user.is_anonymous %}
+          <li><a href="{{ url_for('security.login') }}">Login</a></li>
+          {% else %}
+          <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
+          <li><p style="margin-top: revert">{{ current_user.username }}</p></li>
+          {% endif %}
+        </ul>
+      </div>
     </div>
-    <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
-      <ul class="nav navbar-nav navbar-right">
-        {% if current_user.is_anonymous %}
-        <li><a href="{{ url_for('security.login') }}">Login</a></li>
-        {% else %}
-        <li><a href="{{ url_for('auth.logout') }}">Logout</a></li>
-        <li><p style="margin-top: revert">{{ current_user.username }}</p></li>
-        {% endif %}
-      </ul>
-    </div>
+  </nav>
+{% endblock %}
+
+{% block content %}
+  <div class="container">
+    {% with messages = get_flashed_messages() %} {% if messages %} {% for message
+    in messages %}
+    <div class="alert alert-info" role="alert">{{ message }}</div>
+    {% endfor %} {% endif %} {% endwith %} {# application content needs to be
+    provided in the app_content block #} {% block app_content %}{% endblock %}
   </div>
-</nav>
-{% endblock %} {% block content %}
-<div class="container">
-  {% with messages = get_flashed_messages() %} {% if messages %} {% for message
-  in messages %}
-  <div class="alert alert-info" role="alert">{{ message }}</div>
-  {% endfor %} {% endif %} {% endwith %} {# application content needs to be
-  provided in the app_content block #} {% block app_content %}{% endblock %}
-</div>
 {% endblock %}
