@@ -591,7 +591,7 @@ class MaterialModelView(ModelView):
     )
     def action_move(self, ids):
         _places = db.session.query(Place).all()
-        return self.render("admin/move_material.html", places=_places, ids=ids)
+        return self.render("admin/material_move.html", places=_places, ids=ids)
 
     @action("generate_qrcode", "Generate Qrcode")
     def action_generate_qrcode(self, ids):
