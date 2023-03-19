@@ -98,6 +98,9 @@ def create_app(config_name) -> Flask:
         MaterialModelView(Material, db.session, name="Matériel")
     )
     admin.add_view(
+        CommentsModelView(Comment, db.session, name="Commentaires")
+    )
+    admin.add_view(
         BrandModelView(Brand, db.session, name="Marque", category="Autres")
     )
     admin.add_view(
@@ -111,9 +114,6 @@ def create_app(config_name) -> Flask:
     )
     admin.add_view(
         UserModelView(User, db.session, name="Utilisateurs", category="Autres")
-    )
-    admin.add_view(
-        CommentsModelView(Comment, db.session, name="Commentaires")
     )
     admin.add_view(
         GetComments("GetComments", url="/get_new_comments")
