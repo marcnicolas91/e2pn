@@ -29,8 +29,7 @@ login.login_view = "auth.login"
 bootstrap = Bootstrap()  # pylint: disable=invalid-name
 mail = Mail()  # pylint: disable=invalid-name
 
-# Create admin with custom base template
-admin = Admin(base_template="my_master.html", template_mode="bootstrap3")
+admin = Admin(base_template="e2pn_layout.html", template_mode="bootstrap3")
 
 
 def create_app(config_name) -> Flask:
