@@ -29,6 +29,7 @@ login.login_view = "auth.login"
 bootstrap = Bootstrap()  # pylint: disable=invalid-name
 mail = Mail()  # pylint: disable=invalid-name
 
+# Create admin with custom base template
 admin = Admin(base_template="my_master.html", template_mode="bootstrap3")
 
 
@@ -82,7 +83,7 @@ def create_app(config_name) -> Flask:
         Place,
         PlaceModelView,
         User,
-        UserModelView,
+        UserAdmin,
         Owner,
         OwnerModelView,
         Comment,
@@ -113,7 +114,7 @@ def create_app(config_name) -> Flask:
         OwnerModelView(Owner, db.session, name="Propriétaire", category="Autres")
     )
     admin.add_view(
-        UserModelView(User, db.session, name="Utilisateurs", category="Autres")
+        UserAdmin(User, db.session, name="Utilisateurs", category="Autres")
     )
     admin.add_view(
         GetComments("GetComments", url="/get_new_comments")

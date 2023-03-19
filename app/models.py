@@ -338,7 +338,6 @@ class Material(db.Model):
     qrcode_path = db.Column(db.String(250), unique=True)
 
     comments = db.relationship(Comment, backref="material")
-
     comment = db.Column(db.String(100), nullable=True)
 
     def __str__(self):
@@ -699,15 +698,25 @@ class OwnerModelView(ModelView):
         )
 
 
-class UserModelView(ModelView):
-    """Customized User View"""
+# Customized admin interface
+class CustomView(ModelView):
+    """Customized admin User views"""
+    create_template = 'admin/user_create.html'
+    edit_template = 'admin/user_edit.html'
 
-    column_list = ["username", "email", "roles"]
     column_labels = {
         "username": "Nom",
         "email": "Mail",
         "roles": "Rôle",
     }
+    column_searchable_list = ("username",)
+    column_filters = ("username", "email", "roles")
+    column_list = ["username", "email", "roles"]
+
+    form_columns = ("username", "email", "roles", "password")
+
+
+class UserAdmin(CustomView):
 
     def is_accessible(self):
         return (
@@ -718,7 +727,6 @@ class UserModelView(ModelView):
         )
 
     def _handle_view(self, name, **kwargs):
-
         if current_user.has_role("superadmin"):
             self.can_export = True
             self.can_create = True
@@ -813,14 +821,12 @@ class CommentsModelView(ModelView):
         form.status.render_kw = {"disabled": "disabled"}
         form.added_on.data = datetime.now()
         form.added_on.render_kw = {"disabled": "disabled"}
-
         return form
 
     def is_visible(self):
         return current_user.has_role("superadmin") or current_user.has_role("admin")
 
     def _handle_view(self, name, **kwargs):
-
         if current_user.has_role("superadmin"):
             self.can_export = True
             self.can_create = True
