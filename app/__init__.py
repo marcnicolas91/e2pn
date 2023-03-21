@@ -105,7 +105,7 @@ def create_app(config_name) -> Flask:
         BrandModelView(Brand, db.session, name="Marque", category="Autres")
     )
     admin.add_view(
-        TypeViewModelView(TypeLOV, db.session, category="Autres", name="Type")
+        TypeViewModelView(TypeLOV, db.session, name="Type", category="Autres")
     )
     admin.add_view(
         PlaceModelView(Place, db.session, name="Lieux", category="Autres")
