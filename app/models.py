@@ -2,23 +2,23 @@
 """Material Database Model."""
 
 from datetime import datetime
-from wtforms import validators
 import os
+import pyqrcode
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import A4
+
 from config import Config
 from flask import current_app, redirect, url_for, request, send_file
 from flask_admin import AdminIndexView, expose, BaseView
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import current_user
-
 from flask_security.models import fsqla
 from flask_security import hash_password
 from jinja2.utils import markupsafe
+from wtforms import validators
 
 from app import db
-import pyqrcode
-from reportlab.pdfgen import canvas
-from reportlab.lib.pagesizes import A4
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 assets_filepath = os.path.join(basedir, "assets/")
