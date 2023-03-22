@@ -62,8 +62,8 @@ def create_one_qrcode(_id):
 
 
 # Define models for the users and user roles
-class Role(fsqla.FsRoleMixin, db.Model):
-    __tablename__ = "Role"
+class RoleModel(fsqla.FsRoleMixin, db.Model):
+    __tablename__ = "role"
     id = db.Column(db.Integer(), primary_key=True)
     name = db.Column(db.String(80), unique=True)
     description = db.Column(db.String(255))
@@ -73,17 +73,17 @@ class Role(fsqla.FsRoleMixin, db.Model):
         return self.name
 
 
-class User(fsqla.FsUserMixin, db.Model):
+class UserModel(fsqla.FsUserMixin, db.Model):
     """Define a User with its password management.
 
     The mixin class 'FsUserMixin' is provided by Flask-Security-Too; it gives
     some generic implementations that are appropriate for our user model class.
     """
 
-    __tablename__: str = "User"
+    __tablename__: str = "user"
 
     roles = db.relationship(
-        "Role", secondary="roles_users", backref=db.backref("users", lazy="dynamic")
+        "RoleModel", secondary="roles_users", backref=db.backref("user", lazy="dynamic")
     )
 
     def __repr__(self):  # noqa: D105
@@ -96,8 +96,8 @@ class User(fsqla.FsUserMixin, db.Model):
 class RolesUsers(db.Model):
     __tablename__ = "roles_users"
     id = db.Column(db.Integer(), primary_key=True)
-    user_id = db.Column("user_id", db.Integer(), db.ForeignKey(User.id))
-    role_id = db.Column("role_id", db.Integer(), db.ForeignKey(Role.id))
+    user_id = db.Column("user_id", db.Integer(), db.ForeignKey("user.id"))
+    role_id = db.Column("role_id", db.Integer(), db.ForeignKey("role.id"))
 
 
 class Owner(db.Model):
@@ -736,7 +736,7 @@ class UserAdmin(CustomUserView):
             self.can_edit = False
 
     def on_model_change(self, form, model, is_created):
-        _user = User.query.filter_by(username=form.username.data).first()
+        _user = UserModel.query.filter_by(username=form.username.data).first()
         if _user.fs_uniquifier is None:
             _user.fs_uniquifier = uuid.uuid4().hex
         _user.password = hash_password(form.password.data)
