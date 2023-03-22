@@ -12,6 +12,7 @@ from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import current_user
 
 from flask_security.models import fsqla
+from flask_security import hash_password
 from jinja2.utils import markupsafe
 
 from app import db
@@ -74,24 +75,24 @@ class Role(fsqla.FsRoleMixin, db.Model):
 class User(fsqla.FsUserMixin, db.Model):
     """Define a User with its password management.
 
-    The mixin class 'UserMixin' is provided by Flask-Login; it gives some
-    generic implementations that are appropriate for most user model classes.
+    The mixin class 'FsUserMixin' is provided by Flask-Security-Too; it gives
+    some generic implementations that are appropriate for our user model class.
     """
 
     __tablename__: str = "User"
-
-    id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(64), index=True, unique=True)
-    email = db.Column(db.String(120), index=True, unique=True)
-    password = db.Column(db.String(255))
-    active = db.Column(db.Boolean())
-    last_login = db.Column(db.DateTime)
-    previous_login = db.Column(db.DateTime)
-    fs_uniquifier = db.Column(db.String(255))
+    # password_hash = db.Column(db.String(128))
 
     roles = db.relationship(
         "Role", secondary="roles_users", backref=db.backref("users", lazy="dynamic")
     )
+
+    # @property
+    # def password(self):
+    #     raise AttributError('Password not readable')
+    #
+    # @password.setter
+    # def password(self, password):
+    #     self.password_hash = hash_password(password)
 
     def __repr__(self):  # noqa: D105
         return f"<User {self.username}>"
@@ -699,7 +700,7 @@ class OwnerModelView(ModelView):
 
 
 # Customized admin interface
-class CustomView(ModelView):
+class CustomUserView(ModelView):
     """Customized admin User views"""
     create_template = 'admin/user_create.html'
     edit_template = 'admin/user_edit.html'
@@ -709,14 +710,18 @@ class CustomView(ModelView):
         "email": "Mail",
         "roles": "Rôle",
     }
+    column_list = ["username", "email", "roles"]
     column_searchable_list = ("username",)
     column_filters = ("username", "email", "roles")
-    column_list = ["username", "email", "roles"]
 
     form_columns = ("username", "email", "roles", "password")
 
+    form_args = {
+        "username": {"validators": [validators.InputRequired()]},
+    }
 
-class UserAdmin(CustomView):
+
+class UserAdmin(CustomUserView):
 
     def is_accessible(self):
         return (
@@ -737,6 +742,10 @@ class UserAdmin(CustomView):
             self.can_create = False
             self.can_delete = False
             self.can_edit = False
+
+    def on_model_change(self, form, model, is_created):
+        form.password.data = hash_password(form.password.data)
+        print(f"Password: {form.password.data}")
 
 
 class TypeViewModelView(ModelView):
