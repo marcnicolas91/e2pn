@@ -80,19 +80,10 @@ class User(fsqla.FsUserMixin, db.Model):
     """
 
     __tablename__: str = "User"
-    # password_hash = db.Column(db.String(128))
 
     roles = db.relationship(
         "Role", secondary="roles_users", backref=db.backref("users", lazy="dynamic")
     )
-
-    # @property
-    # def password(self):
-    #     raise AttributError('Password not readable')
-    #
-    # @password.setter
-    # def password(self, password):
-    #     self.password_hash = hash_password(password)
 
     def __repr__(self):  # noqa: D105
         return f"<User {self.username}>"
