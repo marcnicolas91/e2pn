@@ -6,6 +6,7 @@ import os
 import pyqrcode
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
+import uuid
 
 from config import Config
 from flask import current_app, redirect, url_for, request, send_file
@@ -735,8 +736,12 @@ class UserAdmin(CustomUserView):
             self.can_edit = False
 
     def on_model_change(self, form, model, is_created):
-        form.password.data = hash_password(form.password.data)
-        print(f"Password: {form.password.data}")
+        _user = User.query.filter_by(username=form.username.data).first()
+        if _user.fs_uniquifier is None:
+            _user.fs_uniquifier = uuid.uuid4().hex
+        _user.password = hash_password(form.password.data)
+        _user.active = True
+        return super().on_model_change(form, model, is_created)
 
 
 class TypeViewModelView(ModelView):
