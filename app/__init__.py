@@ -69,7 +69,7 @@ def create_app(config_name) -> Flask:
     bootstrap.init_app(app)
     mail.init_app(app)
 
-    # customized admin views
+    # Customized admin views
     # pylint: disable=import-outside-toplevel
     from app.models import MaterialsAdminIndexView
     from app.models import (
@@ -92,25 +92,34 @@ def create_app(config_name) -> Flask:
 
     admin.name = "E2PN Materials - " + app.config["VERSION"]
     admin.init_app(app, index_view=MaterialsAdminIndexView(name="Accueil"), url="/")
+
     # Add administrative views to Flask-Admin
-    admin.add_view(MaterialModelView(Material, db.session, name="Matériel"))
-    admin.add_view(BrandModelView(Brand, db.session, name="Marque", category="Autres"))
+    admin.add_view(
+        MaterialModelView(Material, db.session, name="Matériel")
+    )
+    admin.add_view(
+        CommentsModelView(Comment, db.session, name="Commentaires")
+    )
+    admin.add_view(
+        BrandModelView(Brand, db.session, name="Marque", category="Autres")
+    )
     admin.add_view(
         TypeViewModelView(TypeLOV, db.session, category="Autres", name="Type")
     )
-    admin.add_view(PlaceModelView(Place, db.session, name="Lieux", category="Autres"))
     admin.add_view(
-        OwnerModelView(
-            Owner,
-            db.session,
-            name="Propriétaire",
-            category="Autres",
-        )
+        PlaceModelView(Place, db.session, name="Lieux", category="Autres")
+    )
+    admin.add_view(
+        OwnerModelView(Owner, db.session, name="Propriétaire", category="Autres")
     )
     admin.add_view(
         UserModelView(User, db.session, name="Utilisateurs", category="Autres")
     )
-    admin.add_view(CommentsModelView(Comment, db.session, name="Commentaires"))
+    admin.add_view(
+        GetComments("GetComments", url="/get_new_comments")
+    )
+
+    # Add administrative links Menus to Flask-Admin
     admin.add_link(
         MenuLink(
             name="Plateforme E2PN",
@@ -127,7 +136,6 @@ def create_app(config_name) -> Flask:
             target="_blank",
         )
     )
-    admin.add_view(GetComments("GetComments", url="/get_new_comments"))
 
     # Register Blueprints
     # pylint: disable=import-outside-toplevel
