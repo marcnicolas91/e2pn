@@ -834,8 +834,6 @@ class CommentsModelView(ModelView):
     def is_visible(self):
         return current_user.has_role("superadmin") or current_user.has_role("admin")
 
-    # def _handle_view(self, name, **kwargs):
-
 
 class GetComments(BaseView):
     def is_visible(self):
