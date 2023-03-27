@@ -29,6 +29,7 @@ login.login_view = "auth.login"
 bootstrap = Bootstrap()  # pylint: disable=invalid-name
 mail = Mail()  # pylint: disable=invalid-name
 
+# Create admin with custom base template
 admin = Admin(base_template="my_master.html", template_mode="bootstrap3")
 
 
@@ -49,7 +50,7 @@ def create_app(config_name) -> Flask:
 
     app.config["SECURITY_PASSWORD_SALT"] = "AZERTYSDFRT"
     app.config["SECURITY_LOGIN_USER_TEMPLATE"] = "auth/login.html"
-    # Configuration pour ne pas ajouter des champs dans le User model qui ne nous servent pas
+    # Configuration pour ignorer les champs non utilisés  dans le UserModel
     app.config["SECURITY_CONFIRMABLE"] = False
     app.config["SECURITY_TRACKABLE"] = False
     app.config["SECURITY_TWO_FACTOR"] = False
@@ -81,8 +82,8 @@ def create_app(config_name) -> Flask:
         TypeViewModelView,
         Place,
         PlaceModelView,
-        User,
-        UserModelView,
+        UserModel,
+        UserAdmin,
         Owner,
         OwnerModelView,
         Comment,
@@ -104,7 +105,7 @@ def create_app(config_name) -> Flask:
         BrandModelView(Brand, db.session, name="Marque", category="Autres")
     )
     admin.add_view(
-        TypeViewModelView(TypeLOV, db.session, category="Autres", name="Type")
+        TypeViewModelView(TypeLOV, db.session, name="Type", category="Autres")
     )
     admin.add_view(
         PlaceModelView(Place, db.session, name="Lieux", category="Autres")
@@ -113,7 +114,7 @@ def create_app(config_name) -> Flask:
         OwnerModelView(Owner, db.session, name="Propriétaire", category="Autres")
     )
     admin.add_view(
-        UserModelView(User, db.session, name="Utilisateurs", category="Autres")
+        UserAdmin(UserModel, db.session, name="Utilisateurs", category="Autres")
     )
     admin.add_view(
         GetComments("GetComments", url="/get_new_comments")
