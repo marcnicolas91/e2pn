@@ -498,17 +498,24 @@ class MaterialModelView(ModelView):
             form.serial_id.render_kw = {"disabled": "disabled"}
             form.qrcode_path.render_kw = {"disabled": "disabled"}
 
-    def _handle_view(self, name, *args, **kwargs):
-        if current_user.has_role("superadmin"):
+    def is_accessible(self):
+        if current_user.is_anonymous:
+            return False
+        if current_user.has_role("superadmin") or current_user.has_role("admin"):
             self.can_export = True
             self.can_create = True
             self.can_delete = True
             self.can_edit = True
-        else:
+            self.can_view_details = True
+
+        if current_user.has_role("enseignant"):
             self.can_export = False
             self.can_create = False
             self.can_delete = False
-            self.can_edit = True
+            self.can_edit = False
+            self.can_view_details = True
+
+        return True
 
     from flask_admin.actions import action
 
@@ -734,6 +741,12 @@ class UserAdmin(CustomUserView):
             self.can_create = False
             self.can_delete = False
             self.can_edit = False
+        return (
+            current_user.is_active
+            and current_user.is_authenticated
+            and current_user.has_role("superadmin")
+            or current_user.has_role("admin")
+        )
 
     def on_model_change(self, form, model, is_created):
         _user = UserModel.query.filter_by(username=form.username.data).first()
@@ -759,6 +772,17 @@ class TypeViewModelView(ModelView):
     }
 
     def is_accessible(self):
+
+        if current_user.has_role("superadmin"):
+            self.can_export = True
+            self.can_create = True
+            self.can_delete = True
+            self.can_edit = True
+        else:
+            self.can_export = False
+            self.can_create = True
+            self.can_delete = False
+            self.can_edit = False
         return (
             current_user.is_active
             and current_user.is_authenticated
