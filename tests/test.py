@@ -1,6 +1,6 @@
 import unittest
 from app import create_app, db
-from app.models import User
+from app.models import UserModel
 from config import Config
 
 
@@ -22,7 +22,7 @@ class UserModelCase(unittest.TestCase):
         self.app_context.pop()
 
     def test_password_hashing(self):
-        u = User(username="tester")
+        u = UserModel(username="tester")
         u.set_password("e2pn")
         self.assertFalse(u.check_password("abcd"))
         self.assertTrue(u.check_password("e2pn"))

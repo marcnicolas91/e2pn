@@ -2,22 +2,24 @@
 """Material Database Model."""
 
 from datetime import datetime
-from wtforms import validators
 import os
+import pyqrcode
+from reportlab.pdfgen import canvas
+from reportlab.lib.pagesizes import A4
+import uuid
+
 from config import Config
 from flask import current_app, redirect, url_for, request, send_file
 from flask_admin import AdminIndexView, expose, BaseView
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import current_user
-
 from flask_security.models import fsqla
+from flask_security import hash_password
 from jinja2.utils import markupsafe
+from wtforms import validators
 
 from app import db
-import pyqrcode
-from reportlab.pdfgen import canvas
-from reportlab.lib.pagesizes import A4
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 assets_filepath = os.path.join(basedir, "assets/")
@@ -60,8 +62,8 @@ def create_one_qrcode(_id):
 
 
 # Define models for the users and user roles
-class Role(fsqla.FsRoleMixin, db.Model):
-    __tablename__ = "Role"
+class RoleModel(fsqla.FsRoleMixin, db.Model):
+    __tablename__ = "role"
     id = db.Column(db.Integer(), primary_key=True)
     name = db.Column(db.String(80), unique=True)
     description = db.Column(db.String(255))
@@ -71,26 +73,17 @@ class Role(fsqla.FsRoleMixin, db.Model):
         return self.name
 
 
-class User(fsqla.FsUserMixin, db.Model):
+class UserModel(fsqla.FsUserMixin, db.Model):
     """Define a User with its password management.
 
-    The mixin class 'UserMixin' is provided by Flask-Login; it gives some
-    generic implementations that are appropriate for most user model classes.
+    The mixin class 'FsUserMixin' is provided by Flask-Security-Too; it gives
+    some generic implementations that are appropriate for our user model class.
     """
 
-    __tablename__: str = "User"
-
-    id = db.Column(db.Integer, primary_key=True)
-    username = db.Column(db.String(64), index=True, unique=True)
-    email = db.Column(db.String(120), index=True, unique=True)
-    password = db.Column(db.String(255))
-    active = db.Column(db.Boolean())
-    last_login = db.Column(db.DateTime)
-    previous_login = db.Column(db.DateTime)
-    fs_uniquifier = db.Column(db.String(255))
+    __tablename__: str = "user"
 
     roles = db.relationship(
-        "Role", secondary="roles_users", backref=db.backref("users", lazy="dynamic")
+        "RoleModel", secondary="roles_users", backref=db.backref("user", lazy="dynamic")
     )
 
     def __repr__(self):  # noqa: D105
@@ -103,8 +96,8 @@ class User(fsqla.FsUserMixin, db.Model):
 class RolesUsers(db.Model):
     __tablename__ = "roles_users"
     id = db.Column(db.Integer(), primary_key=True)
-    user_id = db.Column("user_id", db.Integer(), db.ForeignKey(User.id))
-    role_id = db.Column("role_id", db.Integer(), db.ForeignKey(Role.id))
+    user_id = db.Column("user_id", db.Integer(), db.ForeignKey("user.id"))
+    role_id = db.Column("role_id", db.Integer(), db.ForeignKey("role.id"))
 
 
 class Owner(db.Model):
@@ -338,7 +331,6 @@ class Material(db.Model):
     qrcode_path = db.Column(db.String(250), unique=True)
 
     comments = db.relationship(Comment, backref="material")
-
     comment = db.Column(db.String(100), nullable=True)
 
     def __str__(self):
@@ -506,17 +498,24 @@ class MaterialModelView(ModelView):
             form.serial_id.render_kw = {"disabled": "disabled"}
             form.qrcode_path.render_kw = {"disabled": "disabled"}
 
-    def _handle_view(self, name, *args, **kwargs):
-        if current_user.has_role("superadmin"):
+    def is_accessible(self):
+        if current_user.is_anonymous:
+            return False
+        if current_user.has_role("superadmin") or current_user.has_role("admin"):
             self.can_export = True
             self.can_create = True
             self.can_delete = True
             self.can_edit = True
-        else:
+            self.can_view_details = True
+
+        if current_user.has_role("enseignant"):
             self.can_export = False
             self.can_create = False
             self.can_delete = False
-            self.can_edit = True
+            self.can_edit = False
+            self.can_view_details = True
+
+        return True
 
     from flask_admin.actions import action
 
@@ -699,15 +698,29 @@ class OwnerModelView(ModelView):
         )
 
 
-class UserModelView(ModelView):
-    """Customized User View"""
+# Customized admin interface
+class CustomUserView(ModelView):
+    """Customized admin User views"""
+    create_template = 'admin/user_create.html'
+    edit_template = 'admin/user_edit.html'
 
-    column_list = ["username", "email", "roles"]
     column_labels = {
         "username": "Nom",
         "email": "Mail",
         "roles": "Rôle",
     }
+    column_list = ["username", "email", "roles"]
+    column_searchable_list = ("username",)
+    column_filters = ("username", "email", "roles")
+
+    form_columns = ("username", "email", "roles", "password")
+
+    form_args = {
+        "username": {"validators": [validators.InputRequired()]},
+    }
+
+
+class UserAdmin(CustomUserView):
 
     def is_accessible(self):
         return (
@@ -718,7 +731,6 @@ class UserModelView(ModelView):
         )
 
     def _handle_view(self, name, **kwargs):
-
         if current_user.has_role("superadmin"):
             self.can_export = True
             self.can_create = True
@@ -729,6 +741,20 @@ class UserModelView(ModelView):
             self.can_create = False
             self.can_delete = False
             self.can_edit = False
+        return (
+            current_user.is_active
+            and current_user.is_authenticated
+            and current_user.has_role("superadmin")
+            or current_user.has_role("admin")
+        )
+
+    def on_model_change(self, form, model, is_created):
+        _user = UserModel.query.filter_by(username=form.username.data).first()
+        if _user.fs_uniquifier is None:
+            _user.fs_uniquifier = uuid.uuid4().hex
+        _user.password = hash_password(form.password.data)
+        _user.active = True
+        return super().on_model_change(form, model, is_created)
 
 
 class TypeViewModelView(ModelView):
@@ -746,6 +772,17 @@ class TypeViewModelView(ModelView):
     }
 
     def is_accessible(self):
+
+        if current_user.has_role("superadmin"):
+            self.can_export = True
+            self.can_create = True
+            self.can_delete = True
+            self.can_edit = True
+        else:
+            self.can_export = False
+            self.can_create = True
+            self.can_delete = False
+            self.can_edit = False
         return (
             current_user.is_active
             and current_user.is_authenticated
@@ -813,14 +850,12 @@ class CommentsModelView(ModelView):
         form.status.render_kw = {"disabled": "disabled"}
         form.added_on.data = datetime.now()
         form.added_on.render_kw = {"disabled": "disabled"}
-
         return form
 
     def is_visible(self):
         return current_user.has_role("superadmin") or current_user.has_role("admin")
 
     def _handle_view(self, name, **kwargs):
-
         if current_user.has_role("superadmin"):
             self.can_export = True
             self.can_create = True
