@@ -8,13 +8,13 @@
 {% extends 'admin/model/details.html' %} {% block details_table %} {{ super() }}
 
 <div class="col-md-offset-2 col-md-10 submit-row">
-  {% if admin_view.name == "Material" %} {% for c, name in details_columns %} {%
-  if name == "Reference" %} {% set ref = get_value(model, c) %}
+  {% if admin_view.name == "Matériel" %} {% for c, name in details_columns %} {%
+  if name == "Référence" %} {% set ref = get_value(model, c) %}
   <a
     href="/comment/new/?id_material={{ ref|get_id_material_from_markdown }}"
     class="btn btn-success"
     role="button"
-    >{{ _gettext('Adding Comment') }}</a
+    >{{ _gettext("Ajout d'un commentaire") }}</a
   >
   {% endif %} {% endfor %} {% endif %}
 </div>
