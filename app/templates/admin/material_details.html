@@ -5,44 +5,48 @@
   }
 </style>
 
-{% extends 'admin/model/details.html' %} {% block details_table %} {{ super() }}
+{% extends 'admin/model/details.html' %}
 
-<div class="col-md-offset-2 col-md-10 submit-row">
-  {% if admin_view.name == "Matériel" %} {% for c, name in details_columns %} {%
-  if name == "Référence" %} {% set ref = get_value(model, c) %}
-  <a
-    href="/comment/new/?id_material={{ ref|get_id_material_from_markdown }}"
-    class="btn btn-success"
-    role="button"
-    >{{ _gettext("Ajout d'un commentaire") }}</a
-  >
-  {% endif %} {% endfor %} {% endif %}
-</div>
-<br /><br /><br />
-<h3>Historique des commentaires</h3>
-<table id="comments_table" class="table table-hover">
-  <thead>
-    <tr>
-      <th>Commentaire</th>
-      <th>Nom de l'enseignant</th>
-      <th>Mail de l'enseignant</th>
-      <th>Date d'ajout</th>
-      <th>Status</th>
-    </tr>
-  </thead>
-  {% for c, name in details_columns %} {% if c == "comments" %} {% set
-  all_comments = model.id|get_comments_from_ref %} {% for comment in
-  all_comments %}
-  <tbody>
-    <tr>
-      <td>{{ comment.comment_txt }}</td>
-      <td>{{ comment.ens_name }}</td>
-      <td>{{ comment.ens_mail }}</td>
-      <td>{{ comment.added_on.strftime("%d/%m/%Y %H:%M") }}</td>
-      <td>{{ comment.status }}</td>
-    </tr>
-  </tbody>
-  {% endfor %} {% endif %} {% endfor %}
-</table>
-
+{% block details_table %}
+  {{ super() }}
+  <div class="col-md-offset-2 col-md-10 submit-row">
+    {% if admin_view.name == "Material" %} {% for c, name in details_columns %} {%
+    if name == "Reference" %} {% set ref = get_value(model, c) %}
+    <a
+      href="/comment/new/?id_material={{ ref|get_id_material_from_markdown }}"
+      class="btn btn-success"
+      role="button">
+      {{ _gettext('Adding Comment') }}
+    </a>
+    {% endif %} {% endfor %} {% endif %}
+  </div>
+  <br /><br /><br />
+  <h3>Historique des commentaires</h3>
+  <table id="comments_table" class="table table-hover">
+    <thead>
+      <tr>
+        <th>Commentaire</th>
+        <th>Nom de l'enseignant</th>
+        <th>Mail de l'enseignant</th>
+        <th>Date d'ajout</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    {% for c, name in details_columns %}
+      {% if c == "comments" %}
+        {% set all_comments = model.id|get_comments_from_ref %}
+        {% for comment in all_comments %}
+          <tbody>
+            <tr>
+              <td>{{ comment.comment_txt }}</td>
+              <td>{{ comment.ens_name }}</td>
+              <td>{{ comment.ens_mail }}</td>
+              <td>{{ comment.added_on.strftime("%d/%m/%Y %H:%M") }}</td>
+              <td>{{ comment.status }}</td>
+            </tr>
+          </tbody>
+        {% endfor %}
+      {% endif %}
+    {% endfor %}
+  </table>
 {% endblock %}
