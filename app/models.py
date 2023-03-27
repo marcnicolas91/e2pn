@@ -701,8 +701,9 @@ class OwnerModelView(ModelView):
 # Customized admin interface
 class CustomUserView(ModelView):
     """Customized admin User views"""
-    create_template = 'admin/user_create.html'
-    edit_template = 'admin/user_edit.html'
+
+    create_template = "admin/user_create.html"
+    edit_template = "admin/user_edit.html"
 
     column_labels = {
         "username": "Nom",
@@ -721,32 +722,27 @@ class CustomUserView(ModelView):
 
 
 class UserAdmin(CustomUserView):
-
     def is_accessible(self):
-        return (
-            current_user.is_active
-            and current_user.is_authenticated
-            and current_user.has_role("superadmin")
-            or current_user.has_role("admin")
-        )
-
-    def _handle_view(self, name, **kwargs):
-        if current_user.has_role("superadmin"):
+        if current_user.is_anonymous:
+            return False
+        if current_user.has_role("superadmin") or current_user.has_role("admin"):
             self.can_export = True
             self.can_create = True
             self.can_delete = True
             self.can_edit = True
-        else:
+            self.can_view_details = True
+
+        if current_user.has_role("enseignant"):
             self.can_export = False
             self.can_create = False
             self.can_delete = False
             self.can_edit = False
-        return (
-            current_user.is_active
-            and current_user.is_authenticated
-            and current_user.has_role("superadmin")
-            or current_user.has_role("admin")
-        )
+            self.can_view_details = False
+
+        return True
+
+    def is_visible(self):
+        return current_user.has_role("superadmin") or current_user.has_role("admin")
 
     def on_model_change(self, form, model, is_created):
         _user = UserModel.query.filter_by(username=form.username.data).first()
@@ -855,17 +851,24 @@ class CommentsModelView(ModelView):
     def is_visible(self):
         return current_user.has_role("superadmin") or current_user.has_role("admin")
 
-    def _handle_view(self, name, **kwargs):
-        if current_user.has_role("superadmin"):
+    def is_accessible(self):
+        if current_user.is_anonymous:
+            return False
+        if current_user.has_role("superadmin") or current_user.has_role("admin"):
             self.can_export = True
             self.can_create = True
             self.can_delete = True
             self.can_edit = True
-        else:
+            self.can_view_details = True
+
+        if current_user.has_role("enseignant"):
             self.can_export = False
             self.can_create = True
             self.can_delete = False
             self.can_edit = False
+            self.can_view_details = False
+
+        return True
 
 
 class GetComments(BaseView):
