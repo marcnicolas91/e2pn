@@ -710,11 +710,14 @@ class CustomUserView(ModelView):
         "email": "Mail",
         "roles": "Rôle",
     }
+
     column_list = ["username", "email", "roles"]
     column_searchable_list = ("username",)
     column_filters = ("username", "email", "roles")
 
     form_columns = ("username", "email", "roles", "password")
+    column_details_list = form_columns
+    can_view_details = True
 
     form_args = {
         "username": {"validators": [validators.InputRequired()]},
@@ -818,6 +821,9 @@ class CommentsModelView(ModelView):
     form_args = {
         "material": {"validators": [validators.InputRequired()]},
     }
+
+    can_view_details = True
+    column_details_list = form_columns
 
     def _format_date_added_on(self, context, model, name):
         if model.added_on:
