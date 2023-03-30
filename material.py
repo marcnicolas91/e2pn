@@ -55,12 +55,23 @@ def get_count_comment_waiting_validation():
     return all_new_comments_count
 
 
-def get_ids_new_comment(username_to_query):
-    comments_id = Comment.query.where(Comment.status == "en attente")
-    comments_ids_url = ""
-    for comment_id in comments_id:
-        comments_ids_url += "comments_ids=" + str(comment_id.id) + "&"
-    return comments_ids_url[:-1]
+def get_ids_new_comment():
+    """
+    Retrieve the IDs of new comments with status "en attente",
+    and return them as a URL parameter string.
+
+    Returns:
+        str: A string of comment IDs with status "en attente",
+             formatted as a URL parameter string.
+    """
+    comments = Comment.query.where(
+        Comment.status == "en attente"
+    )
+
+    comments_ids = [str(comment.id) for comment in comments]
+    comments_ids_url = "&".join(f"comments_ids={id}" for id in comments_ids)
+
+    return comments_ids_url
 
 
 def get_id_material_from_markdown(reference):
