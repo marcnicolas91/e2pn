@@ -42,14 +42,17 @@ def make_shell_context():
     }
 
 
-def get_count_comment_waiting_validation(username_to_query):
-    """Calculate count of comment with 'en attente' status"
+def get_count_comment_waiting_validation():
+    """Calculate count of comments with 'en attente' status.
 
-    Return the count
+    Returns:
+        int: The count of comments with status "en attente".
     """
-    all_new_comments = Comment.query.where(Comment.status == "en attente").count()
+    all_new_comments_count = Comment.query.where(
+        Comment.status == "en attente"
+    ).count()
 
-    return all_new_comments
+    return all_new_comments_count
 
 
 def get_ids_new_comment(username_to_query):
