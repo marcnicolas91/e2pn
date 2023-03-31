@@ -91,8 +91,6 @@ def get_comments_from_ref(ref):
     return comments
 
 
-app.add_template_filter(get_count_comment_waiting_validation)
-app.add_template_filter(get_ids_new_comment)
 app.add_template_filter(get_id_material_from_markdown)
 app.add_template_filter(get_comments_from_ref)
 
