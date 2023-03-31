@@ -101,8 +101,8 @@
         <li>
           Nouveau(x) commentaire(s) :
           <a
-            href="/get_new_comments/?{{ get_ids_new_comment }}">
-            {{ get_count_comment_waiting_validation }}
+            href="/get_new_comments/?{{ get_ids_new_comment() }}">
+            {{ get_count_comment_waiting_validation() }}
           </a>
         </li>
         {% endif %}

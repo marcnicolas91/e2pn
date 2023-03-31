@@ -42,6 +42,7 @@ def make_shell_context():
     }
 
 
+@app.template_global()
 def get_count_comment_waiting_validation():
     """Calculate count of comments with 'en attente' status.
 
@@ -55,6 +56,7 @@ def get_count_comment_waiting_validation():
     return all_new_comments_count
 
 
+@app.template_global()
 def get_ids_new_comment():
     """
     Retrieve the IDs of new comments with status "en attente",
