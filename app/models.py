@@ -18,6 +18,7 @@ from flask_security.models import fsqla
 from flask_security import hash_password
 from jinja2.utils import markupsafe
 from wtforms import validators
+from wtforms.validators import Regexp
 
 from app import db
 
@@ -702,7 +703,7 @@ class OwnerModelView(ModelView):
 class CustomUserView(ModelView):
     """Customized admin User views"""
 
-    create_template = "admin/user_create.html"
+    #    create_template = "admin/user_create.html"
     edit_template = "admin/user_edit.html"
 
     column_labels = {
@@ -721,6 +722,18 @@ class CustomUserView(ModelView):
 
     form_args = {
         "username": {"validators": [validators.InputRequired()]},
+        "password": {
+            "validators": [
+                validators.length(
+                    8, 20, message="Le mot de passe doit faire entre 8 et 20 caracteres"
+                ),
+                Regexp(
+                    "^[a-zA-Z0-9!#_$]{8,20}",
+                    message="Le mdp doit comporter que des chiffres, "
+                    "des lettres ou des caractères spéciaux parmis !, #, _, $",
+                ),
+            ]
+        },
     }
 
 
