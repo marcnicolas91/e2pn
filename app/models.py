@@ -122,7 +122,7 @@ class Place(db.Model):
     room = db.Column(db.String(25), nullable=False, default="réserve")
 
     def __repr__(self):  # noqa: D105
-        return f"<Place {self.id} - {self.building  } - {self.room}>"
+        return f"<Place {self.id} - {self.building} - {self.room}>"
 
     def __str__(self):
         return self.building + " - " + self.room
@@ -734,6 +734,14 @@ class CustomUserView(ModelView):
                 ),
             ]
         },
+        "email": {
+            "validators": [
+                Regexp(
+                    "^[a-zA-Z0-9-\\.]+@([a-zA-Z0-9-]+\\.)+[a-zA-Z0-9-]{2,4}$",
+                    message="L'adresse mail doit comporter un @ et un .",
+                )
+            ]
+        },
     }
 
 
@@ -804,7 +812,6 @@ class TypeViewModelView(ModelView):
 
 
 class CommentsModelView(ModelView):
-
     column_list = [
         "material",
         "comment_txt",
