@@ -703,7 +703,7 @@ class OwnerModelView(ModelView):
 class CustomUserView(ModelView):
     """Customized admin User views"""
 
-    #    create_template = "admin/user_create.html"
+    create_template = "admin/user_create.html"
     edit_template = "admin/user_edit.html"
 
     column_labels = {
