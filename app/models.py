@@ -18,6 +18,7 @@ from flask_security.models import fsqla
 from flask_security import hash_password
 from jinja2.utils import markupsafe
 from wtforms import validators
+from wtforms.validators import Regexp
 
 from app import db
 
@@ -121,7 +122,7 @@ class Place(db.Model):
     room = db.Column(db.String(25), nullable=False, default="réserve")
 
     def __repr__(self):  # noqa: D105
-        return f"<Place {self.id} - {self.building  } - {self.room}>"
+        return f"<Place {self.id} - {self.building} - {self.room}>"
 
     def __str__(self):
         return self.building + " - " + self.room
@@ -721,6 +722,26 @@ class CustomUserView(ModelView):
 
     form_args = {
         "username": {"validators": [validators.InputRequired()]},
+        "password": {
+            "validators": [
+                validators.length(
+                    8, 20, message="Le mot de passe doit faire entre 8 et 20 caracteres"
+                ),
+                Regexp(
+                    "^[a-zA-Z0-9!#_$]{8,20}",
+                    message="Le mdp doit comporter que des chiffres, "
+                    "des lettres ou des caractères spéciaux parmis !, #, _, $",
+                ),
+            ]
+        },
+        "email": {
+            "validators": [
+                Regexp(
+                    "^[a-zA-Z0-9-\\.]+@([a-zA-Z0-9-]+\\.)+[a-zA-Z0-9-]{2,4}$",
+                    message="L'adresse mail doit comporter un @ et un .",
+                )
+            ]
+        },
     }
 
 
@@ -791,7 +812,6 @@ class TypeViewModelView(ModelView):
 
 
 class CommentsModelView(ModelView):
-
     column_list = [
         "material",
         "comment_txt",
