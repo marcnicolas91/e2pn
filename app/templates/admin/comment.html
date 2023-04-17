@@ -12,11 +12,11 @@
       }
       var url_comment = document.getElementById("validate_comments");
       var url_remove = document.getElementById("remove_comments");
-  
+
       url_comment.href = "/comment/validate/?" + _ids;
       url_remove.href = "/comment/remove/?" + _ids;
     }
-  
+
     function sortTable(n) {
       var table,
         rows,
@@ -90,6 +90,7 @@
           <th>Nom de l'enseignant</th>
           <th>Mail de l'enseignant</th>
           <th>Date d'ajout</th>
+          <th>Edition</th>
           <th>Validation ?</th>
         </tr>
       </thead>
@@ -107,6 +108,7 @@
           <td>{{ comment.ens_name }}</td>
           <td>{{ comment.ens_mail }}</td>
           <td>{{ comment.added_on.strftime("%d/%m/%Y %H:%M") }}</td>
+          <td><a href="/comment/edit/?id={{ comment.id }}"><span class="fa fa-pencil glyphicon glyphicon-pencil"></span></a></td>
           <td>
             <input
               type="checkbox"
