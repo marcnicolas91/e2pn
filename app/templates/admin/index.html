@@ -79,8 +79,6 @@
           <li>
             <form
               class="form-inline"
-              method="POST"
-              action="{{ url_for('main.search_reference_material') }}"
             >
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
               <div class="form-group">
@@ -89,8 +87,8 @@
                   type="text"
                   name="reference_to_search"
                   placeholder="référence"
-                />&nbsp;&nbsp;
-                <button type="submit" class="btn btn-default">Rechercher</button>
+                />
+                <input type="button" onclick="window.location.href='/material/?search=ALIM-HT-04';" value="Recherche Alim HT 04" /
               </div>
             </form>
           </li>
@@ -113,7 +111,7 @@
         différentes formations pour l'année universitaire 2022-2023 :
       </p>
       <img class="occupation" width="75%" src="/static/image/occupation.png" />
-  
+
       <p class="p-center">
         Pour toute question relative à l'usage de la plateforme vous pouvez
         contacter <strong>Thibaut Houdy</strong> (lien annuaire).
