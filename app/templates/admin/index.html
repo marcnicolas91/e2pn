@@ -32,6 +32,14 @@
     text-align: center;
   }
 </style>
+<script>
+
+function search_multi_reference(){
+    var ref_to_search = document.getElementById("reference_search_id").value;
+    url_to_search = "/material/?search="+ref_to_search
+    window.location.href = url_to_search
+}
+</script>
 {% extends 'admin/master.html' %}
 
 {% block head %}
@@ -77,9 +85,7 @@
           </li>
           {% endif %}
           <li>
-            <form
-              class="form-inline"
-            >
+            <form class="form-inline">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
               <div class="form-group">
                 <label>Rechercher un matériel :</label>&nbsp;&nbsp;
@@ -88,7 +94,7 @@
                   name="reference_to_search"
                   placeholder="référence"
                 />
-                <input type="button" onclick="window.location.href='/material/?search=ALIM-HT-04';" value="Recherche Alim HT 04" /
+                <input type="button" onclick="search_multi_reference()" value="Rechercher" />
               </div>
             </form>
           </li>
