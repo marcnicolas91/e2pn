@@ -30,6 +30,9 @@
         <th>Mail de l'enseignant</th>
         <th>Date d'ajout</th>
         <th>Status</th>
+        {% if current_user.has_role('superadmin') %}
+        <th>Edition</th>
+        {% endif %}
       </tr>
     </thead>
     {% for c, name in details_columns %}
@@ -43,6 +46,9 @@
               <td>{{ comment.ens_mail }}</td>
               <td>{{ comment.added_on.strftime("%d/%m/%Y %H:%M") }}</td>
               <td>{{ comment.status }}</td>
+              {% if current_user.has_role('superadmin') %}
+              <td><a href="/comment/edit/?id={{ comment.id }}"><span class="fa fa-pencil glyphicon glyphicon-pencil"></span></a></td>
+              {% endif %}
             </tr>
           </tbody>
         {% endfor %}
