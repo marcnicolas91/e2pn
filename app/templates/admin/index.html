@@ -32,6 +32,14 @@
     text-align: center;
   }
 </style>
+<script>
+
+function search_multi_reference(){
+    var ref_to_search = document.getElementById("reference_search_id").value;
+    url_to_search = "/material/?search="+ref_to_search
+    window.location.href = url_to_search
+}
+</script>
 {% extends 'admin/master.html' %}
 
 {% block head %}
@@ -77,20 +85,16 @@
           </li>
           {% endif %}
           <li>
-            <form
-              class="form-inline"
-              method="POST"
-              action="{{ url_for('main.search_reference_material') }}"
-            >
+            <form class="form-inline">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
               <div class="form-group">
                 <label>Rechercher un matériel :</label>&nbsp;&nbsp;
                 <input
                   type="text"
-                  name="reference_to_search"
+                  id="reference_search_id"
                   placeholder="référence"
-                />&nbsp;&nbsp;
-                <button type="submit" class="btn btn-default">Rechercher</button>
+                />
+                <input type="button" onclick="search_multi_reference()" value="Rechercher" />
               </div>
             </form>
           </li>
@@ -113,7 +117,7 @@
         différentes formations pour l'année universitaire 2022-2023 :
       </p>
       <img class="occupation" width="75%" src="/static/image/occupation.png" />
-  
+
       <p class="p-center">
         Pour toute question relative à l'usage de la plateforme vous pouvez
         contacter <strong>Thibaut Houdy</strong> (lien annuaire).
