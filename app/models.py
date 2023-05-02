@@ -203,6 +203,7 @@ class Type(db.Model):
     id_type = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(20), nullable=False, default="")
     subtype_of = db.Column(db.Integer)
+    ref_prefix = db.Column(db.String(12), nullable=True)
 
     __table_args__ = (db.PrimaryKeyConstraint("id_type"),)
 
