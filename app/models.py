@@ -213,7 +213,7 @@ class Type(db.Model):
 
 class TypeLOV(db.Model):
     """Define Type LOV (List Of Values) model to get specification from
-    the SQL view Type_lov."""
+    the SQL view Type_lov as defined in 'type_lov.sql' script."""
 
     __tablename__ = "Type_lov"
 
@@ -221,6 +221,7 @@ class TypeLOV(db.Model):
     name = db.Column(db.String(20))
     subtype_of = db.Column(db.Integer)
     specification = db.Column(db.String, name="specification")
+    prefix = db.Column(db.String(12), nullable=True)
 
     def __str__(self):
         return self.specification

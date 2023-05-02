@@ -7,6 +7,7 @@ CREATE VIEW Type_lov AS
   WITH RECURSIVE Type_hierarchy AS (
     SELECT
       id_type
+    , ref_prefix          AS prefix
     , name                AS name
     , subtype_of
     , CAST(name AS text)  AS specification
@@ -17,6 +18,7 @@ CREATE VIEW Type_lov AS
     UNION ALL
     SELECT
       Type.id_type
+    , Type.ref_prefix     AS prefix
     , Type.name
     , Type.subtype_of
     , LTRIM(RTRIM(TRIM(SUBSTR(Type_hierarchy.specification || ' / ' || Type.name, 2)), ' / '), '/') AS specification
@@ -26,6 +28,7 @@ CREATE VIEW Type_lov AS
     )
     SELECT
       id_type
+    , prefix
     , name
     , subtype_of
     , TRIM(specification) AS specification
