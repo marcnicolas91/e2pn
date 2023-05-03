@@ -6,7 +6,7 @@ The routes are the different URLs that the application implements.
 
 from flask import redirect, url_for, request
 from flask_login import current_user, login_required
-
+from datetime import datetime
 from app import db
 from app.main import main_bp
 from app.models import Material, Comment
@@ -66,4 +66,30 @@ def suppress_comments():
     for id in comment_ids:
         Comment.query.filter_by(id=id).delete()
         db.session.commit()
+    return redirect("/")
+
+
+@main_bp.route("/comment/validate_edition/", methods=["GET"])
+@login_required
+def validate_edition():
+    id_comment = request.args.get("id_comment")
+    material = request.args.get("material")
+    comment_txt = request.args.get("comment_txt")
+    ens_name = request.args.get("ens_name")
+    ens_mail = request.args.get("ens_mail")
+    added_on_str = request.args.get("added_on")
+    added_on = datetime.strptime(added_on_str, "%Y-%m-%d %H:%M:%S")
+
+    _material = Material.query.filter_by(id=int(material)).first()
+    _comments = Comment.query.filter_by(id=id_comment).first()
+
+    _comments.material = _material
+    _comments.comment_txt = comment_txt
+    _comments.ens_name = ens_name
+    _comments.ens_mail = ens_mail
+    _comments.status = "validé"
+    _comments.added_on = added_on
+
+    db.session.commit()
+
     return redirect("/")

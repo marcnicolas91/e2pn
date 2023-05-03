@@ -4,17 +4,38 @@
     visibility: hidden;
   }
 </style>
+<script>
+
+function comment_changed() {
+      var id_comment = new URLSearchParams(window.location.search).get('id')
+      var material = document.getElementById("material");
+      var comment_txt = document.getElementById("comment_txt");
+      var ens_name = document.getElementById("ens_name");
+      var ens_mail = document.getElementById("ens_mail");
+      var status = document.getElementById("status");
+      var added_on = document.getElementById("added_on");
+
+      var url_comment = document.getElementById("validate_comment");
+
+      url_comment.href = "/comment/validate_edition/?id_comment=" + id_comment + "&material=" + material.value + "&comment_txt=" + comment_txt.value +
+          "&ens_name=" + ens_name.value + "&ens_mail=" + ens_mail.value + "&added_on=" +
+          added_on.value;
+
+    }
+</script>
 
 {% extends 'admin/model/edit.html' %}
 
 {% block edit_form %}
   {{ super() }}
   <div class="col-md-offset-2 col-md-10 submit-row">
-
-    <a  class="btn btn-success">
-      {{ _gettext("Sauver et Vaider le commentaire") }}
-    </a>
-
+    <form class="form-inline" method="GET" action="{{ url_for('main.validate_edition') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <p></p>
+      <a type="submit" id="validate_comment"  class="btn btn-success" onclick="comment_changed()">
+        {{ _gettext("Sauver et Vaider le commentaire") }}
+      </a>
+    </form>
   </div>
   <br /><br /><br />
 
