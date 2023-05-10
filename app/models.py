@@ -839,7 +839,7 @@ class CommentsModelView(ModelView):
     )
 
     form_args = {
-        "material": {"validators": [validators.InputRequired()]},
+        "material": {"validators": [validators.DataRequired()]},
     }
 
     can_view_details = True
