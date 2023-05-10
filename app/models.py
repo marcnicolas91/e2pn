@@ -812,6 +812,9 @@ class TypeViewModelView(ModelView):
 
 
 class CommentsModelView(ModelView):
+
+    edit_template = "admin/comment_edit.html"
+
     column_list = [
         "material",
         "comment_txt",
