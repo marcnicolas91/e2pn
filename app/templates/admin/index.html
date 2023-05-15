@@ -39,6 +39,14 @@ function search_multi_reference(){
     url_to_search = "/material/?search="+ref_to_search
     window.location.href = url_to_search
 }
+
+
+document.addEventListener('keypress', function (e) {
+  if (e.key === 'Enter') {
+    search_multi_reference()
+   }
+});
+
 </script>
 {% extends 'admin/master.html' %}
 
