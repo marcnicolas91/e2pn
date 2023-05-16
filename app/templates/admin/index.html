@@ -41,11 +41,16 @@ function search_multi_reference(){
 }
 
 
-document.addEventListener('keypress', function (e) {
-  if (e.key === 'Enter') {
-    search_multi_reference()
-   }
-});
+function searchKeyPress(e)
+{
+    e = e || window.event;
+    if (e.keyCode == 13)
+    {
+        document.getElementById('btnSearch').click();
+        return false;
+    }
+    return true;
+}
 
 </script>
 {% extends 'admin/master.html' %}
@@ -94,15 +99,16 @@ document.addEventListener('keypress', function (e) {
           {% endif %}
           <li>
             <form class="form-inline">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
               <div class="form-group">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                 <label>Rechercher un matériel :</label>&nbsp;&nbsp;
                 <input
                   type="text"
                   id="reference_search_id"
                   placeholder="référence"
+                  onkeypress="return searchKeyPress(event);"
                 />
-                <input type="button" onclick="search_multi_reference()" value="Rechercher" />
+                <input type="button" id="btnSearch" onclick="search_multi_reference()" value="Rechercher"/>
               </div>
             </form>
           </li>
