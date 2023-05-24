@@ -813,8 +813,6 @@ class TypeViewModelView(ModelView):
 
 class CommentsModelView(ModelView):
 
-    edit_template = "admin/comment_edit.html"
-
     column_list = [
         "material",
         "comment_txt",
@@ -847,6 +845,24 @@ class CommentsModelView(ModelView):
 
     can_view_details = True
     column_details_list = form_columns
+
+    def get_save_return_url(self, model, is_created=False):
+        """Return url where user is redirected after successful form save.
+
+        Parameters
+        ----------
+        model: a base model view
+            Saved object
+        is_created: boolean
+            Whether new object was created or existing one was updated
+                    (default is False)
+        
+        Returns
+        -------
+        string
+            The pointed URL
+        """
+        return self.get_url("material.details_view", id=model.id_material)
 
     def _format_date_added_on(self, context, model, name):
         if model.added_on:
