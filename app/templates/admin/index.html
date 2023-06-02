@@ -35,8 +35,13 @@
 <script>
 
 function search_multi_reference(){
+    var user_role = document.getElementById("user_id").value;
     var ref_to_search = document.getElementById("reference_search_id").value;
-    url_to_search = "/material/?search="+ref_to_search
+    if (user_role == "enseignant") {
+      url_to_search = "/material/?search="+ref_to_search+"+fonctionnel";
+    } else {
+      url_to_search = "/material/?search="+ref_to_search;
+    }
     window.location.href = url_to_search
 }
 
@@ -108,7 +113,8 @@ function searchKeyPress(e)
                   placeholder="référence"
                   onkeypress="return searchKeyPress(event);"
                 />
-                <input type="button" id="btnSearch" onclick="search_multi_reference()" value="Rechercher"/>
+                <input type="hidden" id="user_id" value="{{ current_user.roles[0].name }}">
+                <input type="hidden" id="btnSearch" onclick="search_multi_reference()" value="Rechercher"/>
               </div>
             </form>
           </li>

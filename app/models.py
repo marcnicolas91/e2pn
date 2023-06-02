@@ -499,6 +499,9 @@ class MaterialModelView(ModelView):
             form.serial_id.render_kw = {"disabled": "disabled"}
             form.qrcode_path.render_kw = {"disabled": "disabled"}
 
+    def inaccessible_callback(self, name, **kwargs):
+        return redirect(url_for("security.login", next=request.url))
+
     def is_accessible(self):
         if current_user.is_anonymous:
             return False
