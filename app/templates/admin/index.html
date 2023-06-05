@@ -35,10 +35,28 @@
 <script>
 
 function search_multi_reference(){
+    var user_role = document.getElementById("user_id").value;
     var ref_to_search = document.getElementById("reference_search_id").value;
-    url_to_search = "/material/?search="+ref_to_search
+    if (user_role == "enseignant") {
+      url_to_search = "/material/?search="+ref_to_search+"+fonctionnel";
+    } else {
+      url_to_search = "/material/?search="+ref_to_search;
+    }
     window.location.href = url_to_search
 }
+
+
+function searchKeyPress(e)
+{
+    e = e || window.event;
+    if (e.keyCode == 13)
+    {
+        document.getElementById('btnSearch').click();
+        return false;
+    }
+    return true;
+}
+
 </script>
 {% extends 'admin/master.html' %}
 
@@ -74,27 +92,19 @@ function search_multi_reference(){
       <p>Vous êtes connectés en tant que {{ current_user.roles[0].name }}.</p>
       <div>
         <ul class="liste">
-          {% if current_user.has_role('superadmin') %}
-          <li>Liste des <a href="/material">matériels</a></li>
-          {% else %}
-          <li>
-            Liste des
-            <a href="/material/?flt2_39=fonctionnel%2Cinconnu"
-              >matériels fonctionnels</a
-            >.
-          </li>
-          {% endif %}
           <li>
             <form class="form-inline">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
               <div class="form-group">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                 <label>Rechercher un matériel :</label>&nbsp;&nbsp;
                 <input
                   type="text"
                   id="reference_search_id"
                   placeholder="référence"
+                  onkeypress="return searchKeyPress(event);"
                 />
-                <input type="button" onclick="search_multi_reference()" value="Rechercher" />
+                <input type="hidden" id="user_id" value="{{ current_user.roles[0].name }}">
+                <input type="hidden" id="btnSearch" onclick="search_multi_reference()" value="Rechercher"/>
               </div>
             </form>
           </li>
