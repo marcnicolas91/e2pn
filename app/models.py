@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
 """Material Database Model."""
 
-from datetime import datetime
 import os
+from datetime import datetime
+
 from flask_security.models import fsqla
+
 from app import db
 
 basedir = os.path.abspath(os.path.dirname(__file__))
