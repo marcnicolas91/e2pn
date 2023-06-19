@@ -103,9 +103,9 @@ class MaterialModelView(ModelView):
     can_view_details = True
     details_template = "admin/material_details.html"
     column_list = [
+        "types",
         "reference",
         "brand",
-        "types",
         "model",
         "status",
         "places",
@@ -116,9 +116,9 @@ class MaterialModelView(ModelView):
         "qrcode_path",
     ]
     column_sortable_list = [
+        ("types", "types.specification"),
         "reference",
         ("brand", "brand.name"),
-        ("types", "types.specification"),
         "model",
         "status",
         ("places", "places.room"),
@@ -129,9 +129,9 @@ class MaterialModelView(ModelView):
     ]
 
     column_labels = {
+        "types": "Type",
         "reference": "Référence",
         "brand": "Marque",
-        "types": "Type",
         "model": "Modèle",
         "status": "Status",
         "places": "Lieux",
@@ -148,9 +148,9 @@ class MaterialModelView(ModelView):
         "reference": {"label": "Reference", "validators": [validators.DataRequired()]},
     }
     form_columns = (
+        "types",
         "reference",
         "brand",
-        "types",
         "model",
         "status",
         "places",
