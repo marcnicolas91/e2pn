@@ -1,24 +1,26 @@
 # -*- coding: utf-8 -*-
 
 import os
-from app import db
-from flask_security import hash_password
-from jinja2.utils import markupsafe
-from wtforms import validators
-from wtforms.validators import Regexp
-from flask import current_app, redirect, url_for, request, send_file
-from flask_admin import AdminIndexView, expose, BaseView
+import uuid
+from datetime import datetime
+
+import pyqrcode
+from flask import current_app, redirect, request, send_file, url_for
+from flask_admin import AdminIndexView, BaseView, expose
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import current_user
-from reportlab.pdfgen import canvas
+from flask_security import hash_password
+from jinja2.utils import markupsafe
 from reportlab.lib.pagesizes import A4
-import uuid
-import pyqrcode
-from datetime import datetime
-from app.models import Place, Comment, Brand, Owner, TypeLOV, Material, UserModel
-from config import Config
+from reportlab.pdfgen import canvas
+from wtforms import validators
+from wtforms.validators import Regexp
 
+from app import db
+from app.models import (Brand, Comment, Material, Owner, Place, TypeLOV,
+                        UserModel)
+from config import Config
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 assets_filepath = os.path.join(basedir, "assets/")
