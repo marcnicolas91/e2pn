@@ -21,6 +21,8 @@ test:
 
 pages:
   stage: deploy
+  only:
+    - master
   script:
     - mkdocs build --strict --verbose
   artifacts:
