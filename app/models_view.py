@@ -14,21 +14,45 @@ from flask_login import current_user
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
 import uuid
+import pyqrcode
 from datetime import datetime
-from app.models import Place, Comment, Brand, Owner, TypeLOV, Material
+from app.models import Place, Comment, Brand, Owner, TypeLOV, Material, UserModel
+from config import Config
 
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 assets_filepath = os.path.join(basedir, "assets/")
 
-status_Enum = db.Enum(
-    "fonctionnel", "inconnu", "défectueux", "défaillant", name="status"
-)
-status_Comment_Enum = db.Enum("en attente", "validé", "archivé")
-
 # TODO: À définir dans `config/Config()` en récupérant le contexte de l'application
 # cf #70 (https://gitlab.in2p3.fr/Web-IJCLab/e2pn/-/issues/70)
 ITEMS_PER_PAGE = 1000
+
+
+def create_one_qrcode(_id):
+    """
+    Crée le QRCode d'un Material pointant vers sa page d'édition.
+
+    Parameters
+    ----------
+    _id : str
+        Id du Material dont on veut créer le QRCode.
+
+    Returns
+    -------
+    str
+        le nom du fichier du QRCode ('qrcode/material_id_N.png').
+    """
+
+    filename_thumb = f"qrcode/material_id_{_id}_thumb.png"
+    filename = f"qrcode/material_id_{_id}.png"
+    filepath_thumb = assets_filepath + filename_thumb
+    filepath = assets_filepath + filename
+    url_qrcode = Config.URL_SERVER + "material/details/?id=" + _id
+
+    qrcode = pyqrcode.create(url_qrcode)
+    qrcode.png(filepath, scale=1)
+    qrcode.png(filepath_thumb, scale=1)
+    return filename
 
 
 class TypeView(db.Model):
