@@ -31,7 +31,7 @@ pages:
 
 e2pn_dev:
   only:
-    - developp
+    - develop
   variables:
     E2PN_PATH: "/usr/local/Project/dev/e2pn"
   stage: deploy_e2pn_dev
@@ -43,6 +43,7 @@ e2pn_dev:
     - ssh-add <(echo "$SSH_PRIV_KEYS_E2PN_DEV")
     - mkdir -p ~/.ssh
     - echo $SSH_KEYS_E2PN_DEV >> cat ~/.ssh/id_rsa.pub
-    - ssh -o StrictHostKeyChecking=no debian@134.158.74.198 "cd $E2PN_PATH; git pull git@gitlab.in2p3.fr:Web-IJCLab/e2pn.git develop"
+
   script:
-    - ssh -o StrictHostKeyChecking=no debian@134.158.74.198 "cd $E2PN_PATH; /bin/bash launch_e2pn_app.sh;"
+    - ssh -o StrictHostKeyChecking=no debian@134.158.74.198 "cd $E2PN_PATH; git pull git@gitlab.in2p3.fr:Web-IJCLab/e2pn.git develop"
+    - ssh -o StrictHostKeyChecking=no debian@134.158.74.198 "cd $E2PN_PATH; /bin/bash stop_e2pn_app.sh;"
