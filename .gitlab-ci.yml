@@ -18,11 +18,13 @@ test:
       - test
   only:
     - master
+    - web
 
 pages:
   stage: deploy
   only:
     - master
+    - web
   script:
     - mkdocs build --strict --verbose
   artifacts:
