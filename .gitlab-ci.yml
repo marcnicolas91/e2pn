@@ -33,9 +33,9 @@ e2pn_dev:
   only:
     - developp
   variables:
-    E2PN_PATH: "/usr/local/Project/e2pn"
+    E2PN_PATH: "/usr/local/Project/dev/e2pn"
   stage: deploy_e2pn_dev
-  image: ubuntu:22.04
+  image: ubuntu:20.04
   before_script:
     - apt-get update
     - "which ssh-agent || ( apt-get install -qq openssh-client )"
