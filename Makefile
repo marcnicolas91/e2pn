@@ -107,7 +107,7 @@ pycycle:
 
 # Download database file from E2PN APP
 bddvm2local:
-	scp $(E2PNVM):$(E2PNDBDIR)e2pn.db db/e2pn_from_app.db
+	scp $(E2PNVM):$(E2PNDBDIR)e2pn.db db/e2pn_from_app-`date "+%y%m%d"`.db
 
 # Upload database file to E2PN APP
 bddlocal2vm:
