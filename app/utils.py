@@ -28,12 +28,14 @@ def _get_last_reference(prefix: str) -> str:
     >>> _get_last_reference('AMP-SPE')
     'AMP-SPE-02'
     """
-    ref = ''
+    ref = ""
     search = f"{prefix}%"
-    _ref = Material.query.filter(Material.reference.like(search))\
-                         .order_by(desc(Material.reference))\
-                         .limit(1)\
-                         .one()
+    _ref = (
+        Material.query.filter(Material.reference.like(search))
+        .order_by(desc(Material.reference))
+        .limit(1)
+        .one()
+    )
     if _ref:
         ref = _ref.reference
     return ref
