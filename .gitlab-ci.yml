@@ -1,4 +1,4 @@
-image: python:3.8-buster
+image: python:3.11-bullseye
 
 before_script:
   - python -m pip install -U pip
