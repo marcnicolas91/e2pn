@@ -160,6 +160,11 @@ class MaterialModelView(ModelView):
     )
     form_excluded_columns = ("added_on",)
 
+    form_args = {
+        'status': {'validators': [validators.DataRequired()]},
+        'reference': {'validators': [validators.DataRequired()]}
+    }
+
     form_ajax_refs = {
         "brand": {"fields": (Brand.name,)},
         "types": {"fields": (TypeLOV.specification,)},
