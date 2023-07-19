@@ -1,12 +1,9 @@
 """Material utilities."""
-
-from flask import request
 from sqlalchemy import desc
-
 from app.models import Material, TypeLOV
 
 
-def _get_prefix() -> str:
+def _get_prefix(spec: TypeLOV.specification) -> str:
     """
     Gives the prefix corresponding to selected specification.
 
@@ -14,7 +11,7 @@ def _get_prefix() -> str:
     'AMP-SPE'
     """
     prefix = None
-    specification = request.form.get("specification")
+    specification = str(spec)
     _type = TypeLOV.query.filter_by(specification=specification).first()
     if _type:
         prefix = _type.prefix
@@ -58,7 +55,7 @@ def _extract_number(reference: str) -> int:
     return number
 
 
-def build_reference() -> str:
+def build_reference(spec: TypeLOV.specification) -> str:
     """
     Build a new Material reference in the format of "prefix-num".
     The prefix part is given by the Material form and the num par is
@@ -66,7 +63,8 @@ def build_reference() -> str:
     If something is wrong, the build reference is empty.
     """
     reference = ""
-    prefix = _get_prefix()
+    specification = str(spec)
+    prefix = _get_prefix(specification)
     last_reference = _get_last_reference(prefix)
     last_number = _extract_number(last_reference)
     if last_number != 0:

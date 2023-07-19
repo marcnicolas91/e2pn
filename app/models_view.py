@@ -18,9 +18,10 @@ from wtforms import validators
 from wtforms.validators import Regexp
 
 from app import db
-from app.models import (Brand, Comment, Material, Owner, Place, TypeLOV,
-                        UserModel)
+from app.models import Brand, Comment, Material, Owner, Place, TypeLOV, UserModel
 from config import Config
+
+import app.utils
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 assets_filepath = os.path.join(basedir, "assets/")
@@ -144,9 +145,6 @@ class MaterialModelView(ModelView):
 
     column_hide_backrefs = False
 
-    form_args = {
-        "reference": {"label": "Reference", "validators": [validators.DataRequired()]},
-    }
     form_columns = (
         "types",
         "reference",
@@ -349,6 +347,9 @@ class MaterialModelView(ModelView):
             filename_qrcode = create_one_qrcode(id_number)
             _material = Material.query.filter_by(id=id_number).first()
             _material.qrcode_path = filename_qrcode
+
+            if _material.reference is None:
+                _material.reference = app.utils.build_reference(_material.types)
             db.session.commit()
 
 
