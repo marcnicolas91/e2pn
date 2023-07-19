@@ -249,7 +249,7 @@ class Material(db.Model):
     )
     types = db.relationship(TypeLOV)
     model = db.Column(db.String(15))
-    status = db.Column(status_Enum)
+    status = db.Column(status_Enum, nullable=False, default="inconnu")
 
     id_brand = db.Column(
         db.Integer, db.ForeignKey(Brand.id_brand), nullable=False, default=""
