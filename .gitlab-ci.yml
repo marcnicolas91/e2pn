@@ -1,8 +1,13 @@
-image: python:3.8-buster
+image: python:3.11-alpine
+
+stages:
+  - test
+  - deploy
+  - deploy_e2pn_dev
 
 before_script:
   - python -m pip install -U pip
-  - python -m pip install mkdocs>=1.3.1 mkdocs-material>=8.4.1 mkdocstrings["python"]>="0.19.0"
+  - python -m pip install -r requirements_docs.txt
 
 test:
   stage: test
@@ -11,15 +16,43 @@ test:
   artifacts:
     paths:
       - test
-  rules:
-    - if: $CI_COMMIT_REF_NAME != $CI_DEFAULT_BRANCH
+  only:
+    - master
+    - web
 
 pages:
   stage: deploy
+  only:
+    - master
+    - web
   script:
     - mkdocs build --strict --verbose
   artifacts:
     paths:
       - public
-  rules:
-    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+
+e2pn_dev:
+  only:
+    - develop
+  variables:
+    E2PN_PATH: "/usr/local/Project/dev/e2pn"
+  stage: deploy_e2pn_dev
+  image: ubuntu:20.04
+  before_script:
+    - apt-get update
+    - "which ssh-agent || ( apt-get install -qq openssh-client )"
+    - eval $(ssh-agent -s)
+    - ssh-add <(echo "$SSH_PRIV_KEYS_E2PN_DEV")
+    - mkdir -p ~/.ssh
+
+  script:
+    - ssh -o StrictHostKeyChecking=no debian@134.158.74.198
+      "cd $E2PN_PATH;
+      git pull --force git@gitlab.in2p3.fr:Web-IJCLab/e2pn.git develop"
+    - ssh -o StrictHostKeyChecking=no debian@134.158.74.198
+      "cd $E2PN_PATH;
+      sed -i "s/    VERSION = \"$(grep VERSION config.py  | awk '{print substr($3,2,5)}')\"/
+      VERSION = \"$(grep VERSION config.py  | awk '{print substr($3,2,5)}') - dev\"/g" config.py;
+      sed -i "s/FLASK_HOST=\"127.0.0.1\"/FLASK_HOST=\"vm-74198.lal.in2p3.fr\"/g" launch_e2pn_app.sh;
+      sed -i "s/FLASK_PORT=8080/FLASK_PORT=8081/g" launch_e2pn_app.sh;
+      /bin/bash stop_e2pn_app.sh;"
