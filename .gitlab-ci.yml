@@ -35,7 +35,7 @@ e2pn_dev:
   only:
     - develop
   variables:
-    E2PN_PATH: "/usr/local/Project/dev/e2pn"
+    E2PN_PATH: "/usr/local/project/dev/e2pn"
   stage: deploy_e2pn_dev
   image: ubuntu:20.04
   before_script:
