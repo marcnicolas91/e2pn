@@ -48,6 +48,7 @@ e2pn_dev:
   script:
     - ssh -o StrictHostKeyChecking=no debian@134.158.74.198
       "cd $E2PN_PATH;
+      git checkout config.py;
       git pull --force git@gitlab.in2p3.fr:Web-IJCLab/e2pn.git develop"
     - ssh -o StrictHostKeyChecking=no debian@134.158.74.198
       "cd $E2PN_PATH;
