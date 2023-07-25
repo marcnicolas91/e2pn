@@ -203,6 +203,7 @@ class Type(db.Model):
     id_type = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(20), nullable=False, default="")
     subtype_of = db.Column(db.Integer)
+    ref_prefix = db.Column(db.String(12), nullable=True)
 
     __table_args__ = (db.PrimaryKeyConstraint("id_type"),)
 
@@ -212,7 +213,7 @@ class Type(db.Model):
 
 class TypeLOV(db.Model):
     """Define Type LOV (List Of Values) model to get specification from
-    the SQL view Type_lov."""
+    the SQL view Type_lov as defined in 'type_lov.sql' script."""
 
     __tablename__ = "Type_lov"
 
@@ -220,6 +221,7 @@ class TypeLOV(db.Model):
     name = db.Column(db.String(20))
     subtype_of = db.Column(db.Integer)
     specification = db.Column(db.String, name="specification")
+    prefix = db.Column(db.String(12), nullable=True)
 
     def __str__(self):
         return self.specification
@@ -241,13 +243,13 @@ class Material(db.Model):
     __tablename__ = "Material"
 
     id = db.Column(db.Integer, primary_key=True)
-    reference = db.Column(db.String(15), nullable=False)
+    reference = db.Column(db.String(15))
     type = db.Column(
         db.Integer, db.ForeignKey(TypeLOV.id_type), nullable=False, default=1
     )
     types = db.relationship(TypeLOV)
     model = db.Column(db.String(15))
-    status = db.Column(status_Enum)
+    status = db.Column(status_Enum, nullable=False, default="inconnu")
 
     id_brand = db.Column(
         db.Integer, db.ForeignKey(Brand.id_brand), nullable=False, default=""

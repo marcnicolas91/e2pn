@@ -6,4 +6,12 @@ référence vers l'implémentation technique du projet `E2PN`.
 
 ## Application Overview
 
+### Models
+
 ::: app.models
+
+---
+
+### Models Views
+
+::: app.models_view
