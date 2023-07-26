@@ -51,8 +51,7 @@ e2pn_dev:
       git pull --force git@gitlab.in2p3.fr:Web-IJCLab/e2pn.git develop"
     - ssh -o StrictHostKeyChecking=no debian@134.158.74.198
       "cd $E2PN_PATH;
-      sed -i "s/    VERSION = \"$(grep VERSION config.py  | awk '{print substr($3,2,5)}')\"/
-      VERSION = \"$(grep VERSION config.py  | awk '{print substr($3,2,5)}') - dev\"/g" config.py;
+      sed -i "s+VERSION = \"$(grep VERSION config.py  | awk '{print substr($3,2,3)}')\"+\VERSION = \"$(grep VERSION config.py  | awk '{print substr($3,2,3)}') - dev\"+g" config.py
       sed -i "s/FLASK_HOST=\"127.0.0.1\"/FLASK_HOST=\"vm-74198.lal.in2p3.fr\"/g" launch_e2pn_app.sh;
       sed -i "s/FLASK_PORT=8080/FLASK_PORT=8081/g" launch_e2pn_app.sh;
       /bin/bash stop_e2pn_app.sh;"
