@@ -2,6 +2,18 @@
 
 Application de gestion des matériels de la plateforme E2PN
 
+
+## [E2PN - V1.0.4] - 2023-05-02
+
+### Added
+
+- Édition d'un commentaire depuis leur historique sur la page "Détails d'un matériel".
+- Recherche des matériels avec une référence non-exacte.
+
+### Fixed
+
+- Page de déplacements de matériels
+
 ## [E2PN - V1.0.3] - 2023-04-12
 
 ### Fixed
