@@ -2,8 +2,14 @@
 
 Application de gestion des matériels de la plateforme E2PN
 
-## [E2PN - V1.0.2] - 2023-03-28
+## [E2PN - V1.0.3] - 2023-04-12
 
+### Fixed
+
+- Pages "User" et "Comment" depuis l'onglet "Details des pages"
+
+
+## [E2PN - V1.0.2] - 2023-03-28
 
 ### Fixed
 
@@ -16,6 +22,7 @@ Application de gestion des matériels de la plateforme E2PN
 - Passage de Flask-Security à Flask-Security-Too.
 - Passage à l'identification via le username et non plus à l'email.
 - Nettoyage des vues create et edit pour un User.
+
 
 ## [E2PN - V0.9] - 2023-02-23
 
