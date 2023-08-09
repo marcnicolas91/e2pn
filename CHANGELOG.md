@@ -3,6 +3,17 @@
 Application de gestion des matériels de la plateforme E2PN
 
 
+## [E2PN - V1.0.5] - 2023-05-10
+
+### Added
+
+- Validation d'un commentaire édité
+
+### Fixed
+
+- Édition d'un commentaire
+
+
 ## [E2PN - V1.0.4] - 2023-05-02
 
 ### Added
