@@ -2,6 +2,22 @@
 
 Application de gestion des matériels de la plateforme E2PN
 
+## [E2PN - V0.9] - 2023-02-23
+
+### Added
+
+- Suppression d'un commentaire depuis la page de validation
+- Installation de l'outil 'pre-commit' pour la qualité du code
+
+### Changed
+
+- Réécriture en français de l'interface
+
+### Fixed
+
+- Historique des commentaires depuis la page "Details d'un Material"
+
+
 ## [E2PN - V0.7] - 2022-12-01
 
 ### Added
