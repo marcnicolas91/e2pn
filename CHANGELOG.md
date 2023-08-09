@@ -3,6 +3,20 @@
 Application de gestion des matériels de la plateforme E2PN
 
 
+## [E2PN - V1.0.6] - 2023-06-05
+
+### Added
+
+- Fonction d’édition d'un commentaire sur la page "Validation des commentaires"
+
+### Changed
+
+- Ajout de l’événement 'keypress' sur le bouton 'Enter' pour la recherche d'un matériel
+- Redirection après l'édition d'un commentaire vers la page du matériel commentée
+- Suppression du bouton 'Sauvegarder et Valider' de la page 'Commentaire'
+- Refactoring de la page d'accueil : suppression de la puce contenant le lien la liste de tous les matériels
+
+
 ## [E2PN - V1.0.5] - 2023-05-10
 
 ### Added
