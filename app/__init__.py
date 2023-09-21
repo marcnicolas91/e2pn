@@ -49,7 +49,7 @@ def create_app(config_name) -> Flask:
 
     app.config["SECURITY_PASSWORD_SALT"] = "AZERTYSDFRT"
     app.config["SECURITY_LOGIN_USER_TEMPLATE"] = "auth/login.html"
-    # Configuration pour ignorer les champs non utilisés  dans le User
+    # Configuration pour ignorer les champs non utilisés  dans le User modèle
     app.config["SECURITY_CONFIRMABLE"] = False
     app.config["SECURITY_TRACKABLE"] = False
     app.config["SECURITY_TWO_FACTOR"] = False
