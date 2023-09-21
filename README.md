@@ -12,3 +12,5 @@
 
 <br/>
 
+*E2PN Materials* est une application Web, développée avec le framework *Flask*, pour permettre aux acteurs des enseignements expérimentaux en physique nucléaire des Masters de l’UFR des Sciences de l’Université Paris-Saclay de gérer les matériels utilisés avec les étudiants.
+
