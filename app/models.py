@@ -29,7 +29,7 @@ class RoleModel(fsqla.FsRoleMixin, db.Model):
         return self.name
 
 
-class UserModel(fsqla.FsUserMixin, db.Model):
+class User(fsqla.FsUserMixin, db.Model):
     """Define a User with its password management.
 
     The mixin class 'FsUserMixin' is provided by Flask-Security-Too; it gives

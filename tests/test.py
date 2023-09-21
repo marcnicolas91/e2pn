@@ -1,6 +1,6 @@
 import unittest
 from app import create_app, db
-from app.models import UserModel
+from app.models import User
 from config import Config
 
 
@@ -9,7 +9,7 @@ class TestConfig(Config):
     SQLALCHEMY_DATABASE_URI = "sqlite://"
 
 
-class UserModelCase(unittest.TestCase):
+class UserCase(unittest.TestCase):
     def setUp(self):
         self.app = create_app(TestConfig)
         self.app_context = self.app.app_context()
@@ -22,7 +22,7 @@ class UserModelCase(unittest.TestCase):
         self.app_context.pop()
 
     def test_password_hashing(self):
-        u = UserModel(username="tester")
+        u = User(username="tester")
         u.set_password("e2pn")
         self.assertFalse(u.check_password("abcd"))
         self.assertTrue(u.check_password("e2pn"))
