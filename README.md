@@ -24,3 +24,8 @@
 L'ensemble de la documentation est générée lors de l'intégration continue et est disponible sur [Pages](https://web-ijclab.pages.in2p3.fr/e2pn/).
 
 
+## License
+
+Copyright © 2023 [IJCLab](https://ijclab.in2p3.fr/).
+<br />
+This project is [GNU AGPLv3](https://gitlab.in2p3.fr/Web-IJCLab/e2pn/-/blob/develop/LICENSE) licensed.
