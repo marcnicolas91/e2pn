@@ -26,6 +26,9 @@ L'ensemble de la documentation est générée lors de l'intégration continue et
 
 ## License
 
-Copyright © 2023 [IJCLab](https://ijclab.in2p3.fr/).
-<br />
-This project is [GNU AGPLv3](https://gitlab.in2p3.fr/Web-IJCLab/e2pn/-/blob/develop/LICENSE) licensed.
+<div align="center" style="justify-content: space-evenly;">
+  <div class="item">
+    Copyright © 2023 [IJCLab](https://ijclab.in2p3.fr/). - 
+    This project is [GNU AGPLv3](https://gitlab.in2p3.fr/Web-IJCLab/e2pn/-/blob/develop/LICENSE) licensed.
+  </div>
+</div>
