@@ -19,3 +19,8 @@
     $> poetry run make run
 
 
+## Documentation en ligne
+
+L'ensemble de la documentation est générée lors de l'intégration continue et est disponible sur [Pages](https://web-ijclab.pages.in2p3.fr/e2pn/).
+
+
