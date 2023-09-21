@@ -12,7 +12,7 @@ from app.models import (
     Brand,
     Type,
     Place,
-    RoleModel,
+    Role,
     Comment,
     # Repair,
     # Stored, Place
@@ -22,7 +22,7 @@ from app.models import (
 app = create_app(os.getenv("FLASK_ENVIRONMENT") or "default")
 
 # Setup Flask-Security
-user_datastore = SQLAlchemyUserDatastore(db, User, RoleModel)
+user_datastore = SQLAlchemyUserDatastore(db, User, Role)
 security = Security(app, user_datastore)
 
 
