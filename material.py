@@ -11,13 +11,10 @@ from app.models import (
     Material,
     Brand,
     Type,
-    Place,
     Role,
     Comment,
-    # Repair,
-    # Stored, Place
 )
-
+from app.e2pn_models.places import Place
 
 app = create_app(os.getenv("FLASK_ENVIRONMENT") or "default")
 

@@ -7,6 +7,7 @@ from datetime import datetime
 from flask_security.models import fsqla
 
 from app import db
+from app.e2pn_models.places import Place
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 assets_filepath = os.path.join(basedir, "assets/")
@@ -65,22 +66,6 @@ class Owner(db.Model):
 
     def __str__(self):
         return self.name
-
-
-class Place(db.Model):
-    """Define a Place."""
-
-    __tablename__ = "Place"
-
-    id = db.Column(db.Integer, primary_key=True)
-    building = db.Column(db.String(10), nullable=False, default="Bat.100")
-    room = db.Column(db.String(25), nullable=False, default="réserve")
-
-    def __repr__(self):  # noqa: D105
-        return f"<Place {self.id} - {self.building} - {self.room}>"
-
-    def __str__(self):
-        return self.building + " - " + self.room
 
 
 class Stored(db.Model):
