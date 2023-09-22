@@ -49,7 +49,7 @@ def create_app(config_name) -> Flask:
 
     app.config["SECURITY_PASSWORD_SALT"] = "AZERTYSDFRT"
     app.config["SECURITY_LOGIN_USER_TEMPLATE"] = "auth/login.html"
-    # Configuration pour ignorer les champs non utilisés  dans le UserModel
+    # Configuration pour ignorer les champs non utilisés  dans le User modèle
     app.config["SECURITY_CONFIRMABLE"] = False
     app.config["SECURITY_TRACKABLE"] = False
     app.config["SECURITY_TWO_FACTOR"] = False
@@ -76,7 +76,7 @@ def create_app(config_name) -> Flask:
         Brand,
         TypeLOV,
         Place,
-        UserModel,
+        User,
         Owner,
         Comment,
     )
@@ -107,7 +107,7 @@ def create_app(config_name) -> Flask:
         OwnerModelView(Owner, db.session, name="Propriétaire", category="Autres")
     )
     admin.add_view(
-        UserAdmin(UserModel, db.session, name="Utilisateurs", category="Autres")
+        UserAdmin(User, db.session, name="Utilisateurs", category="Autres")
     )
     admin.add_view(GetComments("GetComments", url="/get_new_comments"))
 

@@ -18,7 +18,7 @@ status_Comment_Enum = db.Enum("en attente", "validé", "archivé")
 
 
 # Define models for the users and user roles
-class RoleModel(fsqla.FsRoleMixin, db.Model):
+class Role(fsqla.FsRoleMixin, db.Model):
     __tablename__ = "role"
     id = db.Column(db.Integer(), primary_key=True)
     name = db.Column(db.String(80), unique=True)
@@ -29,7 +29,7 @@ class RoleModel(fsqla.FsRoleMixin, db.Model):
         return self.name
 
 
-class UserModel(fsqla.FsUserMixin, db.Model):
+class User(fsqla.FsUserMixin, db.Model):
     """Define a User with its password management.
 
     The mixin class 'FsUserMixin' is provided by Flask-Security-Too; it gives
@@ -39,7 +39,7 @@ class UserModel(fsqla.FsUserMixin, db.Model):
     __tablename__: str = "user"
 
     roles = db.relationship(
-        "RoleModel", secondary="roles_users", backref=db.backref("user", lazy="dynamic")
+        "Role", secondary="roles_users", backref=db.backref("user", lazy="dynamic")
     )
 
     def __repr__(self):  # noqa: D105

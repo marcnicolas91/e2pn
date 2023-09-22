@@ -7,12 +7,12 @@ from flask_security import Security, SQLAlchemyUserDatastore
 
 from app import create_app, db
 from app.models import (
-    UserModel,
+    User,
     Material,
     Brand,
     Type,
     Place,
-    RoleModel,
+    Role,
     Comment,
     # Repair,
     # Stored, Place
@@ -22,7 +22,7 @@ from app.models import (
 app = create_app(os.getenv("FLASK_ENVIRONMENT") or "default")
 
 # Setup Flask-Security
-user_datastore = SQLAlchemyUserDatastore(db, UserModel, RoleModel)
+user_datastore = SQLAlchemyUserDatastore(db, User, Role)
 security = Security(app, user_datastore)
 
 
@@ -31,7 +31,7 @@ def make_shell_context():
     """Create a shell context that adds the DB instance and models to the shell session."""
     return {
         "db": db,
-        "User": UserModel,
+        "User": User,
         "Material": Material,
         "Brand": Brand,
         "Type": Type,

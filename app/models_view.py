@@ -18,7 +18,7 @@ from wtforms import validators
 from wtforms.validators import Regexp
 
 from app import db
-from app.models import Brand, Comment, Material, Owner, Place, TypeLOV, UserModel
+from app.models import Brand, Comment, Material, Owner, Place, TypeLOV, User
 from config import Config
 
 import app.utils
@@ -508,7 +508,7 @@ class UserAdmin(CustomUserView):
         return current_user.has_role("superadmin") or current_user.has_role("admin")
 
     def on_model_change(self, form, model, is_created):
-        _user = UserModel.query.filter_by(username=form.username.data).first()
+        _user = User.query.filter_by(username=form.username.data).first()
         if _user.fs_uniquifier is None:
             _user.fs_uniquifier = uuid.uuid4().hex
         _user.password = hash_password(form.password.data)
