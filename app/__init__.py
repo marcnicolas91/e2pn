@@ -76,10 +76,10 @@ def create_app(config_name) -> Flask:
         TypeLOV,
         User,
         Owner,
-        Comment,
     )
     from app.e2pn_models import (
         Brand,
+        Comment,
         Place,
     )
     from app.models_view import (

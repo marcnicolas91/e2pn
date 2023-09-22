@@ -11,10 +11,10 @@ from app.models import (
     Material,
     Type,
     Role,
-    Comment,
 )
 from app.e2pn_models import (
     Brand,
+    Comment,
     Place,
 )
 
