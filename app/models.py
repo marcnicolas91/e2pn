@@ -7,7 +7,10 @@ from datetime import datetime
 from flask_security.models import fsqla
 
 from app import db
-from app.e2pn_models import Place
+from app.e2pn_models import (
+    Brand,
+    Place,
+)
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 assets_filepath = os.path.join(basedir, "assets/")
@@ -154,24 +157,6 @@ class Repair(db.Model):
 
     def __repr__(self):  # noqa: D105
         return f"<Repair {self.id}-{self.status}>"
-
-
-# pylint: disable=too-few-public-methods
-class Brand(db.Model):
-    """Define a Brand.
-
-    Each Material is sold by a Brand and a Brand builds many Materials.
-    'Material.id_brand' is the foreign key of the relationship between Material
-    and Brand.
-    """
-
-    __tablename__ = "Brand"
-
-    id_brand = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(20), nullable=False, default="")
-
-    def __str__(self):
-        return self.name
 
 
 # pylint: disable=too-few-public-methods

@@ -73,13 +73,15 @@ def create_app(config_name) -> Flask:
     # pylint: disable=import-outside-toplevel
     from app.models import (
         Material,
-        Brand,
         TypeLOV,
         User,
         Owner,
         Comment,
     )
-    from app.e2pn_models import Place
+    from app.e2pn_models import (
+        Brand,
+        Place,
+    )
     from app.models_view import (
         OwnerModelView,
         MaterialsAdminIndexView,
