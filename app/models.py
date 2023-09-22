@@ -7,7 +7,7 @@ from datetime import datetime
 from flask_security.models import fsqla
 
 from app import db
-from app.e2pn_models.places import Place
+from app.e2pn_models import Place
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 assets_filepath = os.path.join(basedir, "assets/")

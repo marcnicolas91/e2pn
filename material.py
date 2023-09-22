@@ -14,7 +14,7 @@ from app.models import (
     Role,
     Comment,
 )
-from app.e2pn_models.places import Place
+from app.e2pn_models import Place
 
 app = create_app(os.getenv("FLASK_ENVIRONMENT") or "default")
 

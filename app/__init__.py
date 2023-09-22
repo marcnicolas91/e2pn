@@ -79,7 +79,7 @@ def create_app(config_name) -> Flask:
         Owner,
         Comment,
     )
-    from app.e2pn_models.places import Place
+    from app.e2pn_models import Place
     from app.models_view import (
         OwnerModelView,
         MaterialsAdminIndexView,
