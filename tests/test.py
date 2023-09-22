@@ -1,6 +1,6 @@
 import unittest
 from app import create_app, db
-from app.models import User
+from app.e2pn_models import User
 from config import Config
 
 

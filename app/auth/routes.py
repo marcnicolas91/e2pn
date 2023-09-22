@@ -8,7 +8,7 @@ from werkzeug.urls import url_parse
 from app import db
 from app.auth import auth_bp
 from app.auth.forms import LoginForm
-from app.models import User
+from app.e2pn_models import User
 from datetime import datetime
 
 

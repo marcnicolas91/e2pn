@@ -13,6 +13,7 @@ from app.e2pn_models import (
     Owner,
     Place,
     TypeLOV,
+    User,
 )
 
 basedir = os.path.abspath(os.path.dirname(__file__))
@@ -33,26 +34,6 @@ class Role(fsqla.FsRoleMixin, db.Model):
 
     def __str__(self):
         return self.name
-
-
-class User(fsqla.FsUserMixin, db.Model):
-    """Define a User with its password management.
-
-    The mixin class 'FsUserMixin' is provided by Flask-Security-Too; it gives
-    some generic implementations that are appropriate for our user model class.
-    """
-
-    __tablename__: str = "user"
-
-    roles = db.relationship(
-        "Role", secondary="roles_users", backref=db.backref("user", lazy="dynamic")
-    )
-
-    def __repr__(self):  # noqa: D105
-        return f"<User {self.username}>"
-
-    def __str__(self):
-        return self.username
 
 
 class RolesUsers(db.Model):

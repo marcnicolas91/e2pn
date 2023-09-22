@@ -18,13 +18,14 @@ from wtforms import validators
 from wtforms.validators import Regexp
 
 from app import db
-from app.models import Material, User
+from app.models import Material
 from app.e2pn_models import (
     Brand,
     Comment,
     Owner,
     Place,
     TypeLOV,
+    User,
 )
 from config import Config
 
