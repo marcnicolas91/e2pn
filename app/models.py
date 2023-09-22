@@ -10,6 +10,7 @@ from app import db
 from app.e2pn_models import (
     Brand,
     Comment,
+    Owner,
     Place,
     TypeLOV,
 )
@@ -59,17 +60,6 @@ class RolesUsers(db.Model):
     id = db.Column(db.Integer(), primary_key=True)
     user_id = db.Column("user_id", db.Integer(), db.ForeignKey("user.id"))
     role_id = db.Column("role_id", db.Integer(), db.ForeignKey("role.id"))
-
-
-class Owner(db.Model):
-    """Define a Owner."""
-
-    __tablename__ = "Owner"
-    id_owner = db.Column(db.Integer(), primary_key=True)
-    name = db.Column(db.String(15))
-
-    def __str__(self):
-        return self.name
 
 
 class Stored(db.Model):

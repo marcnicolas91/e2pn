@@ -74,11 +74,11 @@ def create_app(config_name) -> Flask:
     from app.models import (
         Material,
         User,
-        Owner,
     )
     from app.e2pn_models import (
         Brand,
         Comment,
+        Owner,
         Place,
         TypeLOV,
     )
