@@ -9,13 +9,13 @@ from app import create_app, db
 from app.models import (
     User,
     Material,
-    Type,
     Role,
 )
 from app.e2pn_models import (
     Brand,
     Comment,
     Place,
+    Type,
 )
 
 app = create_app(os.getenv("FLASK_ENVIRONMENT") or "default")
