@@ -43,36 +43,6 @@ class RolesUsers(db.Model):
     role_id = db.Column("role_id", db.Integer(), db.ForeignKey("role.id"))
 
 
-class Stored(db.Model):
-    """Associate a Material with a Place.
-
-    A Material can be used in many Places, and a Place can store many Materials.
-    'Stored.id_material' is the foreign key of the relationship between Material
-    and Stored.
-    'Stored.id_place' is the foreign key of the relationship between Place
-    and Stored.
-    """
-
-    __tablename__ = "Stored"
-
-    id_material = db.Column(db.Integer)
-    id_place = db.Column(db.Integer)
-    booked_on = db.Column(db.DateTime)
-    who = db.Column(db.String(25))
-    why = db.Column(db.String(30))
-
-    db.ForeignKeyConstraint(["id_material"], ["material.id"], name="fk_Stored_Material")
-    db.ForeignKeyConstraint(["id_place"], ["place.id"], name="fk_Stored_Place")
-
-    __table_args__ = (
-        db.PrimaryKeyConstraint("id_place", "id_material", "booked_on"),
-        {},
-    )
-
-    def __repr__(self):  # noqa: D105
-        return f"<Stored {self.id_material}-{self.id_place}>"
-
-
 class Material(db.Model):
     """Define a Material with some searchable attributs.
 
