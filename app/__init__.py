@@ -73,6 +73,7 @@ def create_app(config_name) -> Flask:
     # pylint: disable=import-outside-toplevel
     from app.models import (
         Brand,
+        BrandView,
         Comment,
         Owner,
         Material,
@@ -84,7 +85,6 @@ def create_app(config_name) -> Flask:
         OwnerModelView,
         MaterialsAdminIndexView,
         MaterialModelView,
-        BrandModelView,
         TypeViewModelView,
         PlaceModelView,
         UserAdmin,
@@ -98,7 +98,7 @@ def create_app(config_name) -> Flask:
     # Add administrative views to Flask-Admin
     admin.add_view(MaterialModelView(Material, db.session, name="Matériel"))
     admin.add_view(CommentsModelView(Comment, db.session, name="Commentaires"))
-    admin.add_view(BrandModelView(Brand, db.session, name="Marque", category="Autres"))
+    admin.add_view(BrandView(Brand, db.session, name="Marque", category="Autres"))
     admin.add_view(
         TypeViewModelView(TypeLOV, db.session, name="Type", category="Autres")
     )
