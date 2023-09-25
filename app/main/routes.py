@@ -9,7 +9,8 @@ from flask_login import current_user, login_required
 from datetime import datetime
 from app import db
 from app.main import main_bp
-from app.models import Material, Comment
+from app.e2pn_models import Comment
+from app.materials import Material
 
 
 @main_bp.route("/")

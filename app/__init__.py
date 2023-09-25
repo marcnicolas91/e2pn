@@ -71,7 +71,7 @@ def create_app(config_name) -> Flask:
 
     # Customized admin views
     # pylint: disable=import-outside-toplevel
-    from app.models import (
+    from app.materials import (
         Material,
     )
     from app.e2pn_models import (
@@ -190,4 +190,4 @@ def create_app(config_name) -> Flask:
 # of the reciprocal imports at the bottom avoids the error that results from the mutual
 # references between these two files.
 # pylint: disable=wrong-import-position
-from app import models  # noqa: E402, F401
+from app import e2pn_models, materials  # noqa: E402, F401
