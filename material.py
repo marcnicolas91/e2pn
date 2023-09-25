@@ -7,17 +7,14 @@ from flask_security import Security, SQLAlchemyUserDatastore
 
 from app import create_app, db
 from app.models import (
-    User,
-    Material,
     Brand,
-    Type,
+    Comment,
+    Material,
     Place,
     Role,
-    Comment,
-    # Repair,
-    # Stored, Place
+    Type,
+    User,
 )
-
 
 app = create_app(os.getenv("FLASK_ENVIRONMENT") or "default")
 
@@ -37,8 +34,6 @@ def make_shell_context():
         "Type": Type,
         "Comment": Comment,
         "Place": Place
-        # 'Repair': Repair,
-        # Stored': Stored,
     }
 
 

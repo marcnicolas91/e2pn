@@ -72,13 +72,13 @@ def create_app(config_name) -> Flask:
     # Customized admin views
     # pylint: disable=import-outside-toplevel
     from app.models import (
-        Material,
         Brand,
-        TypeLOV,
-        Place,
-        User,
-        Owner,
         Comment,
+        Owner,
+        Material,
+        Place,
+        TypeLOV,
+        User,
     )
     from app.models_view import (
         OwnerModelView,

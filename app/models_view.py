@@ -18,7 +18,15 @@ from wtforms import validators
 from wtforms.validators import Regexp
 
 from app import db
-from app.models import Brand, Comment, Material, Owner, Place, TypeLOV, User
+from app.models import (
+    Brand,
+    Comment,
+    Owner,
+    Material,
+    Place,
+    TypeLOV,
+    User,
+)
 from config import Config
 
 import app.utils
