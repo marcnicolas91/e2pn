@@ -75,6 +75,7 @@ def create_app(config_name) -> Flask:
         Brand,
         BrandView,
         Comment,
+        CommentView,
         Owner,
         Material,
         Place,
@@ -88,7 +89,6 @@ def create_app(config_name) -> Flask:
         TypeViewModelView,
         PlaceModelView,
         UserAdmin,
-        CommentsModelView,
         GetComments,
     )
 
@@ -97,7 +97,7 @@ def create_app(config_name) -> Flask:
 
     # Add administrative views to Flask-Admin
     admin.add_view(MaterialModelView(Material, db.session, name="Matériel"))
-    admin.add_view(CommentsModelView(Comment, db.session, name="Commentaires"))
+    admin.add_view(CommentView(Comment, db.session, name="Commentaires"))
     admin.add_view(BrandView(Brand, db.session, name="Marque", category="Autres"))
     admin.add_view(
         TypeViewModelView(TypeLOV, db.session, name="Type", category="Autres")

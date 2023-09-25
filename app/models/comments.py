@@ -1,9 +1,17 @@
 """Comment Database Model."""
 
+from datetime import datetime
+
+from flask import request
+from flask_admin import expose
+from flask_admin.contrib.sqla import ModelView
+from flask_login import current_user
+from jinja2.utils import markupsafe
+
 from app import db
 
-
 status_Comment_Enum = db.Enum("en attente", "validé", "archivé")
+
 
 # pylint: disable=too-few-public-methods
 class Comment(db.Model):
