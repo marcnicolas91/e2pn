@@ -36,7 +36,6 @@ def make_shell_context():
         "Type": Type,
         "Comment": Comment,
         "Place": Place
-        # 'Repair': Repair,
         # Stored': Stored,
     }
 

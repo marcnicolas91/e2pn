@@ -73,34 +73,6 @@ class Stored(db.Model):
         return f"<Stored {self.id_material}-{self.id_place}>"
 
 
-# pylint: disable=too-few-public-methods
-class Repair(db.Model):
-    """Define a Repair.
-
-    A Material has many Repairs, and a Repair is for one Material.
-    'Repair.id_material' is the foreign key of the relationship between Material
-    and Repair.
-    """
-
-    __tablename__ = "Repair"
-
-    id = db.Column(db.Integer, primary_key=True)
-    id_material = db.Column(
-        db.Integer, db.ForeignKey("Material.id", ondelete="CASCADE", onupdate="CASCADE")
-    )
-    added = db.Column(db.DateTime, nullable=False, default="2022-01-01")
-    repaired = db.Column(db.DateTime, nullable=True)
-    status = db.Column(db.String(15), nullable=False, default="")
-
-    __table_args__ = (
-        db.CheckConstraint("status IN ('', 'en panne', 'en réparation', 'réparé')"),
-        db.CheckConstraint("added < repaired"),
-    )
-
-    def __repr__(self):  # noqa: D105
-        return f"<Repair {self.id}-{self.status}>"
-
-
 class Material(db.Model):
     """Define a Material with some searchable attributs.
 
