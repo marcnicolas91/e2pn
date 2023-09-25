@@ -18,7 +18,7 @@ from wtforms import validators
 from wtforms.validators import Regexp
 
 from app import db
-from app.e2pn_models import (
+from app.models import (
     Brand,
     Comment,
     Owner,

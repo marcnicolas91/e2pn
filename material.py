@@ -6,7 +6,7 @@ import os
 from flask_security import Security, SQLAlchemyUserDatastore
 
 from app import create_app, db
-from app.e2pn_models import (
+from app.models import (
     Brand,
     Comment,
     Material,
