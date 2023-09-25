@@ -1,7 +1,6 @@
 """Material utilities."""
 from sqlalchemy import desc
-from app.materials import Material
-from app.e2pn_models import TypeLOV
+from app.e2pn_models import Material, TypeLOV
 
 
 def _get_prefix(spec: TypeLOV.specification) -> str:

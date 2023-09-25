@@ -1,9 +1,10 @@
 # flake8: noqa
 
-__all__ = ['Brand', 'Comment', 'Owner', 'Place', 'Type', 'TypeLOV', 'User']
+__all__ = ['Brand', 'Comment', 'Material', 'Owner', 'Place', 'Type', 'TypeLOV', 'User']
 
 from .brands import Brand
 from .comments import Comment
+from .materials import Material
 from .owners import Owner
 from .places import Place
 from .roles import Role

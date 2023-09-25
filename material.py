@@ -6,12 +6,10 @@ import os
 from flask_security import Security, SQLAlchemyUserDatastore
 
 from app import create_app, db
-from app.materials import (
-    Material,
-)
 from app.e2pn_models import (
     Brand,
     Comment,
+    Material,
     Place,
     Role,
     Type,

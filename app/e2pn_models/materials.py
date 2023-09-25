@@ -5,13 +5,12 @@ from datetime import datetime
 
 
 from app import db
-from app.e2pn_models import (
-    Brand,
-    Comment,
-    Owner,
-    Place,
-    TypeLOV,
-)
+
+from .brands import Brand
+from .comments import Comment
+from .owners import Owner
+from .places import Place
+from .types import TypeLOV
 
 status_Enum = db.Enum(
     "fonctionnel", "inconnu", "défectueux", "défaillant", name="status"
