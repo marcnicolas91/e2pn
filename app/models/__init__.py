@@ -4,7 +4,7 @@ __all__ = ['Brand', 'Comment', 'Material', 'Owner', 'Place', 'Type', 'TypeLOV', 
 
 from .brands import Brand, BrandView
 from .comments import Comment
-from .comments_view import CommentView
+from .comments_view import DetailsCommentView, CommentsView
 from .materials import Material
 from .owners import Owner
 from .places import Place

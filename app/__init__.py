@@ -75,7 +75,8 @@ def create_app(config_name) -> Flask:
         Brand,
         BrandView,
         Comment,
-        CommentView,
+        DetailsCommentView,
+        CommentsView,
         Owner,
         Material,
         Place,
@@ -89,7 +90,6 @@ def create_app(config_name) -> Flask:
         TypeViewModelView,
         PlaceModelView,
         UserAdmin,
-        GetComments,
     )
 
     admin.name = "E2PN Materials - " + app.config["VERSION"]
@@ -97,7 +97,7 @@ def create_app(config_name) -> Flask:
 
     # Add administrative views to Flask-Admin
     admin.add_view(MaterialModelView(Material, db.session, name="Matériel"))
-    admin.add_view(CommentView(Comment, db.session, name="Commentaires"))
+    admin.add_view(DetailsCommentView(Comment, db.session, name="Commentaires"))
     admin.add_view(BrandView(Brand, db.session, name="Marque", category="Autres"))
     admin.add_view(
         TypeViewModelView(TypeLOV, db.session, name="Type", category="Autres")
@@ -109,7 +109,7 @@ def create_app(config_name) -> Flask:
     admin.add_view(
         UserAdmin(User, db.session, name="Utilisateurs", category="Autres")
     )
-    admin.add_view(GetComments("GetComments", url="/get_new_comments"))
+    admin.add_view(CommentsView("CommentsView", url="/get_new_comments"))
 
     # Add administrative links Menus to Flask-Admin
     admin.add_link(

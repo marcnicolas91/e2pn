@@ -535,25 +535,3 @@ class TypeViewModelView(ModelView):
             and current_user.has_role("superadmin")
             or current_user.has_role("admin")
         )
-
-
-class GetComments(BaseView):
-    def is_visible(self):
-        return False
-
-    @expose("/")
-    def get_comments_from_ids(self):
-        l_cid = request.args.getlist("comments_ids")
-        _comments = Comment.query.filter(Comment.id.in_(l_cid))
-        _all_materials = Material.query.all()
-        return self.render(
-            "admin/comment.html", comments=_comments, materials=_all_materials
-        )
-
-    def is_accessible(self):
-        return (
-            current_user.is_active
-            and current_user.is_authenticated
-            and current_user.has_role("superadmin")
-            or current_user.has_role("admin")
-        )

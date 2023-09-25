@@ -3,16 +3,17 @@
 from datetime import datetime
 
 from flask import request
-from flask_admin import expose
+from flask_admin import BaseView, expose
 from flask_admin.contrib.sqla import ModelView
 from flask_login import current_user
 from jinja2.utils import markupsafe
 from wtforms import validators
 
+from .comments import Comment
 from .materials import Material
 
 
-class CommentView(ModelView):
+class DetailsCommentView(ModelView):
 
     column_list = [
         "material",
@@ -81,7 +82,7 @@ class CommentView(ModelView):
 
     @expose("/new")
     def create_form(self):
-        form = super(CommentView, self).create_form()
+        form = super(DetailsCommentView, self).create_form()
         if request.args.get("id_material"):
             id_mat = request.args.get("id_material")
             mater = Material.query.filter_by(id=id_mat).first()
@@ -115,3 +116,25 @@ class CommentView(ModelView):
             self.can_view_details = False
 
         return True
+
+
+class CommentsView(BaseView):
+    def is_visible(self):
+        return False
+
+    @expose("/")
+    def get_comments_from_ids(self):
+        l_cid = request.args.getlist("comments_ids")
+        _comments = Comment.query.filter(Comment.id.in_(l_cid))
+        _all_materials = Material.query.all()
+        return self.render(
+            "admin/comment.html", comments=_comments, materials=_all_materials
+        )
+
+    def is_accessible(self):
+        return (
+            current_user.is_active
+            and current_user.is_authenticated
+            and current_user.has_role("superadmin")
+            or current_user.has_role("admin")
+        )
