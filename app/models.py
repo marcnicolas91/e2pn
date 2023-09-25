@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """Material Database Model."""
 
-import os
 from datetime import datetime
 
-from flask_security.models import fsqla
 
 from app import db
 from app.e2pn_models import (
@@ -13,34 +11,11 @@ from app.e2pn_models import (
     Owner,
     Place,
     TypeLOV,
-    User,
 )
-
-basedir = os.path.abspath(os.path.dirname(__file__))
-assets_filepath = os.path.join(basedir, "assets/")
 
 status_Enum = db.Enum(
     "fonctionnel", "inconnu", "défectueux", "défaillant", name="status"
 )
-
-
-# Define models for the users and user roles
-class Role(fsqla.FsRoleMixin, db.Model):
-    __tablename__ = "role"
-    id = db.Column(db.Integer(), primary_key=True)
-    name = db.Column(db.String(80), unique=True)
-    description = db.Column(db.String(255))
-    permissions = db.Column(db.UnicodeText)
-
-    def __str__(self):
-        return self.name
-
-
-class RolesUsers(db.Model):
-    __tablename__ = "roles_users"
-    id = db.Column(db.Integer(), primary_key=True)
-    user_id = db.Column("user_id", db.Integer(), db.ForeignKey("user.id"))
-    role_id = db.Column("role_id", db.Integer(), db.ForeignKey("role.id"))
 
 
 class Material(db.Model):

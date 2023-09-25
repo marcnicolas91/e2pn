@@ -7,15 +7,15 @@ from flask_security import Security, SQLAlchemyUserDatastore
 
 from app import create_app, db
 from app.models import (
-    User,
     Material,
-    Role,
 )
 from app.e2pn_models import (
     Brand,
     Comment,
     Place,
+    Role,
     Type,
+    User,
 )
 
 app = create_app(os.getenv("FLASK_ENVIRONMENT") or "default")
