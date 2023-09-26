@@ -59,7 +59,7 @@ class MaterialsAdminIndexView(AdminIndexView):
         return redirect(url_for("main.index"))
 
 
-class MaterialModelView(ModelView):
+class MaterialView(ModelView):
     column_display_pk = False
     can_view_details = True
     details_template = "admin/material_details.html"
