@@ -1,6 +1,16 @@
 """Material utilities."""
+
+import os
+
+import pyqrcode
 from sqlalchemy import desc
+
 from app.models import Material, TypeLOV
+from config import Config
+
+
+basedir = os.path.abspath(os.path.dirname(__file__))
+assets_filepath = os.path.join(basedir, "assets/")
 
 
 def _get_prefix(spec: TypeLOV.specification) -> str:
@@ -71,3 +81,30 @@ def build_reference(spec: TypeLOV.specification) -> str:
         next_number = last_number + 1
         reference = f"{prefix}-{next_number:02d}"
     return reference
+
+
+def create_one_qrcode(_id):
+    """
+    Crée le QRCode d'un Material pointant vers sa page d'édition.
+
+    Parameters
+    ----------
+    _id : str
+        Id du Material dont on veut créer le QRCode.
+
+    Returns
+    -------
+    str
+        le nom du fichier du QRCode ('qrcode/material_id_N.png').
+    """
+
+    filename_thumb = f"qrcode/material_id_{_id}_thumb.png"
+    filename = f"qrcode/material_id_{_id}.png"
+    filepath_thumb = assets_filepath + filename_thumb
+    filepath = assets_filepath + filename
+    url_qrcode = Config.URL_SERVER + "material/details/?id=" + _id
+
+    qrcode = pyqrcode.create(url_qrcode)
+    qrcode.png(filepath, scale=1)
+    qrcode.png(filepath_thumb, scale=1)
+    return filename

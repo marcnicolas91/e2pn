@@ -1,21 +1,16 @@
 # -*- coding: utf-8 -*-
 
 import os
-import uuid
-from datetime import datetime
 
-import pyqrcode
 from flask import current_app, redirect, request, send_file, url_for
-from flask_admin import AdminIndexView, BaseView, expose
+from flask_admin import AdminIndexView
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import current_user
-from flask_security import hash_password
 from jinja2.utils import markupsafe
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 from wtforms import validators
-from wtforms.validators import Regexp
 
 from app import db
 from app.models import (
@@ -25,9 +20,7 @@ from app.models import (
     Material,
     Place,
     TypeLOV,
-    User,
 )
-from config import Config
 
 import app.utils
 
@@ -37,33 +30,6 @@ assets_filepath = os.path.join(basedir, "assets/")
 # TODO: À définir dans `config/Config()` en récupérant le contexte de l'application
 # cf #70 (https://gitlab.in2p3.fr/Web-IJCLab/e2pn/-/issues/70)
 ITEMS_PER_PAGE = 1000
-
-
-def create_one_qrcode(_id):
-    """
-    Crée le QRCode d'un Material pointant vers sa page d'édition.
-
-    Parameters
-    ----------
-    _id : str
-        Id du Material dont on veut créer le QRCode.
-
-    Returns
-    -------
-    str
-        le nom du fichier du QRCode ('qrcode/material_id_N.png').
-    """
-
-    filename_thumb = f"qrcode/material_id_{_id}_thumb.png"
-    filename = f"qrcode/material_id_{_id}.png"
-    filepath_thumb = assets_filepath + filename_thumb
-    filepath = assets_filepath + filename
-    url_qrcode = Config.URL_SERVER + "material/details/?id=" + _id
-
-    qrcode = pyqrcode.create(url_qrcode)
-    qrcode.png(filepath, scale=1)
-    qrcode.png(filepath_thumb, scale=1)
-    return filename
 
 
 class FilterStatusNotDefaillant(BaseSQLAFilter):
@@ -331,7 +297,7 @@ class MaterialModelView(ModelView):
         ids = db.session.query(Material.id).all()
         for _id in ids:
             id_number = str(_id[0])
-            filename_qrcode = create_one_qrcode(id_number)
+            filename_qrcode = app.utils.create_one_qrcode(id_number)
             _material = Material.query.filter_by(id=id_number).first()
             _material.qrcode_path = filename_qrcode
             db.session.commit()
@@ -340,7 +306,7 @@ class MaterialModelView(ModelView):
         if is_created:
             _id = db.session.query(Material.id).order_by(Material.id.desc()).first()
             id_number = str(_id[0])
-            filename_qrcode = create_one_qrcode(id_number)
+            filename_qrcode = app.utils.create_one_qrcode(id_number)
             _material = Material.query.filter_by(id=id_number).first()
             _material.qrcode_path = filename_qrcode
 
