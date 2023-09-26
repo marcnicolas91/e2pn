@@ -73,43 +73,39 @@ def create_app(config_name) -> Flask:
     # pylint: disable=import-outside-toplevel
     from app.models import (
         Brand,
+        BrandView,
         Comment,
-        Owner,
+        Owner, OwnerView,
         Material,
-        Place,
-        TypeLOV,
-        User,
+        Place, PlaceView,
+        TypeLOV, TypeLOVView,
+        User, UserAdmin,
     )
-    from app.models_view import (
-        OwnerModelView,
+    from app.views import (
+        CommentsView,
+        DetailsCommentView,
         MaterialsAdminIndexView,
-        MaterialModelView,
-        BrandModelView,
-        TypeViewModelView,
-        PlaceModelView,
-        UserAdmin,
-        CommentsModelView,
-        GetComments,
+        MaterialView,
     )
 
     admin.name = "E2PN Materials - " + app.config["VERSION"]
     admin.init_app(app, index_view=MaterialsAdminIndexView(name="Accueil"), url="/")
 
     # Add administrative views to Flask-Admin
-    admin.add_view(MaterialModelView(Material, db.session, name="Matériel"))
-    admin.add_view(CommentsModelView(Comment, db.session, name="Commentaires"))
-    admin.add_view(BrandModelView(Brand, db.session, name="Marque", category="Autres"))
+    admin.add_view(MaterialView(Material, db.session, name="Matériel"))
+    admin.add_view(DetailsCommentView(Comment, db.session, name="Commentaires"))
+    admin.add_view(BrandView(Brand, db.session, name="Marque", category="Autres"))
     admin.add_view(
-        TypeViewModelView(TypeLOV, db.session, name="Type", category="Autres")
+        TypeLOVView(TypeLOV, db.session, name="Type", category="Autres")
     )
-    admin.add_view(PlaceModelView(Place, db.session, name="Lieux", category="Autres"))
+    admin.add_view(PlaceView(Place, db.session, name="Lieux", category="Autres"))
     admin.add_view(
-        OwnerModelView(Owner, db.session, name="Propriétaire", category="Autres")
+        OwnerView(Owner, db.session, name="Propriétaire", category="Autres")
     )
     admin.add_view(
         UserAdmin(User, db.session, name="Utilisateurs", category="Autres")
     )
-    admin.add_view(GetComments("GetComments", url="/get_new_comments"))
+    admin.add_view(CommentsView("CommentsView", url="/get_new_comments"))
 
     # Add administrative links Menus to Flask-Admin
     admin.add_link(

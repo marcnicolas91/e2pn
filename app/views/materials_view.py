@@ -1,0 +1,315 @@
+# -*- coding: utf-8 -*-
+
+import os
+
+from flask import current_app, redirect, request, send_file, url_for
+from flask_admin import AdminIndexView
+from flask_admin.contrib.sqla import ModelView
+from flask_admin.contrib.sqla.filters import BaseSQLAFilter
+from flask_login import current_user
+from jinja2.utils import markupsafe
+from reportlab.lib.pagesizes import A4
+from reportlab.pdfgen import canvas
+from wtforms import validators
+
+from app import db
+from app.models import (
+    Brand,
+    Comment,
+    Owner,
+    Material,
+    Place,
+    TypeLOV,
+)
+
+import app.utils
+
+basedir = os.path.abspath(os.path.dirname(__file__))
+assets_filepath = os.path.join(basedir, "assets/")
+
+# TODO: À définir dans `config/Config()` en récupérant le contexte de l'application
+# cf #70 (https://gitlab.in2p3.fr/Web-IJCLab/e2pn/-/issues/70)
+ITEMS_PER_PAGE = 1000
+
+
+class FilterStatusNotDefaillant(BaseSQLAFilter):
+    def apply(self, query, value, alias=None):
+        if value != "0":
+            return query.filter(self.column == "défaillant")
+        else:
+            return query.filter(self.column != "défaillant")
+
+    def operation(self):
+        return "défaillant ?"
+
+
+class MaterialsAdminIndexView(AdminIndexView):
+    """Customized admin index view for Materials application
+
+    Default administrative interface index page when visiting the /admin/ URL.
+    """
+
+    # Flask-Login integration
+    # TODO migrate to Flask-Security?
+    #  (https://flask-admin.readthedocs.io/en/v1.6.0/introduction/#using-flask-security)
+    def is_accessible(self):
+        return current_user.is_authenticated
+
+    def inaccessible_callback(self, name, **kwargs):
+        return redirect(url_for("main.index"))
+
+
+class MaterialView(ModelView):
+    column_display_pk = False
+    can_view_details = True
+    details_template = "admin/material_details.html"
+    column_list = [
+        "types",
+        "reference",
+        "brand",
+        "model",
+        "status",
+        "places",
+        "owner",
+        "inventory_date",
+        "serial_id",
+        "comments",
+        "qrcode_path",
+    ]
+    column_sortable_list = [
+        ("types", "types.specification"),
+        "reference",
+        ("brand", "brand.name"),
+        "model",
+        "status",
+        ("places", "places.room"),
+        ("owner", "owner.name"),
+        "inventory_date",
+        "serial_id",
+        ("comments", "comments.comment_txt"),
+    ]
+
+    column_labels = {
+        "types": "Type",
+        "reference": "Référence",
+        "brand": "Marque",
+        "model": "Modèle",
+        "status": "Status",
+        "places": "Lieux",
+        "owner": "Propriétaire",
+        "inventory_date": "Date d'inventaire",
+        "serial_id": "Numéro de série",
+        "comments": "Commentaires",
+        "qrcode_path": "QRCode",
+    }
+
+    column_hide_backrefs = False
+
+    form_columns = (
+        "types",
+        "reference",
+        "brand",
+        "model",
+        "status",
+        "places",
+        "owner",
+        "inventory_date",
+        "serial_id",
+        "comments",
+        "qrcode_path",
+    )
+    form_excluded_columns = ("added_on",)
+
+    form_args = {"status": {"validators": [validators.DataRequired()]}}
+
+    form_ajax_refs = {
+        "brand": {"fields": (Brand.name,)},
+        "types": {"fields": (TypeLOV.specification,)},
+        "places": {"fields": (Place.room, Place.building)},
+        "owner": {"fields": (Owner.name,)},
+        "comments": {"fields": (Comment.comment_txt,)},
+    }
+
+    column_details_list = form_columns
+    column_searchable_list = [
+        "reference",
+        "brand.name",
+        "types.specification",
+        "model",
+        "status",
+        "places.room",
+        "owner.name",
+        "serial_id",
+        "comments.comment_txt",
+    ]
+
+    column_filters = (
+        FilterStatusNotDefaillant(
+            Material.status, "status défailllant", options=(("1", "Oui"), ("0", "Non"))
+        ),
+        "reference",
+        "serial_id",
+        "types.specification",
+        "places",
+        "status",
+    )
+    page_size = ITEMS_PER_PAGE
+    can_set_page_size = True
+
+    def _list_thumbnail(view, context, model, name):
+        if not model.qrcode_path:
+            return markupsafe.Markup("<p>&#8709;</p>")
+        return markupsafe.Markup(
+            '<a href="%s" target="_blank"><p>&#10004 </p<a>'
+            % (url_for("static", filename=model.qrcode_path))
+        )
+
+    def _html_link_reference(self, context, model, name):
+        material_url = f"{request.host_url}material/details/?id={model.id}"
+        return markupsafe.Markup(f"<a href={material_url}>{model.reference}</a>")
+
+    def _show_last_comment(self, context, model, name):
+        if model.comments:
+            return markupsafe.Markup(f"{model.comments[-1].comment_txt}")
+
+    column_formatters = {
+        "qrcode_path": _list_thumbnail,
+        "reference": _html_link_reference,
+        "comments": _show_last_comment,
+    }
+
+    def on_form_prefill(self, form, id):
+        if not current_user.has_role("superadmin") and not current_user.has_role(
+            "admin"
+        ):
+            form.reference.render_kw = {"disabled": "disabled"}
+            form.brand.render_kw = {"disabled": "disabled"}
+            form.types.render_kw = {"disabled": "disabled"}
+            form.model.render_kw = {"disabled": "disabled"}
+            form.places.render_kw = {"disabled": "disabled"}
+            form.owner.render_kw = {"disabled": "disabled"}
+            form.inventory_date.render_kw = {"disabled": "disabled"}
+            form.serial_id.render_kw = {"disabled": "disabled"}
+            form.qrcode_path.render_kw = {"disabled": "disabled"}
+
+    def inaccessible_callback(self, name, **kwargs):
+        return redirect(url_for("security.login", next=request.url))
+
+    def is_accessible(self):
+        if current_user.is_anonymous:
+            return False
+        if current_user.has_role("superadmin") or current_user.has_role("admin"):
+            self.can_export = True
+            self.can_create = True
+            self.can_delete = True
+            self.can_edit = True
+            self.can_view_details = True
+
+        if current_user.has_role("enseignant"):
+            self.can_export = False
+            self.can_create = False
+            self.can_delete = False
+            self.can_edit = False
+            self.can_view_details = True
+
+        return True
+
+    from flask_admin.actions import action
+
+    @action("export_qrcode", "Export QR Code")
+    def action_export_qrcode(self, ids):
+
+        NB_QRCODES_PER_PAGE = 28
+        NB_QRCODE_PER_LINE = 4
+
+        file_n = assets_filepath + "qrcode.pdf"
+        c1 = canvas.Canvas(file_n, pagesize=A4)
+        y_inter = 115
+        y_dep = 85
+        x_dep = 50
+
+        xs = [
+            x_dep,
+            x_dep + ((A4[0] / 4) - 20),
+            x_dep + 2 * ((A4[0] / 4) - 20),
+            x_dep + 3 * ((A4[0] / 4) - 20),
+        ]
+        ys = [
+            A4[1] - y_dep,  # A4[1] - 120,
+            A4[1] - (y_dep + y_inter),  # A4[1] - 235,
+            A4[1] - (y_dep + 2 * y_inter),  # A4[1] - 345,
+            A4[1] - (y_dep + 3 * y_inter),  # A4[1] - 455,
+            A4[1] - (y_dep + 4 * y_inter),  # A4[1] - 565,
+            A4[1] - (y_dep + 5 * y_inter),  # A4[1] - 675,
+            A4[1] - (y_dep + 6 * y_inter),  # A4[1] - 785
+        ]
+        nb_pages = int(len(ids) / 28) + 1
+        tab_ids = []
+        for i in range(nb_pages):
+            tab_ids.append([])
+            for j in range(NB_QRCODES_PER_PAGE):
+                tab_ids[i].append(0)
+
+        nb_qrcode_page = 0
+        nbpage = 0
+        for _id in ids:
+            if nb_qrcode_page > NB_QRCODES_PER_PAGE - 1:
+                nbpage += 1
+                nb_qrcode_page = 0
+            tab_ids[nbpage][nb_qrcode_page] = _id
+            nb_qrcode_page += 1
+
+        for page in range(nb_pages):
+            for qrcode in range(NB_QRCODES_PER_PAGE):
+                if tab_ids[page][qrcode] == 0:
+                    break
+                num_line = qrcode % NB_QRCODE_PER_LINE
+                num_col = int(qrcode / NB_QRCODE_PER_LINE)
+                _material = Material.query.get(tab_ids[page][qrcode])
+                x = xs[num_line]
+                y = ys[num_col]
+                c1.drawString(x + 5, y - 9, _material.reference)
+                filename = os.path.abspath(
+                    current_app.root_path + "/assets/" + _material.qrcode_path
+                )
+                c1.drawImage(filename, x, y)
+
+            c1.showPage()
+        c1.save()
+        qrcodes_filename = (
+            "qrcodes_from_" + str(ids[0]) + "_to_" + str(ids[-1]) + ".pdf"
+        )
+        return send_file(file_n, as_attachment=True, download_name=qrcodes_filename)
+
+    @action(
+        "moving",
+        "Moving material",
+        "Are you sure you want to move selected material(s)?",
+    )
+    def action_move(self, ids):
+        _places = db.session.query(Place).all()
+        return self.render("admin/material_move.html", places=_places, ids=ids)
+
+    @action("generate_qrcode", "Generate Qrcode")
+    def action_generate_qrcode(self, ids):
+        # En attendant de pouvoir afficher tous les Material sur la meme page
+        # on génère tous les QRCodes quelque soit la sélection cochée
+        ids = db.session.query(Material.id).all()
+        for _id in ids:
+            id_number = str(_id[0])
+            filename_qrcode = app.utils.create_one_qrcode(id_number)
+            _material = Material.query.filter_by(id=id_number).first()
+            _material.qrcode_path = filename_qrcode
+            db.session.commit()
+
+    def after_model_change(self, form, model, is_created):
+        if is_created:
+            _id = db.session.query(Material.id).order_by(Material.id.desc()).first()
+            id_number = str(_id[0])
+            filename_qrcode = app.utils.create_one_qrcode(id_number)
+            _material = Material.query.filter_by(id=id_number).first()
+            _material.qrcode_path = filename_qrcode
+
+            if _material.reference is None:
+                _material.reference = app.utils.build_reference(_material.types)
+            db.session.commit()
