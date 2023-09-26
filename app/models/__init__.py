@@ -9,5 +9,5 @@ from .materials import Material
 from .owners import Owner
 from .places import Place
 from .roles import Role
-from .types import Type, TypeLOV
+from .types import Type, TypeLOV, TypeLOVView
 from .users import User
