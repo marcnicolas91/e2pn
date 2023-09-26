@@ -9,8 +9,7 @@ from flask_login import current_user
 from jinja2.utils import markupsafe
 from wtforms import validators
 
-from .comments import Comment
-from .materials import Material
+from app.models import Comment, Material
 
 
 class DetailsCommentView(ModelView):

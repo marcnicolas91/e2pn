@@ -75,8 +75,6 @@ def create_app(config_name) -> Flask:
         Brand,
         BrandView,
         Comment,
-        DetailsCommentView,
-        CommentsView,
         Owner, OwnerView,
         Material,
         Place, PlaceView,
@@ -84,6 +82,8 @@ def create_app(config_name) -> Flask:
         User, UserAdmin,
     )
     from app.views import (
+        CommentsView,
+        DetailsCommentView,
         MaterialsAdminIndexView,
         MaterialView,
     )

@@ -1,3 +1,4 @@
 # flake8: noqa
 
+from .comments_view import DetailsCommentView, CommentsView
 from .materials_view import MaterialsAdminIndexView, MaterialView
