@@ -81,12 +81,11 @@ def create_app(config_name) -> Flask:
         Material,
         Place, PlaceView,
         TypeLOV, TypeLOVView,
-        User,
+        User, UserAdmin,
     )
     from app.models_view import (
         MaterialsAdminIndexView,
         MaterialModelView,
-        UserAdmin,
     )
 
     admin.name = "E2PN Materials - " + app.config["VERSION"]

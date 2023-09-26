@@ -10,4 +10,4 @@ from .owners import Owner, OwnerView
 from .places import Place, PlaceView
 from .roles import Role
 from .types import Type, TypeLOV, TypeLOVView
-from .users import User
+from .users import User, UserAdmin
