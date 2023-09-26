@@ -77,14 +77,13 @@ def create_app(config_name) -> Flask:
         Comment,
         DetailsCommentView,
         CommentsView,
-        Owner,
+        Owner, OwnerView,
         Material,
         Place, PlaceModelView,
         TypeLOV, TypeLOVView,
         User,
     )
     from app.models_view import (
-        OwnerModelView,
         MaterialsAdminIndexView,
         MaterialModelView,
         UserAdmin,
@@ -102,7 +101,7 @@ def create_app(config_name) -> Flask:
     )
     admin.add_view(PlaceModelView(Place, db.session, name="Lieux", category="Autres"))
     admin.add_view(
-        OwnerModelView(Owner, db.session, name="Propriétaire", category="Autres")
+        OwnerView(Owner, db.session, name="Propriétaire", category="Autres")
     )
     admin.add_view(
         UserAdmin(User, db.session, name="Utilisateurs", category="Autres")
