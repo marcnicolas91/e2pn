@@ -79,7 +79,7 @@ def create_app(config_name) -> Flask:
         CommentsView,
         Owner, OwnerView,
         Material,
-        Place, PlaceModelView,
+        Place, PlaceView,
         TypeLOV, TypeLOVView,
         User,
     )
@@ -99,7 +99,7 @@ def create_app(config_name) -> Flask:
     admin.add_view(
         TypeLOVView(TypeLOV, db.session, name="Type", category="Autres")
     )
-    admin.add_view(PlaceModelView(Place, db.session, name="Lieux", category="Autres"))
+    admin.add_view(PlaceView(Place, db.session, name="Lieux", category="Autres"))
     admin.add_view(
         OwnerView(Owner, db.session, name="Propriétaire", category="Autres")
     )

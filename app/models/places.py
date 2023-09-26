@@ -22,7 +22,7 @@ class Place(db.Model):
         return self.building + " - " + self.room
 
 
-class PlaceModelView(ModelView):
+class PlaceView(ModelView):
     """Customized Place View in order to allow delete places"""
 
     can_delete = True  # enable model deletion
