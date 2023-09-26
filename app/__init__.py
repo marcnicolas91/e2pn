@@ -79,7 +79,7 @@ def create_app(config_name) -> Flask:
         CommentsView,
         Owner,
         Material,
-        Place,
+        Place, PlaceModelView,
         TypeLOV, TypeLOVView,
         User,
     )
@@ -87,7 +87,6 @@ def create_app(config_name) -> Flask:
         OwnerModelView,
         MaterialsAdminIndexView,
         MaterialModelView,
-        PlaceModelView,
         UserAdmin,
     )
 
