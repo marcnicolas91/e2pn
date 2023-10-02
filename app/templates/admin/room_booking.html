@@ -1,0 +1,26 @@
+{% extends 'admin/model/create.html' %}
+
+{% block head %}
+    <meta charset="UTF-8">
+    <script src="https://unpkg.com/alpinejs@3.13.0/dist/cdn.min.js" defer></script>
+    <title>Réservation de Salle</title>
+{% endblock %}
+
+{% block body %}
+<p>Veuillez choisir votre type de réservation :</p>
+<div x-data="{lists: [{id: 1, name: 'Réservation Unique'}, {id: 2, name: 'Réservation Récurrente'}], selectedListID: ''}">
+  <template x-for="list in lists" :key="list.id">
+    <div>
+      <input x-model="selectedListID" type="radio" :value="list.id.toString()" :id="list.name">
+      <label :for="list.name" x-text="list.name"></label>
+    </div>
+  </template>
+  <template x-if="selectedListID == 1">
+      <div>Unique</div>
+  </template>
+  <template x-if="selectedListID == 2">
+      <div>Récurente</div>
+  </template>
+</div>
+{% endblock body %}
+
