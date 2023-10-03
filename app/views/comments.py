@@ -66,11 +66,11 @@ class DetailsCommentView(ModelView):
         """
         return self.get_url("material.details_view", id=model.id_material)
 
-    def _format_date_added_on(self, context, model, name):
+    def _format_date_added_on(self, model):
         if model.added_on:
             return model.added_on.strftime("%d/%m/%Y %H:%M")
 
-    def _html_link_material(self, context, model, name):
+    def _html_link_material(self, model):
         material_url = f"{request.host_url}material/details/?id={model.id_material}"
         mater = Material.query.filter_by(id=model.id_material).first()
         return markupsafe.Markup(f"<a href={material_url}>{mater.reference}</a>")
