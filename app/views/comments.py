@@ -81,8 +81,6 @@ class DetailsCommentView(ModelView):
     }
 
     @expose("/new")
-    def create_form(self):
-        form = super(DetailsCommentView, self).create_form()
     def create_form(self, obj=None):
         form = super().create_form()
         if request.args.get("id_material"):
