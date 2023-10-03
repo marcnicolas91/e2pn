@@ -120,9 +120,6 @@ class DetailsCommentView(ModelView):
 
 
 class CommentsView(BaseView):
-    def is_visible(self):
-        return False
-
     """The view to display comments attached to a Material list."""
     @expose("/")
     def get_comments_from_ids(self):
@@ -133,6 +130,9 @@ class CommentsView(BaseView):
         return self.render(
             "admin/comment.html", comments=_comments, materials=_all_materials
         )
+
+    def is_visible(self):
+        return False
 
     def is_accessible(self):
         return (
