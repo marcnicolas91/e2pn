@@ -73,7 +73,6 @@ def create_app(config_name) -> Flask:
     # pylint: disable=import-outside-toplevel
     from app.models import (
         Brand,
-        BrandView,
         Comment,
         Owner, OwnerView,
         Material,
@@ -82,6 +81,7 @@ def create_app(config_name) -> Flask:
         User, UserAdmin,
     )
     from app.views import (
+        BrandView,
         CommentsView,
         DetailsCommentView,
         MaterialsAdminIndexView,
