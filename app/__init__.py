@@ -78,7 +78,7 @@ def create_app(config_name) -> Flask:
         Material,
         Place,
         TypeLOV,
-        User, UserAdmin,
+        User,
     )
     from app.views import (
         BrandView,
@@ -89,6 +89,7 @@ def create_app(config_name) -> Flask:
         OwnerView,
         PlaceView,
         TypeLOVView,
+        UserAdmin,
     )
 
     admin.name = "E2PN Materials - " + app.config["VERSION"]

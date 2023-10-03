@@ -9,4 +9,4 @@ from .owners import Owner
 from .places import Place
 from .roles import Role
 from .types import Type, TypeLOV
-from .users import User, UserAdmin
+from .users import User
