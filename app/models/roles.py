@@ -7,6 +7,7 @@ from app import db
 
 # Define models for the users and user roles
 class Role(fsqla.FsRoleMixin, db.Model):
+    """Define a role."""
     __tablename__ = "role"
     id = db.Column(db.Integer(), primary_key=True)
     name = db.Column(db.String(80), unique=True)
@@ -19,6 +20,7 @@ class Role(fsqla.FsRoleMixin, db.Model):
 
 # pylint: disable=too-few-public-methods
 class RolesUsers(db.Model):
+    """The association between Roles and Users."""
     __tablename__ = "roles_users"
     id = db.Column(db.Integer(), primary_key=True)
     user_id = db.Column("user_id", db.Integer(), db.ForeignKey("user.id"))
