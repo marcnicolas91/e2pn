@@ -4,9 +4,11 @@
 The routes are the different URLs that the application implements.
 """
 
+from datetime import datetime
+
 from flask import redirect, url_for, request
 from flask_login import current_user, login_required
-from datetime import datetime
+
 from app import db
 from app.main import main_bp
 from app.models import Comment, Material

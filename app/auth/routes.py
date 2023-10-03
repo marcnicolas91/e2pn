@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """Material authentication routes."""
 
+from datetime import datetime
+
 from flask import flash, redirect, url_for, request
 from flask_login import current_user, login_user, logout_user
 from werkzeug.urls import url_parse
@@ -9,7 +11,6 @@ from app import db
 from app.auth import auth_bp
 from app.auth.forms import LoginForm
 from app.models import User
-from datetime import datetime
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
