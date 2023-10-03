@@ -19,8 +19,7 @@ def index():
     """Manage the default URLs."""
     if not current_user.is_authenticated:
         return redirect(url_for("security.login"))
-    else:
-        return redirect("/admin")
+    return redirect("/admin")
 
 
 @main_bp.route("/material/move/", methods=["GET", "POST"])
@@ -35,7 +34,7 @@ def move_material():
         for _id in material_ids_to_move:
             _material = Material.query.filter_by(id=_id).first()
             _material.id_place = chosen_place
-            db.session.commit()  #pylint:disable=no-member
+            db.session.commit()  # pylint:disable=no-member
 
     return redirect("/material")
 
@@ -48,8 +47,7 @@ def search_reference_material():
     _material = Material.query.filter_by(reference=reference_to_search).first()
     if _material:
         return redirect("/material/details/?id=" + str(_material.id))
-    else:
-        return redirect("/")
+    return redirect("/")
 
 
 @main_bp.route("/comment/validate/", methods=["GET", "POST"])
@@ -60,7 +58,7 @@ def change_comment_status():
     for ids in comment_ids:
         _comments = Comment.query.filter_by(id=ids).first()
         _comments.status = "validé"
-        db.session.commit()  #pylint:disable=no-member
+        db.session.commit()  # pylint:disable=no-member
     return redirect("/")
 
 
@@ -69,9 +67,9 @@ def change_comment_status():
 def suppress_comments():
     # pylint: disable=missing-function-docstring
     comment_ids = request.args.getlist("commentsids")
-    for id in comment_ids:
-        Comment.query.filter_by(id=id).delete()
-        db.session.commit()  #pylint:disable=no-member
+    for comment_id in comment_ids:
+        Comment.query.filter_by(id=comment_id).delete()
+        db.session.commit()  # pylint:disable=no-member
     return redirect("/")
 
 
@@ -79,7 +77,7 @@ def suppress_comments():
 @login_required
 def validate_edition():
     # pylint: disable=missing-function-docstring
-    id_comment = request.args.get("id_comment")
+    comment_id = request.args.get("id_comment")
     material = request.args.get("material")
     comment_txt = request.args.get("comment_txt")
     ens_name = request.args.get("ens_name")
@@ -88,7 +86,7 @@ def validate_edition():
     added_on = datetime.strptime(added_on_str, "%Y-%m-%d %H:%M:%S")
 
     _material = Material.query.filter_by(id=int(material)).first()
-    _comments = Comment.query.filter_by(id=id_comment).first()
+    _comments = Comment.query.filter_by(id=comment_id).first()
 
     _comments.material = _material
     _comments.comment_txt = comment_txt
@@ -97,6 +95,6 @@ def validate_edition():
     _comments.status = "validé"
     _comments.added_on = added_on
 
-    db.session.commit()  #pylint:disable=no-member
+    db.session.commit()  # pylint:disable=no-member
 
     return redirect("/")
