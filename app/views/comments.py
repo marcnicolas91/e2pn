@@ -13,6 +13,7 @@ from app.models import Comment, Material
 
 
 class DetailsCommentView(ModelView):
+    """Display a comment with all details."""
 
     column_list = [
         "material",
@@ -121,8 +122,10 @@ class CommentsView(BaseView):
     def is_visible(self):
         return False
 
+    """The view to display comments attached to a Material list."""
     @expose("/")
     def get_comments_from_ids(self):
+        """Display comments attached to a Material list."""
         l_cid = request.args.getlist("comments_ids")
         _comments = Comment.query.filter(Comment.id.in_(l_cid))
         _all_materials = Material.query.all()
