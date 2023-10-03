@@ -125,7 +125,7 @@ class CommentsView(BaseView):
     def get_comments_from_ids(self):
         """Display comments attached to a Material list."""
         l_cid = request.args.getlist("comments_ids")
-        _comments = Comment.query.filter(Comment.id.in_(l_cid))
+        _comments = Comment.query.filter(Comment.id.in_(l_cid))  # pylint:disable=no-member
         _all_materials = Material.query.all()
         return self.render(
             "admin/comment.html", comments=_comments, materials=_all_materials
