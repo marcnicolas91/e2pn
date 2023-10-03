@@ -76,7 +76,7 @@ def create_app(config_name) -> Flask:
         Comment,
         Owner,
         Material,
-        Place, PlaceView,
+        Place,
         TypeLOV, TypeLOVView,
         User, UserAdmin,
     )
@@ -87,6 +87,7 @@ def create_app(config_name) -> Flask:
         MaterialsAdminIndexView,
         MaterialView,
         OwnerView,
+        PlaceView,
     )
 
     admin.name = "E2PN Materials - " + app.config["VERSION"]
