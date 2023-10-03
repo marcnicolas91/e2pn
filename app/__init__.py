@@ -73,19 +73,23 @@ def create_app(config_name) -> Flask:
     # pylint: disable=import-outside-toplevel
     from app.models import (
         Brand,
-        BrandView,
         Comment,
-        Owner, OwnerView,
+        Owner,
         Material,
-        Place, PlaceView,
-        TypeLOV, TypeLOVView,
-        User, UserAdmin,
+        Place,
+        TypeLOV,
+        User,
     )
     from app.views import (
+        BrandView,
         CommentsView,
         DetailsCommentView,
         MaterialsAdminIndexView,
         MaterialView,
+        OwnerView,
+        PlaceView,
+        TypeLOVView,
+        UserAdmin,
     )
 
     admin.name = "E2PN Materials - " + app.config["VERSION"]
