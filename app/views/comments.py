@@ -69,6 +69,7 @@ class DetailsCommentView(ModelView):
     def _format_date_added_on(self, model):
         if model.added_on:
             return model.added_on.strftime("%d/%m/%Y %H:%M")
+        return None
 
     def _html_link_material(self, model):
         material_url = f"{request.host_url}material/details/?id={model.id_material}"
