@@ -4,6 +4,7 @@
 from app import db
 
 
+# pylint: disable=too-few-public-methods
 class Owner(db.Model):
     """Define a Owner."""
 

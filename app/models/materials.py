@@ -17,6 +17,7 @@ status_Enum = db.Enum(
 )
 
 
+# pylint: disable=too-few-public-methods
 class Material(db.Model):
     """Define a Material with some searchable attributs.
 

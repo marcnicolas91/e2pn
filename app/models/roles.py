@@ -17,6 +17,7 @@ class Role(fsqla.FsRoleMixin, db.Model):
         return f"{self.name}"
 
 
+# pylint: disable=too-few-public-methods
 class RolesUsers(db.Model):
     __tablename__ = "roles_users"
     id = db.Column(db.Integer(), primary_key=True)
