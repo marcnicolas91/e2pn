@@ -35,7 +35,7 @@ def move_material():
         for _id in material_ids_to_move:
             _material = Material.query.filter_by(id=_id).first()
             _material.id_place = chosen_place
-            db.session.commit()
+            db.session.commit()  #pylint:disable=no-member
 
     return redirect("/material")
 
@@ -60,7 +60,7 @@ def change_comment_status():
     for ids in comment_ids:
         _comments = Comment.query.filter_by(id=ids).first()
         _comments.status = "validé"
-        db.session.commit()
+        db.session.commit()  #pylint:disable=no-member
     return redirect("/")
 
 
@@ -71,7 +71,7 @@ def suppress_comments():
     comment_ids = request.args.getlist("commentsids")
     for id in comment_ids:
         Comment.query.filter_by(id=id).delete()
-        db.session.commit()
+        db.session.commit()  #pylint:disable=no-member
     return redirect("/")
 
 
@@ -97,6 +97,6 @@ def validate_edition():
     _comments.status = "validé"
     _comments.added_on = added_on
 
-    db.session.commit()
+    db.session.commit()  #pylint:disable=no-member
 
     return redirect("/")
