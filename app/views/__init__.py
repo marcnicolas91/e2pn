@@ -3,7 +3,7 @@
 
 from .brands import BrandView
 from .comments import DetailsCommentView, CommentsView
-from .materials_view import MaterialsAdminIndexView, MaterialView
+from .materials import MaterialsAdminIndexView, MaterialView
 from .owners import OwnerView
 from .places import PlaceView
 from .types import TypeModelView, TypeLOVView
