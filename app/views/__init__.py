@@ -1,4 +1,5 @@
 # flake8: noqa
+""" E2PN Views module."""
 
 
 from .brands import BrandView

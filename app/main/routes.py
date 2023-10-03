@@ -26,6 +26,7 @@ def index():
 @main_bp.route("/material/move/", methods=["GET", "POST"])
 @login_required
 def move_material():
+    # pylint: disable=missing-function-docstring
     chosen_place = request.form.get("places")
     material_to_move = request.form.get("ids")
 
@@ -42,6 +43,7 @@ def move_material():
 @main_bp.route("/material/search_reference/", methods=["GET", "POST"])
 @login_required
 def search_reference_material():
+    # pylint: disable=missing-function-docstring
     reference_to_search = request.form.get("reference_to_search")
     _material = Material.query.filter_by(reference=reference_to_search).first()
     if _material:
@@ -53,6 +55,7 @@ def search_reference_material():
 @main_bp.route("/comment/validate/", methods=["GET", "POST"])
 @login_required
 def change_comment_status():
+    # pylint: disable=missing-function-docstring
     comment_ids = request.args.getlist("commentsids")
     for ids in comment_ids:
         _comments = Comment.query.filter_by(id=ids).first()
@@ -64,6 +67,7 @@ def change_comment_status():
 @main_bp.route("/comment/remove/", methods=["GET", "POST"])
 @login_required
 def suppress_comments():
+    # pylint: disable=missing-function-docstring
     comment_ids = request.args.getlist("commentsids")
     for id in comment_ids:
         Comment.query.filter_by(id=id).delete()
@@ -74,6 +78,7 @@ def suppress_comments():
 @main_bp.route("/comment/validate_edition/", methods=["GET"])
 @login_required
 def validate_edition():
+    # pylint: disable=missing-function-docstring
     id_comment = request.args.get("id_comment")
     material = request.args.get("material")
     comment_txt = request.args.get("comment_txt")

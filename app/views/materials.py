@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+""" E2PN Material views."""
 
 import os
 
