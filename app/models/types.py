@@ -1,7 +1,5 @@
 """Type Database Models."""
 
-from flask_admin.contrib.sqla import ModelView
-from flask_login import current_user
 
 from app import db
 
@@ -25,7 +23,7 @@ class Type(db.Model):
     __table_args__ = (db.PrimaryKeyConstraint("id_type"),)
 
     def __str__(self):
-        return self.name
+        return f"{self.name}"
 
 
 class TypeLOV(db.Model):
@@ -41,7 +39,7 @@ class TypeLOV(db.Model):
     prefix = db.Column(db.String(12), nullable=True)
 
     def __str__(self):
-        return self.specification
+        return f"{self.specification}"
 
 
 class TypeView(db.Model):
@@ -55,4 +53,4 @@ class TypeView(db.Model):
     specification = db.Column(db.String, name="specification")
 
     def __str__(self):
-        return self.specification
+        return f"{self.specification}"

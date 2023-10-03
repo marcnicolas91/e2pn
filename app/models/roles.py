@@ -14,7 +14,7 @@ class Role(fsqla.FsRoleMixin, db.Model):
     permissions = db.Column(db.UnicodeText)
 
     def __str__(self):
-        return self.name
+        return f"{self.name}"
 
 
 class RolesUsers(db.Model):

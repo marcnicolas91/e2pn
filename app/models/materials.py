@@ -68,4 +68,4 @@ class Material(db.Model):
     comment = db.Column(db.String(100), nullable=True)
 
     def __str__(self):
-        return self.reference
+        return f"{self.reference}"

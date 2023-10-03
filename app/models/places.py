@@ -1,7 +1,5 @@
 """Places Database Model."""
 
-from flask_admin.contrib.sqla import ModelView
-from flask_login import current_user
 
 from app import db
 
@@ -19,4 +17,4 @@ class Place(db.Model):
         return f"<Place {self.id} - {self.building} - {self.room}>"
 
     def __str__(self):
-        return self.building + " - " + self.room
+        return f"{self.building} - {self.room}"
