@@ -74,7 +74,7 @@ def create_app(config_name) -> Flask:
     from app.models import (
         Brand,
         Comment,
-        Owner, OwnerView,
+        Owner,
         Material,
         Place, PlaceView,
         TypeLOV, TypeLOVView,
@@ -86,6 +86,7 @@ def create_app(config_name) -> Flask:
         DetailsCommentView,
         MaterialsAdminIndexView,
         MaterialView,
+        OwnerView,
     )
 
     admin.name = "E2PN Materials - " + app.config["VERSION"]
