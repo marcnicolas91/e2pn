@@ -224,26 +224,30 @@ class MaterialView(ModelView):
 
         return True
 
+    # pylint: disable=invalid-name, too-many-locals
     @action("export_qrcode", "Export QR Code")
     def action_export_qrcode(self, ids):
-        """Export an array of QRCode as PDF file."""
+        """Export an array of QRCode as PDF file.
 
+        x for horizontal positions
+        y for vertical positions
+        """
 
-        c1 = canvas.Canvas(file_n, pagesize=A4)
         file_n = assets_dirpath + "qrcode.pdf"
+        poster = canvas.Canvas(file_n, pagesize=A4)
         y_inter = 115
         y_dep = 85
         x_dep = 50
 
-        xs = [
+        x_positions = [
             x_dep,
             x_dep + ((A4[0] / 4) - 20),
             x_dep + 2 * ((A4[0] / 4) - 20),
             x_dep + 3 * ((A4[0] / 4) - 20),
         ]
-        ys = [
-            A4[1] - y_dep,  # A4[1] - 120,
-            A4[1] - (y_dep + y_inter),  # A4[1] - 235,
+        y_positions = [
+            A4[1] - y_dep,                  # A4[1] - 120,
+            A4[1] - (y_dep + y_inter),      # A4[1] - 235,
             A4[1] - (y_dep + 2 * y_inter),  # A4[1] - 345,
             A4[1] - (y_dep + 3 * y_inter),  # A4[1] - 455,
             A4[1] - (y_dep + 4 * y_inter),  # A4[1] - 565,
@@ -254,7 +258,7 @@ class MaterialView(ModelView):
         tab_ids = []
         for i in range(nb_pages):
             tab_ids.append([])
-            for j in range(NB_QRCODES_PER_PAGE):
+            for _ in range(NB_QRCODES_PER_PAGE):
                 tab_ids[i].append(0)
 
         nb_qrcode_page = 0
@@ -273,16 +277,16 @@ class MaterialView(ModelView):
                 num_line = qrcode % NB_QRCODE_PER_LINE
                 num_col = int(qrcode / NB_QRCODE_PER_LINE)
                 _material = Material.query.get(tab_ids[page][qrcode])
-                x = xs[num_line]
-                y = ys[num_col]
-                c1.drawString(x + 5, y - 9, _material.reference)
+                x = x_positions[num_line]
+                y = y_positions[num_col]
+                poster.drawString(x + 5, y - 9, _material.reference)
                 filename = os.path.abspath(
                     current_app.root_path + "/assets/" + _material.qrcode_path
                 )
-                c1.drawImage(filename, x, y)
+                poster.drawImage(filename, x, y)
 
-            c1.showPage()
-        c1.save()
+            poster.showPage()
+        poster.save()
         qrcodes_filename = (
             "qrcodes_from_" + str(ids[0]) + "_to_" + str(ids[-1]) + ".pdf"
         )
