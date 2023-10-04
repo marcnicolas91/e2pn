@@ -188,6 +188,7 @@ class MaterialView(ModelView):
         "comments": _show_last_comment,
     }
 
+    # pylint: disable=redefined-builtin
     def on_form_prefill(self, form, id):
         if not current_user.has_role("superadmin") and not current_user.has_role(
             "admin"
