@@ -166,10 +166,8 @@ class MaterialView(ModelView):
     def _list_thumbnail(self, model):
         if not model.qrcode_path:
             return markupsafe.Markup("<p>&#8709;</p>")
-        return markupsafe.Markup(
-            '<a href="%s" target="_blank"><p>&#10004 </p<a>'
-            % (url_for("static", filename=model.qrcode_path))
-        )
+        file_url = url_for("static", filename=model.qrcode_path)
+        return markupsafe.Markup(f'<a href="{file_url}" target="_blank"><p>&#10004 </p<a>')
 
     def _html_link_reference(self, model):
         material_url = f"{request.host_url}material/details/?id={model.id}"
