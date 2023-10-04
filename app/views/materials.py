@@ -39,8 +39,7 @@ class FilterStatusNotDefaillant(BaseSQLAFilter):
     def apply(self, query, value, alias=None):
         if value != "0":
             return query.filter(self.column == "défaillant")
-        else:
-            return query.filter(self.column != "défaillant")
+        return query.filter(self.column != "défaillant")
 
     def operation(self):
         return "défaillant ?"
