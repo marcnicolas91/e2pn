@@ -172,11 +172,14 @@ class MaterialView(ModelView):
 
     def _html_link_reference(self, model):
         material_url = f"{request.host_url}material/details/?id={model.id}"
-        return markupsafe.Markup(f"<a href={material_url}>{model.reference}</a>")
+        if material_url:
+            return markupsafe.Markup(f"<a href={material_url}>{model.reference}</a>")
+        return None
 
     def _show_last_comment(self, model):
         if model.comments:
             return markupsafe.Markup(f"{model.comments[-1].comment_txt}")
+        return None
 
     column_formatters = {
         "qrcode_path": _list_thumbnail,
