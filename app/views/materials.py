@@ -5,6 +5,7 @@ import os
 
 from flask import current_app, redirect, request, send_file, url_for
 from flask_admin import AdminIndexView
+from flask_admin.actions import action
 from flask_admin.contrib.sqla import ModelView
 from flask_admin.contrib.sqla.filters import BaseSQLAFilter
 from flask_login import current_user
@@ -222,8 +223,6 @@ class MaterialView(ModelView):
             self.can_view_details = True
 
         return True
-
-    from flask_admin.actions import action
 
     @action("export_qrcode", "Export QR Code")
     def action_export_qrcode(self, ids):
