@@ -25,8 +25,9 @@ from app.models import (
 
 import app.utils
 
-basedir = os.path.abspath(os.path.dirname(__file__))
-assets_filepath = os.path.join(basedir, "assets/")
+views_dir = os.path.dirname(__file__)
+base_dir = os.path.abspath(os.path.dirname(views_dir))
+assets_dirpath = os.path.join(base_dir, "assets/")
 
 # TODO: À définir dans `config/Config()` en récupérant le contexte de l'application
 # cf #70 (https://gitlab.in2p3.fr/Web-IJCLab/e2pn/-/issues/70)
@@ -226,8 +227,8 @@ class MaterialView(ModelView):
         NB_QRCODES_PER_PAGE = 28
         NB_QRCODE_PER_LINE = 4
 
-        file_n = assets_filepath + "qrcode.pdf"
         c1 = canvas.Canvas(file_n, pagesize=A4)
+        file_n = assets_dirpath + "qrcode.pdf"
         y_inter = 115
         y_dep = 85
         x_dep = 50
