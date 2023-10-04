@@ -25,13 +25,16 @@ from app.models import (
 
 import app.utils
 
-views_dir = os.path.dirname(__file__)
-base_dir = os.path.abspath(os.path.dirname(views_dir))
-assets_dirpath = os.path.join(base_dir, "assets/")
-
 # TODO: À définir dans `config/Config()` en récupérant le contexte de l'application
 # cf #70 (https://gitlab.in2p3.fr/Web-IJCLab/e2pn/-/issues/70)
 ITEMS_PER_PAGE = 1000
+
+NB_QRCODES_PER_PAGE = 28
+NB_QRCODE_PER_LINE = 4
+
+views_dir = os.path.dirname(__file__)
+base_dir = os.path.abspath(os.path.dirname(views_dir))
+assets_dirpath = os.path.join(base_dir, "assets/")
 
 
 # pylint: disable=missing-class-docstring
@@ -223,8 +226,6 @@ class MaterialView(ModelView):
     def action_export_qrcode(self, ids):
         """Export an array of QRCode as PDF file."""
 
-        NB_QRCODES_PER_PAGE = 28
-        NB_QRCODE_PER_LINE = 4
 
         c1 = canvas.Canvas(file_n, pagesize=A4)
         file_n = assets_dirpath + "qrcode.pdf"
