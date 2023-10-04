@@ -33,6 +33,7 @@ assets_filepath = os.path.join(basedir, "assets/")
 ITEMS_PER_PAGE = 1000
 
 
+# pylint: disable=missing-class-docstring
 class FilterStatusNotDefaillant(BaseSQLAFilter):
     def apply(self, query, value, alias=None):
         if value != "0":
@@ -61,6 +62,7 @@ class MaterialsAdminIndexView(AdminIndexView):
 
 
 class MaterialView(ModelView):
+    """Display a detailed material."""
     column_display_pk = False
     can_view_details = True
     details_template = "admin/material_details.html"
@@ -219,6 +221,7 @@ class MaterialView(ModelView):
 
     @action("export_qrcode", "Export QR Code")
     def action_export_qrcode(self, ids):
+        """Export an array of QRCode as PDF file."""
 
         NB_QRCODES_PER_PAGE = 28
         NB_QRCODE_PER_LINE = 4
@@ -287,15 +290,15 @@ class MaterialView(ModelView):
         "Moving material",
         "Are you sure you want to move selected material(s)?",
     )
-    def action_move(self, ids):
+    def action_move(self, ids):  # pylint: disable=missing-function-docstring
         _places = db.session.query(Place).all()  # pylint:disable=no-member
         return self.render("admin/material_move.html", places=_places, ids=ids)
 
-    # pylint:disable=no-member
+    # pylint:disable=no-member, missing-function-docstring
     @action("generate_qrcode", "Generate Qrcode")
     def action_generate_qrcode(self, ids):
         # En attendant de pouvoir afficher tous les Material sur la meme page
-        # on génère tous les QRCodes quelque soit la sélection cochée
+        # on génère tous les QRCodes quelle que soit la sélection cochée
         ids = db.session.query(Material.id).all()
         for _id in ids:
             id_number = str(_id[0])
