@@ -288,9 +288,10 @@ class MaterialView(ModelView):
         "Are you sure you want to move selected material(s)?",
     )
     def action_move(self, ids):
-        _places = db.session.query(Place).all()
+        _places = db.session.query(Place).all()  # pylint:disable=no-member
         return self.render("admin/material_move.html", places=_places, ids=ids)
 
+    # pylint:disable=no-member
     @action("generate_qrcode", "Generate Qrcode")
     def action_generate_qrcode(self, ids):
         # En attendant de pouvoir afficher tous les Material sur la meme page
@@ -303,6 +304,7 @@ class MaterialView(ModelView):
             _material.qrcode_path = filename_qrcode
             db.session.commit()
 
+    # pylint:disable=no-member
     def after_model_change(self, form, model, is_created):
         if is_created:
             _id = db.session.query(Material.id).order_by(Material.id.desc()).first()
