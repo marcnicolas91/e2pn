@@ -163,19 +163,19 @@ class MaterialView(ModelView):
     page_size = ITEMS_PER_PAGE
     can_set_page_size = True
 
-    def _list_thumbnail(self, model):
+    def _list_thumbnail(view, context, model, name):
         if not model.qrcode_path:
             return markupsafe.Markup("<p>&#8709;</p>")
         file_url = url_for("static", filename=model.qrcode_path)
         return markupsafe.Markup(f'<a href="{file_url}" target="_blank"><p>&#10004 </p<a>')
 
-    def _html_link_reference(self, model):
+    def _html_link_reference(self, context, model, name):
         material_url = f"{request.host_url}material/details/?id={model.id}"
         if material_url:
             return markupsafe.Markup(f"<a href={material_url}>{model.reference}</a>")
         return None
 
-    def _show_last_comment(self, model):
+    def _show_last_comment(self, context, model, name):
         if model.comments:
             return markupsafe.Markup(f"{model.comments[-1].comment_txt}")
         return None
