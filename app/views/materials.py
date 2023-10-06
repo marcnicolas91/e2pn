@@ -163,7 +163,7 @@ class MaterialView(ModelView):
     page_size = ITEMS_PER_PAGE
     can_set_page_size = True
 
-    def _list_thumbnail(view, context, model, name):
+    def _list_thumbnail(self, context, model, name):
         if not model.qrcode_path:
             return markupsafe.Markup("<p>&#8709;</p>")
         file_url = url_for("static", filename=model.qrcode_path)
