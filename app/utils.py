@@ -38,7 +38,7 @@ def _get_last_reference(prefix: str) -> str:
     ref = ""
     search = f"{prefix}%"
     _ref = (
-        Material.query.filter(Material.reference.like(search))
+        Material.query.filter(Material.reference.like(search))  # pylint: disable=no-member
         .order_by(desc(Material.reference))
         .limit(1)
         .one()

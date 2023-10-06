@@ -1,4 +1,5 @@
 # flake8: noqa
+""" E2PN Models module."""
 
 __all__ = ['Brand', 'Comment', 'Material', 'Owner', 'Place', 'Type', 'TypeLOV', 'User']
 

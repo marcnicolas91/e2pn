@@ -17,6 +17,7 @@ status_Enum = db.Enum(
 )
 
 
+# pylint: disable=too-few-public-methods
 class Material(db.Model):
     """Define a Material with some searchable attributs.
 
@@ -68,4 +69,4 @@ class Material(db.Model):
     comment = db.Column(db.String(100), nullable=True)
 
     def __str__(self):
-        return self.reference
+        return f"{self.reference}"

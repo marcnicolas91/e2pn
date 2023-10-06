@@ -58,6 +58,7 @@ class CustomUserView(ModelView):
 
 
 class UserAdmin(CustomUserView):
+    """Display users."""
     def is_accessible(self):
         if current_user.is_anonymous:
             return False

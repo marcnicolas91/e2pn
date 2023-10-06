@@ -18,4 +18,4 @@ class Brand(db.Model):
     name = db.Column(db.String(20), nullable=False, default="")
 
     def __str__(self):
-        return self.name
+        return f"{self.name}"

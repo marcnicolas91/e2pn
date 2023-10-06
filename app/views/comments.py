@@ -13,6 +13,7 @@ from app.models import Comment, Material
 
 
 class DetailsCommentView(ModelView):
+    """Display a comment with all details."""
 
     column_list = [
         "material",
@@ -68,6 +69,7 @@ class DetailsCommentView(ModelView):
     def _format_date_added_on(self, context, model, name):
         if model.added_on:
             return model.added_on.strftime("%d/%m/%Y %H:%M")
+        return None
 
     def _html_link_material(self, context, model, name):
         material_url = f"{request.host_url}material/details/?id={model.id_material}"
@@ -80,8 +82,8 @@ class DetailsCommentView(ModelView):
     }
 
     @expose("/new")
-    def create_form(self):
-        form = super(DetailsCommentView, self).create_form()
+    def create_form(self, obj=None):
+        form = super().create_form()
         if request.args.get("id_material"):
             id_mat = request.args.get("id_material")
             mater = Material.query.filter_by(id=id_mat).first()
@@ -118,17 +120,19 @@ class DetailsCommentView(ModelView):
 
 
 class CommentsView(BaseView):
-    def is_visible(self):
-        return False
-
+    """The view to display comments attached to a Material list."""
     @expose("/")
     def get_comments_from_ids(self):
+        """Display comments attached to a Material list."""
         l_cid = request.args.getlist("comments_ids")
-        _comments = Comment.query.filter(Comment.id.in_(l_cid))
+        _comments = Comment.query.filter(Comment.id.in_(l_cid))  # pylint:disable=no-member
         _all_materials = Material.query.all()
         return self.render(
             "admin/comment.html", comments=_comments, materials=_all_materials
         )
+
+    def is_visible(self):
+        return False
 
     def is_accessible(self):
         return (
