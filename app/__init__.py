@@ -79,6 +79,7 @@ def create_app(config_name) -> Flask:
         Place,
         TypeLOV,
         User,
+        Reservation,
     )
     from app.views import (
         BrandView,
@@ -90,6 +91,7 @@ def create_app(config_name) -> Flask:
         PlaceView,
         TypeLOVView,
         UserAdmin,
+        ReservationView,
     )
 
     admin.name = "E2PN Materials - " + app.config["VERSION"]
@@ -110,6 +112,8 @@ def create_app(config_name) -> Flask:
         UserAdmin(User, db.session, name="Utilisateurs", category="Autres")
     )
     admin.add_view(CommentsView("CommentsView", url="/get_new_comments"))
+
+    admin.add_view(ReservationView(Reservation, db.session, name="Reservation"))
 
     # Add administrative links Menus to Flask-Admin
     admin.add_link(

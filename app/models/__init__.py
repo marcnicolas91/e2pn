@@ -11,3 +11,4 @@ from .places import Place
 from .roles import Role
 from .types import Type, TypeLOV
 from .users import User
+from .reservations import Reservation

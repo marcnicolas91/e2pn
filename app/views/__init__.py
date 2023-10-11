@@ -9,3 +9,4 @@ from .owners import OwnerView
 from .places import PlaceView
 from .types import TypeModelView, TypeLOVView
 from .users import UserAdmin
+from .reservations import ReservationView
