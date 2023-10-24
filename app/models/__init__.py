@@ -1,7 +1,18 @@
 # flake8: noqa
 """ E2PN Models module."""
 
-__all__ = ['Brand', 'Comment', 'Material', 'Owner', 'Place', 'Type', 'TypeLOV', 'User']
+__all__ = [
+    "Brand",
+    "Comment",
+    "Material",
+    "Owner",
+    "Place",
+    "Type",
+    "TypeLOV",
+    "User",
+    "Reservation",
+    "Formation",
+]
 
 from .brands import Brand
 from .comments import Comment
@@ -12,3 +23,4 @@ from .roles import Role
 from .types import Type, TypeLOV
 from .users import User
 from .reservations import Reservation
+from .formation import Formation

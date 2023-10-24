@@ -14,6 +14,7 @@ from app.models import (
     Role,
     Type,
     User,
+    Formation,
 )
 
 app = create_app(os.getenv("FLASK_ENVIRONMENT") or "default")
@@ -33,7 +34,7 @@ def make_shell_context():
         "Brand": Brand,
         "Type": Type,
         "Comment": Comment,
-        "Place": Place
+        "Place": Place,
     }
 
 
@@ -44,9 +45,7 @@ def get_count_comment_waiting_validation():
     Returns:
         int: The count of comments with status "en attente".
     """
-    all_new_comments_count = Comment.query.where(
-        Comment.status == "en attente"
-    ).count()
+    all_new_comments_count = Comment.query.where(Comment.status == "en attente").count()
 
     return all_new_comments_count
 
@@ -61,14 +60,26 @@ def get_ids_new_comment():
         str: A string of comment IDs with status "en attente",
              formatted as a URL parameter string.
     """
-    comments = Comment.query.where(
-        Comment.status == "en attente"
-    )
+    comments = Comment.query.where(Comment.status == "en attente")
 
     comments_ids = [str(comment.id) for comment in comments]
     comments_ids_url = "&".join(f"comments_ids={id}" for id in comments_ids)
 
     return comments_ids_url
+
+
+@app.template_global()
+def get_all_places():
+
+    places = Place.query.all()
+    return places
+
+
+@app.template_global()
+def get_formation():
+
+    formations = Formation.query.all()
+    return formations
 
 
 def get_id_material_from_markdown(reference):
