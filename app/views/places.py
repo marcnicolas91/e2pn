@@ -17,6 +17,7 @@ class PlaceView(ModelView):
         "building": "Bâtiment",
         "room": "Salle",
     }
+    column_list = ["building", "room"]
 
     def is_accessible(self):
         return (

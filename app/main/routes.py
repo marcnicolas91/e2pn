@@ -9,9 +9,10 @@ from datetime import datetime
 from flask import redirect, url_for, request
 from flask_login import current_user, login_required
 
+from datetime import datetime, timedelta
 from app import db
 from app.main import main_bp
-from app.models import Comment, Material
+from app.models import Comment, Material, Reservation, Place
 
 
 @main_bp.route("/")
@@ -98,3 +99,41 @@ def validate_edition():
     db.session.commit()  # pylint:disable=no-member
 
     return redirect("/")
+
+
+@main_bp.route("/reservation/reservation/", methods=["GET", "POST"])
+@login_required
+def validate_reservation():
+    if request.form.get("day") is None:
+        if request.form.get("AM") is not None:
+            start_hour = timedelta(hours=8, minutes=30, seconds=00)
+            end_hour = timedelta(hours=12, minutes=30, seconds=00)
+        if request.form.get("PM") is not None:
+            start_hour = timedelta(hours=13, minutes=30, seconds=00)
+            end_hour = timedelta(hours=17, minutes=30, seconds=00)
+    else:
+        start_hour = timedelta(hours=8, minutes=30, seconds=00)
+        end_hour = timedelta(hours=17, minutes=30, seconds=00)
+    if request.form.get("debutdate") is not None:
+        start_date_0 = datetime.strptime(request.form.get("debutdate"), "%Y-%m-%d")
+        start_date = start_date_0 + start_hour
+    if request.form.get("findate") is not None:
+        end_date_0 = datetime.strptime(request.form.get("findate"), "%Y-%m-%d")
+        end_date = end_date_0 + end_hour
+    if request.form.get("formation") is not None:
+        form = request.form.get("formation")
+
+    if len(request.form.getlist("places")) is not None:
+        places = request.form.getlist("places")
+
+    reservation = Reservation(start_date=start_date, end_date=end_date, formation=form)
+    db.session.add(reservation)
+    db.session.commit()
+
+    for place in places:
+        _place = Place.query.filter_by(id=int(place)).first()
+        _place.id_reservation = reservation.id
+
+    db.session.commit()
+
+    return redirect("/reservation")

@@ -1,17 +1,10 @@
-"""Brand Database Model."""
-
-from flask_admin.contrib.sqla import ModelView
-from flask_login import current_user
-from datetime import date
-
-
+"""Formation Database Model."""
 from app import db
 
 
 # pylint: disable=too-few-public-methods
 class Formation(db.Model):
-    """Define a Formation.
-    """
+    """Define a Formation."""
 
     __tablename__ = "Formation"
 
@@ -23,15 +16,3 @@ class Formation(db.Model):
 
     def __str__(self):
         return self.name
-
-
-class FormationView(ModelView):
-    """Customized Formation View"""
-
-    def is_accessible(self):
-        return (
-            current_user.is_active
-            and current_user.is_authenticated
-            and current_user.has_role("superadmin")
-            or current_user.has_role("admin")
-        )
