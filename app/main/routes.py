@@ -3,9 +3,6 @@
 
 The routes are the different URLs that the application implements.
 """
-
-from datetime import datetime
-
 from flask import redirect, url_for, request
 from flask_login import current_user, login_required
 
@@ -131,8 +128,9 @@ def validate_reservation():
     db.session.commit()
 
     for place in places:
+
         _place = Place.query.filter_by(id=int(place)).first()
-        _place.id_reservation = reservation.id
+        reservation.places.append = _place
 
     db.session.commit()
 
