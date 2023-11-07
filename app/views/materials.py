@@ -30,8 +30,8 @@ import app.utils
 # cf #70 (https://gitlab.in2p3.fr/Web-IJCLab/e2pn/-/issues/70)
 ITEMS_PER_PAGE = 1000
 
-NB_QRCODES_PER_PAGE = 28
-NB_QRCODE_PER_LINE = 4
+NB_QRCODES_PER_PAGE = 14
+NB_QRCODE_PER_LINE = 2
 
 views_dir = os.path.dirname(__file__)
 base_dir = os.path.abspath(os.path.dirname(views_dir))
@@ -67,6 +67,7 @@ class MaterialsAdminIndexView(AdminIndexView):
 
 class MaterialView(ModelView):
     """Display a detailed material."""
+
     column_display_pk = False
     can_view_details = True
     details_template = "admin/material_details.html"
@@ -167,7 +168,9 @@ class MaterialView(ModelView):
         if not model.qrcode_path:
             return markupsafe.Markup("<p>&#8709;</p>")
         file_url = url_for("static", filename=model.qrcode_path)
-        return markupsafe.Markup(f'<a href="{file_url}" target="_blank"><p>&#10004 </p<a>')
+        return markupsafe.Markup(
+            f'<a href="{file_url}" target="_blank"><p>&#10004 </p<a>'
+        )
 
     def _html_link_reference(self, context, model, name):
         material_url = f"{request.host_url}material/details/?id={model.id}"
@@ -236,24 +239,22 @@ class MaterialView(ModelView):
         poster = canvas.Canvas(file_n, pagesize=A4)
         y_inter = 115
         y_dep = 85
-        x_dep = 50
+        x_dep = 100
 
         x_positions = [
             x_dep,
-            x_dep + ((A4[0] / 4) - 20),
-            x_dep + 2 * ((A4[0] / 4) - 20),
-            x_dep + 3 * ((A4[0] / 4) - 20),
+            x_dep + ((A4[0] / 2) - 20),
         ]
         y_positions = [
-            A4[1] - y_dep,                  # A4[1] - 120,
-            A4[1] - (y_dep + y_inter),      # A4[1] - 235,
+            A4[1] - y_dep,  # A4[1] - 120,
+            A4[1] - (y_dep + y_inter),  # A4[1] - 235,
             A4[1] - (y_dep + 2 * y_inter),  # A4[1] - 345,
             A4[1] - (y_dep + 3 * y_inter),  # A4[1] - 455,
             A4[1] - (y_dep + 4 * y_inter),  # A4[1] - 565,
             A4[1] - (y_dep + 5 * y_inter),  # A4[1] - 675,
             A4[1] - (y_dep + 6 * y_inter),  # A4[1] - 785
         ]
-        nb_pages = int(len(ids) / 28) + 1
+        nb_pages = int(len(ids) / NB_QRCODES_PER_PAGE) + 1
         tab_ids = []
         for i in range(nb_pages):
             tab_ids.append([])
@@ -278,11 +279,18 @@ class MaterialView(ModelView):
                 _material = Material.query.get(tab_ids[page][qrcode])
                 x = x_positions[num_line]
                 y = y_positions[num_col]
-                poster.drawString(x + 5, y - 9, _material.reference)
-                filename = os.path.abspath(
+                # poster.drawString(x+5, y - 9, _material.reference)
+                poster.drawString(x - 10, y - 11, _material.reference)
+                filename_qrcodes = os.path.abspath(
                     current_app.root_path + "/assets/" + _material.qrcode_path
                 )
-                poster.drawImage(filename, x, y)
+                filename_logo = os.path.abspath(
+                    current_app.root_path + "/assets/image/e2pn_logo.png"
+                )
+                # poster.drawImage(filename_qrcodes, x-35, y)
+                # poster.drawImage(filename_logo, x+20, y+8, width=35, height=35)
+                poster.drawImage(filename_logo, x - 35, y, width=35, height=35)
+                poster.drawImage(filename_qrcodes, x, y)
 
             poster.showPage()
         poster.save()
