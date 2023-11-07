@@ -119,18 +119,27 @@ def validate_reservation():
         end_date = end_date_0 + end_hour
     if request.form.get("formation") is not None:
         form = request.form.get("formation")
+    if request.form.get("responsable"):
+        responsable = request.form.get("responsable")
 
     if len(request.form.getlist("places")) is not None:
         places = request.form.getlist("places")
 
-    reservation = Reservation(start_date=start_date, end_date=end_date, formation=form)
+    reservation = Reservation(
+        start_date=start_date,
+        end_date=end_date,
+        formation=form,
+        responsable=responsable,
+    )
+
     db.session.add(reservation)
     db.session.commit()
 
     for place in places:
 
         _place = Place.query.filter_by(id=int(place)).first()
-        reservation.places.append = _place
+        _place.query.with_parent = reservation
+        reservation.query.with_parent = _place
 
     db.session.commit()
 
