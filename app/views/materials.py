@@ -279,16 +279,14 @@ class MaterialView(ModelView):
                 _material = Material.query.get(tab_ids[page][qrcode])
                 x = x_positions[num_line]
                 y = y_positions[num_col]
-                # poster.drawString(x+5, y - 9, _material.reference)
-                poster.drawString(x - 10, y - 11, _material.reference)
+                poster.drawString(x - 20, y - 15, _material.reference)
                 filename_qrcodes = os.path.abspath(
                     current_app.root_path + "/assets/" + _material.qrcode_path
                 )
                 filename_logo = os.path.abspath(
-                    current_app.root_path + "/assets/image/e2pn_logo.png"
+                    current_app.root_path + "/assets/image/e2pn_logo_qrcodes.png"
                 )
-                # poster.drawImage(filename_qrcodes, x-35, y)
-                # poster.drawImage(filename_logo, x+20, y+8, width=35, height=35)
+
                 poster.drawImage(filename_logo, x - 35, y, width=35, height=35)
                 poster.drawImage(filename_qrcodes, x, y)
 
