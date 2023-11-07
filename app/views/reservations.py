@@ -9,6 +9,7 @@ class ReservationView(ModelView):
     column_display_pk = False
     create_template = "admin/room_booking.html"
     can_view_details = True
+    column_hide_backrefs = False
 
     form_columns = ("formations", "places", "start_date", "end_date", "responsable")
 
