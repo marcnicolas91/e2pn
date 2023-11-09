@@ -112,3 +112,8 @@ bddvm2local:
 # Upload database file to E2PN APP
 bddlocal2vm:
 	cp db/e2pn.db $(E2PNVM):$(E2PNDBDIR)
+
+exportschema:
+	@echo " "
+	@echo "=== Export schema ==="
+	-db/extract-db-schema.sh
