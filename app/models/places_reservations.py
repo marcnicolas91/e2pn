@@ -5,8 +5,8 @@ from sqlalchemy import Column, ForeignKey, Table
 from .formation import Formation
 
 
-association_table = Table(
-    "association_table",
+places_reservations = Table(
+    "places_reservations",
     db.metadata,
     Column("place_id", ForeignKey("Place.id"), primary_key=True),
     Column("reservation_id", ForeignKey("Reservation.id"), primary_key=True),
@@ -23,7 +23,7 @@ class Place(db.Model):
     room = db.Column(db.String(25), nullable=False, default="réserve")
 
     reservation = db.relationship(
-        "Reservation", back_populates="places", secondary=association_table
+        "Reservation", secondary=places_reservations, back_populates="places"
     )
 
     def __repr__(self):  # noqa: D105
@@ -47,7 +47,7 @@ class Reservation(db.Model):
     formations = db.relationship(Formation)
 
     places = db.relationship(
-        "Place", secondary="association_table", back_populates="reservation"
+        "Place", secondary=places_reservations, back_populates="reservation"
     )
 
     responsable = db.Column(db.String(30), nullable=False, default="")
