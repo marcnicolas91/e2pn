@@ -23,9 +23,7 @@ def _get_prefix(spec: TypeLOV.specification) -> str:
     """
     prefix = None
     specification = str(spec)
-    print("SPEC : ", specification)
     _type = TypeLOV.query.filter_by(specification=specification).first()
-    print("_type : ", _type)
     if _type:
         prefix = _type.prefix
     return prefix
@@ -40,7 +38,6 @@ def _get_last_reference(prefix: str) -> str:
     """
     ref = ""
     search = f"{prefix}%"
-    print("Search : ", search)
 
     try:
         _ref = (
@@ -55,7 +52,6 @@ def _get_last_reference(prefix: str) -> str:
             ref = _ref.reference
     except NoResultFound:
         ref = prefix + "-00"
-    print("REF : ", ref)
     return ref
 
 
@@ -88,7 +84,6 @@ def build_reference(spec: TypeLOV.specification) -> str:
     prefix = _get_prefix(specification)
     last_reference = _get_last_reference(prefix)
     last_number = _extract_number(last_reference)
-    # if last_number != 0:
     next_number = last_number + 1
     reference = f"{prefix}-{next_number:02d}"
     return reference
