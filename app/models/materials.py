@@ -34,7 +34,7 @@ class Material(db.Model):
     __tablename__ = "Material"
 
     id = db.Column(db.Integer, primary_key=True)
-    reference = db.Column(db.String(15))
+    reference = db.Column(db.String(15), unique=True)
     type = db.Column(
         db.Integer, db.ForeignKey(TypeLOV.id_type), nullable=False, default=1
     )
