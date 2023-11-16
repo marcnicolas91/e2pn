@@ -4,6 +4,7 @@ import os
 
 import pyqrcode
 from sqlalchemy import desc
+from sqlalchemy.exc import NoResultFound
 
 from app.models import Material, TypeLOV
 from config import Config
@@ -32,19 +33,29 @@ def _get_last_reference(prefix: str) -> str:
     """
     Get last reference for a given prefix.
 
+    If the prefix doesn't exist, initialise a new reference with 'OO' num part.
+
     >>> _get_last_reference('AMP-SPE')
     'AMP-SPE-02'
+    >>> _get_last_reference('XYZ-ABC')
+    'XYZ-ABC-00'
     """
     ref = ""
     search = f"{prefix}%"
-    _ref = (
-        Material.query.filter(Material.reference.like(search))  # pylint: disable=no-member
-        .order_by(desc(Material.reference))
-        .limit(1)
-        .one()
-    )
-    if _ref:
-        ref = _ref.reference
+
+    try:
+        _ref = (
+            Material.query.filter(
+                Material.reference.like(search)
+            )  # pylint: disable=no-member
+            .order_by(desc(Material.reference))
+            .limit(1)
+            .one()
+        )
+        if _ref:
+            ref = _ref.reference
+    except NoResultFound:
+        ref = prefix + "-00"
     return ref
 
 
@@ -77,9 +88,8 @@ def build_reference(spec: TypeLOV.specification) -> str:
     prefix = _get_prefix(specification)
     last_reference = _get_last_reference(prefix)
     last_number = _extract_number(last_reference)
-    if last_number != 0:
-        next_number = last_number + 1
-        reference = f"{prefix}-{next_number:02d}"
+    next_number = last_number + 1
+    reference = f"{prefix}-{next_number:02d}"
     return reference
 
 
