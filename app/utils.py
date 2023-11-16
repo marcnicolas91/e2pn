@@ -33,8 +33,12 @@ def _get_last_reference(prefix: str) -> str:
     """
     Get last reference for a given prefix.
 
+    If the prefix doesn't exist, initialise a new reference with 'OO' num part.
+
     >>> _get_last_reference('AMP-SPE')
     'AMP-SPE-02'
+    >>> _get_last_reference('XYZ-ABC')
+    'XYZ-ABC-00'
     """
     ref = ""
     search = f"{prefix}%"
