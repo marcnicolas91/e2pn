@@ -9,9 +9,10 @@ fi
 
 function usage() {
     printf "Extracts the database schema from E2PN SQLite database.\\n"
-    echo "Usage: $0 [-h] [-f dbname] [-o outputfile]
+    echo "Usage: $0 [-h] [-b] [-f dbname] [-o outputfile]
   Where
       -h : print this help and exit
+      -b : backup the previous schema (add a 'back-' prefix)
       -f dbname : SQLite database filename - Default is 'e2pn.db'
       -o filename : the output file - Default is 'schema.sql'
 
@@ -27,8 +28,11 @@ exit
 SCHEMA_FILE='schema.sql'
 DATABASE_NAME='e2pn.db'
 
-while getopts 'o:f:h' c; do
+unset BACKUP
+
+while getopts 'bo:f:h' c; do
   case $c in
+    b) BACKUP=true ;;
     o) SCHEMA_FILE=$OPTARG ;;
     f) DATABASE_NAME=$OPTARG ;;
     *) usage ;;
@@ -38,10 +42,14 @@ done
 
 cd "$(dirname "$0")"
 
-function remove_previous_file() {
-  echo "Remove the last previous file."
+function manage_previous_file() {
+  echo "Manage the last previous file."
   if [ -f "${SCHEMA_FILE}" ]; then
-    rm -f "${SCHEMA_FILE}"
+    if [ $BACKUP ]; then
+      mv "${SCHEMA_FILE}" back-"${SCHEMA_FILE}"
+    else
+      rm -f "${SCHEMA_FILE}"
+    fi
   fi
 }
 
@@ -81,7 +89,7 @@ function build_footer() {
 
 function main() {
   echo "Main stuff"
-  remove_previous_file
+  manage_previous_file
   build_header
   extract_schema_from_db
   build_footer
