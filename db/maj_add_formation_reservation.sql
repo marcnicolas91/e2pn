@@ -12,7 +12,7 @@ CREATE TABLE "Reservation" (
 	"formation"	VARCHAR(50) NOT NULL,
 	"responsable"	VARCHAR(30),
 	PRIMARY KEY("id" AUTOINCREMENT)
-);
+)
 
 DROP TABLE IF EXISTS Formation;
 CREATE TABLE "Formation" (
@@ -24,15 +24,15 @@ CREATE TABLE "Formation" (
 	PRIMARY KEY("id")
 );
 
-DROP TABLE IF EXISTS places_reservations;
-CREATE TABLE "places_reservations" (
+DROP TABLE IF EXISTS PlacesReservations;
+CREATE TABLE "PlacesReservations" (
 	"place_id"	INTEGER,
 	"reservation_id"	INTEGER,
-	CONSTRAINT fk_place_reservations
-    FOREIGN KEY("place_id") REFERENCES "Place"("id"),
-	CONSTRAINT fk_reservation_places
-    FOREIGN KEY("reservation_id") REFERENCES "Reservation"("id")
-);
+	"id"	INTEGER,
+	PRIMARY KEY("id"),
+	CONSTRAINT "fk_place_reservations" FOREIGN KEY("place_id") REFERENCES "Place"("id"),
+	CONSTRAINT "fk_reservation_places" FOREIGN KEY("reservation_id") REFERENCES "Reservation"("id")
+)
 
 
 INSERT INTO Formation VALUES(1,'Physique Nucléaire','Houdy','pérenne','Master 1 ');
