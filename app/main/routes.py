@@ -123,7 +123,7 @@ def validate_reservation():
         responsable = request.form.get("responsable")
 
     if len(request.form.getlist("places")) is not None:
-        places = request.form.getlist("places")
+        places_to_add = request.form.getlist("places")
 
     reservation = Reservation(
         start_date=start_date,
@@ -132,14 +132,12 @@ def validate_reservation():
         responsable=responsable,
     )
 
+    for place in places_to_add:
+        _place = Place.query.filter_by(id=int(place)).first()
+        reservation.places.append(_place)
+
     db.session.add(reservation)
     db.session.commit()
-
-    for place in places:
-
-        _place = Place.query.filter_by(id=int(place)).first()
-        _place.query.with_parent = reservation
-        reservation.query.with_parent = _place
 
     db.session.commit()
 

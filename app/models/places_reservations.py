@@ -1,16 +1,20 @@
 """Places Database Model."""
 
 from app import db
-from sqlalchemy import Column, ForeignKey, Table
+from sqlalchemy import ForeignKey
 from .formation import Formation
 
 
-places_reservations = Table(
-    "places_reservations",
-    db.metadata,
-    Column("place_id", ForeignKey("Place.id"), primary_key=True),
-    Column("reservation_id", ForeignKey("Reservation.id"), primary_key=True),
-)
+class PlacesReservations(db.Model):
+    """Define PlacesReservations."""
+
+    __tablename__ = "PlacesReservations"
+
+    id = db.Column(db.Integer, primary_key=True)
+    place_id = db.Column("place_id", ForeignKey("Place.id"), primary_key=True)
+    reservation_id = db.Column(
+        "reservation_id", ForeignKey("Reservation.id"), primary_key=True
+    )
 
 
 class Place(db.Model):
@@ -21,10 +25,6 @@ class Place(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     building = db.Column(db.String(10), nullable=False, default="Bat.100")
     room = db.Column(db.String(25), nullable=False, default="réserve")
-
-    reservation = db.relationship(
-        "Reservation", secondary=places_reservations, back_populates="places"
-    )
 
     def __repr__(self):  # noqa: D105
         return f"<Place {self.id} - {self.building} - {self.room}>"
@@ -47,7 +47,9 @@ class Reservation(db.Model):
     formations = db.relationship(Formation)
 
     places = db.relationship(
-        "Place", secondary=places_reservations, back_populates="reservation"
+        "Place",
+        secondary="PlacesReservations",
+        backref=db.backref("reservations", lazy="dynamic"),
     )
 
     responsable = db.Column(db.String(30), nullable=False, default="")
