@@ -1,0 +1,97 @@
+{% extends 'admin/model/create.html' %}
+
+{% block head %}
+    <meta charset="UTF-8">
+    <script src="https://unpkg.com/alpinejs@3.13.0/dist/cdn.min.js" defer></script>
+
+    <title>Réservation de Salle</title>
+{% endblock %}
+
+{% block body %}
+<script>
+
+    function testing(element)
+    {
+       if (element.checked){
+            var am = document.getElementById("am");
+            am.checked = true;
+            var pm = document.getElementById("pm");
+            pm.checked = true;
+       }else{
+            var am = document.getElementById("am");
+            am.checked = false;
+            var pm = document.getElementById("pm");
+            pm.checked = false;
+       }
+    }
+</script>
+<p style="font-weight: bold;">Commencer votre réservation...</p><br>
+<div x-data="{lists: [{id: 1, name: 'Réservation Unique'}, {id: 2, name: 'Réservation Récurrente'}], selectedListID: ''}">
+    <template x-for="list in lists" :key="list.id">
+        <div>
+            <input name="type_reser" x-model="selectedListID" type="radio" :value="list.id.toString()" :id="list.name">
+            <label :for="list.name" x-text="list.name"></label>
+        </div>
+    </template>
+    <template x-if="selectedListID == 1">
+        <form class="form-inline" method="POST" action="{{ url_for('main.validate_reservation') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+            {% set formations = get_formation() %}
+            {% set places = get_all_places() %}
+            <label> Formation : </label>
+            <select name="formation" id="form-select">
+                <option value="">Formation ?</option>
+                    {% for form in formations %}
+                        <option value={{ form.id }}>{{ form.name }}</option>
+                    {% endfor %}
+            </select>
+            <br>
+            <label> Responsable : </label>
+            <input type="text" id="responsable" name="responsable" />
+            <br>
+            <label> Salles : </label>
+            <select name="places" id="places-select" multiple>
+                <option value=""></option>
+                    {% for place in places %}
+                        <option value={{ place.id }}>{{ place.building }} - {{ place.room }}</option>
+                    {% endfor %}
+            </select>
+            <div><br>Date de Début :
+                <input
+                    id="debutdate"
+                    name="debutdate"
+                    type="date"
+                    x-data="{date: new Date($el.dataset.value)}"
+                    :value="date.toLocaleDateString('fr')"
+                >
+                <br><br>Date de Fin : &nbsp;&nbsp;&nbsp;&nbsp;
+                <input
+                    id="findate"
+                    name="findate"
+                    type="date"
+                    x-data="{date: new Date($el.dataset.value)}"
+                    :value="date.toLocaleDateString('fr')"
+                >
+                <br><br>
+                <label>Matin (8h - 12h) </label>&nbsp;<input type="checkbox" id ="am" name="AM" value="AM">
+                <label>Après Midi (14h - 18h) </label>&nbsp;<input type="checkbox" id="pm" name="PM" value="PM">
+                <label>Toute la journée </label>&nbsp;<input type="checkbox" name="day" value="day" onchange="testing(this)">
+            </div>
+            <input type="submit" value="Réserver" />
+        </form>
+    </template>
+        <template x-if="selectedListID == 2">
+            <div>
+                <div>Récurente</div>
+                <br>
+                {% call lib.form_tag(form) %}
+                {{ lib.render_form_fields(form, form_opts=form_opts) }}
+                <div class="form-buttons">
+                  {{ lib.render_form_buttons(return_url, extra()) }}
+                </div>
+                {% endcall %}
+            </div>
+        </template>
+    </div>
+
+{% endblock body %}

@@ -9,7 +9,7 @@ class PlaceView(ModelView):
 
     can_delete = True  # enable model deletion
     column_display_pk = False  # disable primary key displaying
-    column_hide_backrefs = True
+    column_hide_backrefs = False
 
     can_export = True  # enable model exporting
     column_searchable_list = ["room"]
@@ -17,6 +17,7 @@ class PlaceView(ModelView):
         "building": "Bâtiment",
         "room": "Salle",
     }
+    column_list = ["building", "room"]
 
     def is_accessible(self):
         return (

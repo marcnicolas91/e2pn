@@ -9,7 +9,7 @@ from app import db
 from .brands import Brand
 from .comments import Comment
 from .owners import Owner
-from .places import Place
+from .places_reservations import Place
 from .types import TypeLOV
 
 status_Enum = db.Enum(
