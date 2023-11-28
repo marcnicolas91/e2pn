@@ -12,7 +12,7 @@ function usage() {
     echo "Usage: $0 [-h] [-b] [-f dbname] [-o outputfile]
   Where
       -h : print this help and exit
-      -b : backup the previous schema (add a 'back-' prefix)
+      -b : backup the previous schema (add a date 'YYMMDD-HHMM' suffix)
       -f dbname : SQLite database filename - Default is 'e2pn.db'
       -o filename : the output file - Default is 'schema.sql'
 
@@ -46,7 +46,7 @@ function manage_previous_file() {
   echo "Manage the last previous file."
   if [ -f "${SCHEMA_FILE}" ]; then
     if [ $BACKUP ]; then
-      mv "${SCHEMA_FILE}" back-"${SCHEMA_FILE}"
+      mv "${SCHEMA_FILE}" "${SCHEMA_FILE}-$(date "+%y%m%d-%H%M")"
     else
       rm -f "${SCHEMA_FILE}"
     fi
