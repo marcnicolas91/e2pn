@@ -120,6 +120,9 @@ function searchKeyPress(e)
           </a>
         </li>
         {% endif %}
+        {% if current_user.has_role('superadmin') or current_user.has_role('admin')  %}
+        <li><a href="/reservation/new/">Réserver</a> une salle de TP.</li>
+        {% endif %}
         <li><a href="/comment/new/">Ajouter</a> un nouveau commentaire.</li>
       </ul>
       <p class="planning">
