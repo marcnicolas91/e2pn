@@ -107,8 +107,12 @@ def create_app(config_name) -> Flask:
     admin.add_view(PlaceView(Place, db.session, name="Lieux", category="Autres"))
     admin.add_view(OwnerView(Owner, db.session, name="Propriétaire", category="Autres"))
     admin.add_view(UserAdmin(User, db.session, name="Utilisateurs", category="Autres"))
-    admin.add_view(ReservationView(Reservation, db.session, name="Reservation"))
-    admin.add_view(FormationView(Formation, db.session, name="Formation"))
+    admin.add_view(
+        ReservationView(Reservation, db.session, name="Reservation", category="Autres")
+    )
+    admin.add_view(
+        FormationView(Formation, db.session, name="Formation", category="Autres")
+    )
     admin.add_view(CommentsView("CommentsView", url="/get_new_comments"))
 
     # Add administrative links Menus to Flask-Admin
