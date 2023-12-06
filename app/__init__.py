@@ -78,6 +78,7 @@ def create_app(config_name) -> Flask:
         Material,
         Place,
         TypeLOV,
+        Type,
         User,
         Reservation,
         Formation,
@@ -91,6 +92,7 @@ def create_app(config_name) -> Flask:
         OwnerView,
         PlaceView,
         TypeLOVView,
+        TypeModelView,
         UserAdmin,
         ReservationView,
         FormationView,
@@ -113,6 +115,9 @@ def create_app(config_name) -> Flask:
         ReservationView(Reservation, db.session, name="Reservation", category="Autres")
     )
     admin.add_view(TypeLOVView(TypeLOV, db.session, name="Type", category="Autres"))
+    admin.add_view(
+        TypeModelView(Type, db.session, name="Type Original", category="Autres")
+    )
     admin.add_view(UserAdmin(User, db.session, name="Utilisateurs", category="Autres"))
 
     admin.add_view(CommentsView("CommentsView", url="/get_new_comments"))

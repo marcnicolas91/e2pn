@@ -20,7 +20,6 @@ class TypeModelView(ModelView):
             current_user.is_active
             and current_user.is_authenticated
             and current_user.has_role("superadmin")
-            or current_user.has_role("admin")
         )
 
 
