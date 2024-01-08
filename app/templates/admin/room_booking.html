@@ -46,13 +46,19 @@
 
       chart.draw(data, options);
     }
-  </script>
-<style>
-table, th, td {
-  border:1px solid black;
-  text-align: center;
-}
-</style>
+    </script>
+    <script type="text/javascript">
+        function myFunction(){
+            console.log("test");
+            document.getElementById("form").submit();
+        };
+    </script>
+    <style>
+        table, th, td {
+            border:1px solid black;
+            text-align: center;
+        }
+    </style>
     <title>Réservation de Salle</title>
 {% endblock %}
 
@@ -73,9 +79,10 @@ table, th, td {
             pm.checked = false;
        }
     }
+     document.getElementById("Réservation Récurrente").disabled = true;
 </script>
 <p style="font-weight: bold;">Commencer votre réservation...</p><br>
-<div x-data="{lists: [{id: 1, name: 'Réservation Unique'}, {id: 2, name: 'Réservation Récurrente'}], selectedListID: ''}">
+<div x-data="{lists: [{id: 1, name: 'Réservation Unique'}, {id: 2, name: 'Réservation Récurrente', disabled : true}], selectedListID: ''}">
     <template x-for="list in lists" :key="list.id">
         <div>
             <input name="type_reser" x-model="selectedListID" type="radio" :value="list.id.toString()" :id="list.name">
@@ -83,7 +90,7 @@ table, th, td {
         </div>
     </template>
     <template x-if="selectedListID == 1">
-        <form class="form-inline" method="POST" action="{{ url_for('main.validate_reservation') }}">
+        <form class="form-inline" method="POST" action="{{ url_for('main.validate_reservation') }}" id="form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
             {% set formations = get_formation() %}
             {% set places = get_all_places() %}
@@ -126,7 +133,7 @@ table, th, td {
                 <label>Après Midi (14h - 18h) </label>&nbsp;<input type="checkbox" id="pm" name="PM" value="PM">
                 <label>Toute la journée </label>&nbsp;<input type="checkbox" name="day" value="day" onchange="testing(this)">
             </div>
-            <input type="submit" value="Réserver" />
+            <button type="submit" id="show-selected" class="btn btn-primary" onclick="myFunction()">Submit</button>
         </form>
     </template>
         <template x-if="selectedListID == 2">
@@ -141,8 +148,9 @@ table, th, td {
                 {% endcall %}
             </div>
         </template>
+    {% set reservations = get_reservations() %}
+    <!--
     <div>
-        {% set reservations = get_reservations() %}
         {% for reser in reservations %}
             {{ reser.start_date }}
             {{ reser.end_date }}
@@ -152,11 +160,12 @@ table, th, td {
             <br>
         {% endfor %}
     </div>
+    -->
     <div>
         <table>
             <tr>
                 <th>Salles</th>
-                <th>Temps</th>
+
             </tr>
             {% for place in places %}
                 <tr><td> {{ place }} </td>
