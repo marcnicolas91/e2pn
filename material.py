@@ -15,6 +15,7 @@ from app.models import (
     Type,
     User,
     Formation,
+    Reservation,
 )
 
 app = create_app(os.getenv("FLASK_ENVIRONMENT") or "default")
@@ -80,6 +81,12 @@ def get_formation():
 
     formations = Formation.query.all()
     return formations
+
+
+@app.template_global()
+def get_reservations():
+    reservations = Reservation.query.all()
+    return reservations
 
 
 def get_id_material_from_markdown(reference):
