@@ -3,55 +3,26 @@
 {% block head %}
     <meta charset="UTF-8">
     <script src="https://unpkg.com/alpinejs@3.13.0/dist/cdn.min.js" defer></script>
-  <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
-  <script type="text/javascript">
-    google.charts.load('current', {'packages':['gantt']});
-    google.charts.setOnLoadCallback(drawChart);
-
-    function daysToMilliseconds(days) {
-      return days * 24 * 60 * 60 * 1000;
-    }
-
-    function drawChart() {
-
-      var data = new google.visualization.DataTable();
-      data.addColumn('string', 'Task ID');
-      data.addColumn('string', 'Task Name');
-      data.addColumn('date', 'Start Date');
-      data.addColumn('date', 'End Date');
-      data.addColumn('number', 'Duration');
-      data.addColumn('number', 'Percent Complete');
-      data.addColumn('string', 'Dependencies');
-
-      data.addRows([
-        ['Research', 'Find sources',
-         new Date(2023, 0, 1), new Date(2023, 0, 5), null,  100,  null],
-        ['Write', 'Write paper',
-          new Date(2023, 0, 1), new Date(2023, 0, 9), daysToMilliseconds(3), 25, null],
-        ['Cite', 'Create bibliography',
-         new Date(2023, 0, 5), new Date(2023, 0, 7), daysToMilliseconds(1), 20, null],
-        ['Complete', 'Hand in paper',
-         new Date(2023, 0, 8), new Date(2023, 0, 10), daysToMilliseconds(1), 0, null],
-        ['Cite 2', 'Create bibliography',
-         new Date(2023, 0, 10), new Date(2023, 0, 14), daysToMilliseconds(1), 20, null],
-//        ['Outline', 'Outline paper',
-//         null, new Date(2015, 0, 6), daysToMilliseconds(1), 100, null]
-      ]);
-
-      var options = {
-        height: 275
-      };
-
-      var chart = new google.visualization.Gantt(document.getElementById('chart_div'));
-
-      chart.draw(data, options);
-    }
-    </script>
     <script type="text/javascript">
         function myFunction(){
             console.log("test");
             document.getElementById("form").submit();
         };
+
+        function testing(element)
+        {
+            if (element.checked){
+                var am = document.getElementById("am");
+                am.checked = true;
+                var pm = document.getElementById("pm");
+                pm.checked = true;
+            }else{
+                var am = document.getElementById("am");
+                am.checked = false;
+                var pm = document.getElementById("pm");
+                pm.checked = false;
+            }
+        }
     </script>
     <style>
         table, th, td {
@@ -60,27 +31,12 @@
         }
     </style>
     <title>Réservation de Salle</title>
+
+
 {% endblock %}
 
 {% block body %}
-<script>
 
-    function testing(element)
-    {
-       if (element.checked){
-            var am = document.getElementById("am");
-            am.checked = true;
-            var pm = document.getElementById("pm");
-            pm.checked = true;
-       }else{
-            var am = document.getElementById("am");
-            am.checked = false;
-            var pm = document.getElementById("pm");
-            pm.checked = false;
-       }
-    }
-     document.getElementById("Réservation Récurrente").disabled = true;
-</script>
 <p style="font-weight: bold;">Commencer votre réservation...</p><br>
 <div x-data="{lists: [{id: 1, name: 'Réservation Unique'}, {id: 2, name: 'Réservation Récurrente', disabled : true}], selectedListID: ''}">
     <template x-for="list in lists" :key="list.id">
@@ -149,41 +105,28 @@
             </div>
         </template>
     {% set reservations = get_reservations() %}
-    <!--
+    {% set reser = get_reservations() %}
     <div>
-        {% for reser in reservations %}
-            {{ reser.start_date }}
-            {{ reser.end_date }}
-            {% for pl in reser.places %}
-                {{ pl.room }}
-            {% endfor %}
-            <br>
-        {% endfor %}
-    </div>
-    -->
-    <div>
-        <table>
-            <tr>
-                <th>Salles</th>
-
-            </tr>
-            {% for place in places %}
-                <tr><td> {{ place }} </td>
-                {% for resa in reservations %}
-                    <td>
-                    {% for pl in  resa.places %}
-                        {% if pl == place %}
-                             {{ resa }}
-                        {% endif %}
-                    {% endfor %}
-                    </td>
+        {% if reser|length > 0 %}
+        <h2>Salles Déjà Réservées : </h2>
+        {% for place in places %}
+        <ul><li><h4>{{ place }}</h4></li>
+            {% for resa in reservations %}
+                {% for pl in  resa.places %}
+                <ul>
+                    {% if pl == place %}
+                        <li>{{ resa }}</li>
+                    {% endif %}
+                </ul>
                 {% endfor %}
-                </tr>
             {% endfor %}
-        </table>
+            </ul>
+        {% endfor %}
+        {% endif %}
     </div>
 
-<!--    <div id="chart_div"></div> -->
     </div>
+
+</div>
 
 {% endblock body %}
