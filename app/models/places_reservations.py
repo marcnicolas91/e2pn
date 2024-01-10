@@ -55,4 +55,4 @@ class Reservation(db.Model):
     responsable = db.Column(db.String(30), nullable=False, default="")
 
     def __str__(self):
-        return f"{self.responsable} / {self.start_date} - {self.end_date}"
+        return f"Responsable : {self.responsable.upper()} -- {self.start_date.strftime('%d/%m/%y')} à {self.end_date.strftime('%d/%m/%y')}"

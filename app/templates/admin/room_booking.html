@@ -105,23 +105,24 @@
             </div>
         </template>
     {% set reservations = get_reservations() %}
-    {% set reser = get_reservations() %}
     <div>
-        {% if reser|length > 0 %}
-        <h2>Salles Déjà Réservées : </h2>
-        {% for place in places %}
-        <ul><li><h4>{{ place }}</h4></li>
-            {% for resa in reservations %}
-                {% for pl in  resa.places %}
-                <ul>
-                    {% if pl == place %}
-                        <li>{{ resa }}</li>
-                    {% endif %}
-                </ul>
+        {% if reservations|length > 0 %}
+            <h2>Salles Déjà Réservées : </h2>
+            {% for place in places %}
+                <ul><li><h4>{{ place }}</h4></li>
+                {% for resa in reservations|sort(attribute='start_date') %}
+		            {% if resa.start_date > resa.start_date.now() %}
+                        {% for pl in  resa.places %}
+                        <ul>
+                            {% if pl == place %}
+                                {{ resa }}
+                            {% endif %}
+                        </ul>
+                        {% endfor %}
+			        {% endif %}
                 {% endfor %}
+                </ul>
             {% endfor %}
-            </ul>
-        {% endfor %}
         {% endif %}
     </div>
 
