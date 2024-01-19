@@ -9,8 +9,7 @@
             document.getElementById("form").submit();
         };
 
-        function testing(element)
-        {
+        function checkBoxTest(element){
             if (element.checked){
                 var am = document.getElementById("am");
                 am.checked = true;
@@ -87,7 +86,7 @@
                 <br><br>
                 <label>Matin (8h - 12h) </label>&nbsp;<input type="checkbox" id ="am" name="AM" value="AM">
                 <label>Après Midi (14h - 18h) </label>&nbsp;<input type="checkbox" id="pm" name="PM" value="PM">
-                <label>Toute la journée </label>&nbsp;<input type="checkbox" name="day" value="day" onchange="testing(this)">
+                <label>Toute la journée </label>&nbsp;<input type="checkbox" name="day" value="day" onchange="checkBoxTest(this)">
             </div>
             <button type="submit" id="show-selected" class="btn btn-primary" onclick="myFunction()">Submit</button>
         </form>
