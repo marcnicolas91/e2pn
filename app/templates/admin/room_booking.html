@@ -36,7 +36,7 @@
 
 {% block body %}
 
-<p style="font-weight: bold;">Commencer votre réservation...</p><br>
+<p style="font-weight: bold;">Commencer la réservation...</p><br>
 <div x-data="{lists: [{id: 1, name: 'Réservation Unique'}, {id: 2, name: 'Réservation Récurrente', disabled : true}], selectedListID: ''}">
     <template x-for="list in lists" :key="list.id">
         <div>
@@ -67,7 +67,7 @@
                         <option value={{ place.id }}>{{ place.building }} - {{ place.room }}</option>
                     {% endfor %}
             </select>
-            <div><br>Date de Début :
+            <div><br>Date de début :
                 <input
                     id="debutdate"
                     name="debutdate"
@@ -75,7 +75,7 @@
                     x-data="{date: new Date($el.dataset.value)}"
                     :value="date.toLocaleDateString('fr')"
                 >
-                <br><br>Date de Fin : &nbsp;&nbsp;&nbsp;&nbsp;
+                <br><br>Date de fin : &nbsp;&nbsp;&nbsp;&nbsp;
                 <input
                     id="findate"
                     name="findate"
@@ -85,7 +85,7 @@
                 >
                 <br><br>
                 <label>Matin (8h - 12h) </label>&nbsp;<input type="checkbox" id ="am" name="AM" value="AM">
-                <label>Après Midi (14h - 18h) </label>&nbsp;<input type="checkbox" id="pm" name="PM" value="PM">
+                <label>Après midi (14h - 18h) </label>&nbsp;<input type="checkbox" id="pm" name="PM" value="PM">
                 <label>Toute la journée </label>&nbsp;<input type="checkbox" name="day" value="day" onchange="checkBoxTest(this)">
             </div>
             <button type="submit" id="show-selected" class="btn btn-primary" onclick="myFunction()">Submit</button>
@@ -93,7 +93,7 @@
     </template>
         <template x-if="selectedListID == 2">
             <div>
-                <div>Récurente</div>
+                <div>Récurrente</div>
                 <br>
                 {% call lib.form_tag(form) %}
                 {{ lib.render_form_fields(form, form_opts=form_opts) }}
@@ -106,7 +106,7 @@
     {% set reservations = get_reservations() %}
     <div>
         {% if reservations|length > 0 %}
-            <h2>Salles Déjà Réservées : </h2>
+            <h2>Salles réservées : </h2>
             {% for place in places %}
                 <ul><li><h4>{{ place }}</h4></li>
                 {% for resa in reservations|sort(attribute='start_date') %}
