@@ -104,6 +104,7 @@
                 {% endcall %}
             </div>
         </template>
+
     {% set reservations = get_reservations() %}
     <div>
         {% if reservations|length > 0 %}
@@ -111,15 +112,15 @@
             {% for place in places %}
                 <ul><li><h4>{{ place }}</h4></li>
                 {% for resa in reservations|sort(attribute='start_date') %}
-		            {% if resa.start_date > resa.start_date.now() %}
-                        {% for pl in  resa.places %}
-                        <ul>
-                            {% if pl == place %}
-                                {{ resa }}
-                            {% endif %}
-                        </ul>
-                        {% endfor %}
-			        {% endif %}
+                {% if resa.start_date > resa.start_date.now() %}
+                     {% for pl in  resa.places %}
+                     <ul>
+                         {% if pl == place %}
+                             {{ resa }}
+                         {% endif %}
+                     </ul>
+                     {% endfor %}
+                {% endif %}
                 {% endfor %}
                 </ul>
             {% endfor %}
