@@ -36,7 +36,8 @@
 
 {% block body %}
 
-<p style="font-weight: bold;">Commencer la réservation...</p><br>
+<h2>Commencer la réservation...</h2>
+<br>
 <div x-data="{lists: [{id: 1, name: 'Réservation Unique'}, {id: 2, name: 'Réservation Récurrente', disabled : true}], selectedListID: ''}">
     <template x-for="list in lists" :key="list.id">
         <div>
@@ -106,7 +107,7 @@
     {% set reservations = get_reservations() %}
     <div>
         {% if reservations|length > 0 %}
-            <h2>Salles réservées : </h2>
+            <h3>Salles réservées : </h3>
             {% for place in places %}
                 <ul><li><h4>{{ place }}</h4></li>
                 {% for resa in reservations|sort(attribute='start_date') %}
