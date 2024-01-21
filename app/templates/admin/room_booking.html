@@ -41,7 +41,7 @@
 <div x-data="{lists: [{id: 1, name: 'Réservation Unique'}, {id: 2, name: 'Réservation Récurrente', disabled : true}], selectedListID: ''}">
     <template x-for="list in lists" :key="list.id">
         <div>
-            <input name="type_reser" x-model="selectedListID" type="radio" :value="list.id.toString()" :id="list.name">
+            <input name="type_reser" x-model="selectedListID" type="radio" :value="list.id.toString()" :id="list.name" />
             <label :for="list.name" x-text="list.name"></label>
         </div>
     </template>
@@ -75,7 +75,9 @@
                     type="date"
                     x-data="{date: new Date($el.dataset.value)}"
                     :value="date.toLocaleDateString('fr')"
-                >
+
+                    required
+                />
                 <br><br>Date de fin : &nbsp;&nbsp;&nbsp;&nbsp;
                 <input
                     id="findate"
@@ -83,7 +85,8 @@
                     type="date"
                     x-data="{date: new Date($el.dataset.value)}"
                     :value="date.toLocaleDateString('fr')"
-                >
+                    required
+                />
                 <br><br>
                 <label>Matin (8h - 12h) </label>&nbsp;<input type="checkbox" id ="am" name="AM" value="AM">
                 <label>Après midi (14h - 18h) </label>&nbsp;<input type="checkbox" id="pm" name="PM" value="PM">
