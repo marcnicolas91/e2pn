@@ -4,9 +4,92 @@
     <meta charset="UTF-8">
     <script src="https://unpkg.com/alpinejs@3.13.0/dist/cdn.min.js" defer></script>
     <script type="text/javascript">
-        function myFunction(){
-            console.log("test");
-            document.getElementById("form").submit();
+
+        function checkInput(input){
+            let bool;
+            let msg;
+            if(input.value != ""){
+                bool = true;
+                msg = "";
+            }else{
+                bool = false;
+                msg = "Problème avec l'input : "+ input.name+" ! ";
+                alert(msg);
+            }
+            return bool;
+        }
+
+        function checkRoom(salles){
+            let bool;
+            let msg;
+            if(salles.selectedOptions.length == 0 || (salles.selectedOptions.length == 1 &&
+                salles.selectedOptions[0].value == "")){
+                bool = false;
+                msg = "Pas de salles sélectionnées !";
+                alert(msg);
+            }else{
+                bool = true;
+                msg = "";
+            }
+            return bool;
+        }
+
+        function checkDate(start, end){
+            let bool;
+            var startDate = Date.parse(start.value);
+            var endDate = Date.parse(end.value);
+            var now = new Date();
+
+            if (startDate > endDate){
+                bool = false;
+                msg = "La date du début est après la date de fin !";
+                alert(msg);
+                start.value = "";
+                end.value = "";
+            }else{
+                if(startDate < now){
+                    bool = false;
+                    msg = "La date de début est antérieur à aujourd'hui";
+                    alert(msg);
+                    start.value = "";
+                }else{
+                    bool = true;
+                }
+                if (endDate < now){
+                    bool = false;
+                    msg = "La date de fin est antérieur à aujourd'hui";
+                    alert(msg);
+                    end.value = "";
+                }else{
+                    bool = true;
+                }
+            }
+            return bool;
+        }
+
+        function checkParamsForms(){
+            resp = document.getElementById("responsable");
+            formation = document.getElementById("form-select");
+            salles = document.getElementById("places-select");
+            startDate = document.getElementById("debutdate");
+            finDate = document.getElementById("findate");
+            var am = document.getElementById("am");
+            var pm = document.getElementById("pm");
+
+            let checkResp = checkInput(resp);
+            let checkStartDate = checkInput(startDate);
+            let checkEndDate = checkInput(finDate);
+            let checkForm = checkInput(formation);
+            let checkSalles = checkRoom(salles);
+            let checkDates = checkDate(startDate, finDate);
+            form = document.querySelector('form');
+            if(checkDates && checkResp && checkStartDate && checkEndDate && checkForm && checkSalles){
+                form.action = "reservation/reservation/"
+                form.submit();
+                return new Boolean(true);
+            }else{
+                return new Boolean(false);
+            }
         };
 
         function checkBoxTest(element){
@@ -21,7 +104,12 @@
                 var pm = document.getElementById("pm");
                 pm.checked = false;
             }
-        }
+        };
+
+        function fillFindDate(element){
+            var finDate = document.getElementById("findate");
+            finDate.value = element.value
+        };
     </script>
     <style>
         table, th, td {
@@ -46,12 +134,12 @@
         </div>
     </template>
     <template x-if="selectedListID == 1">
-        <form class="form-inline" method="POST" action="{{ url_for('main.validate_reservation') }}" id="form">
+        <form class="form-inline" method="POST" id="formReservation">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
             {% set formations = get_formation() %}
             {% set places = get_all_places() %}
             <label> Formation : </label>
-            <select name="formation" id="form-select">
+            <select name="formation" id="form-select" required>
                 <option value="">Formation ?</option>
                     {% for form in formations %}
                         <option value={{ form.id }}>{{ form.name }}</option>
@@ -59,10 +147,10 @@
             </select>
             <br>
             <label> Responsable : </label>
-            <input type="text" id="responsable" name="responsable" />
+            <input type="text" id="responsable" name="responsable" required/>
             <br>
             <label> Salles : </label>
-            <select name="places" id="places-select" multiple>
+            <select name="places" id="places-select" multiple required>
                 <option value=""></option>
                     {% for place in places %}
                         <option value={{ place.id }}>{{ place.building }} - {{ place.room }}</option>
@@ -75,7 +163,7 @@
                     type="date"
                     x-data="{date: new Date($el.dataset.value)}"
                     :value="date.toLocaleDateString('fr')"
-
+                    oninput="fillFindDate(this)"
                     required
                 />
                 <br><br>Date de fin : &nbsp;&nbsp;&nbsp;&nbsp;
@@ -88,16 +176,18 @@
                     required
                 />
                 <br><br>
-                <label>Matin (8h - 12h) </label>&nbsp;<input type="checkbox" id ="am" name="AM" value="AM">
-                <label>Après midi (14h - 18h) </label>&nbsp;<input type="checkbox" id="pm" name="PM" value="PM">
-                <label>Toute la journée </label>&nbsp;<input type="checkbox" name="day" value="day" onchange="checkBoxTest(this)">
+                <label>Matin (8h - 12h) </label>&nbsp;<input type="checkbox" checked=true id ="am" name="AM" value="AM">
+                <label>Après midi (14h - 18h) </label>&nbsp;<input type="checkbox" checked=true id="pm" name="PM" value="PM">
+                <label>Toute la journée </label>&nbsp;<input type="checkbox" checked=true name="day" value="day" onchange="checkBoxTest(this)">
             </div>
-            <button type="submit" id="show-selected" class="btn btn-primary" onclick="myFunction()">Submit</button>
+            <button type="submit" id="show-selected" class="btn btn-primary" onclick="checkParamsForms()">Réserver</button>
+            <div></div>
         </form>
     </template>
         <template x-if="selectedListID == 2">
             <div>
-                <div>Récurrente</div>
+                <h4>TO BE IMPLEMENTED</h4>
+<!--                <div>Récurrente</div>
                 <br>
                 {% call lib.form_tag(form) %}
                 {{ lib.render_form_fields(form, form_opts=form_opts) }}
@@ -105,11 +195,12 @@
                   {{ lib.render_form_buttons(return_url, extra()) }}
                 </div>
                 {% endcall %}
-            </div>
+-->            </div>
         </template>
 
     {% set reservations = get_reservations() %}
     <div>
+        <br><br>
         {% if reservations|length > 0 %}
             <h3>Salles réservées : </h3>
             {% for place in places %}

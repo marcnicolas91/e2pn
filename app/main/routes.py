@@ -98,7 +98,7 @@ def validate_edition():
     return redirect("/")
 
 
-@main_bp.route("/reservation/reservation/", methods=["GET", "POST"])
+@main_bp.route("/reservation/new/reservation/reservation/", methods=["GET", "POST"])
 @login_required
 def validate_reservation():
     day = request.form.get("day")
@@ -128,9 +128,13 @@ def calculate_hours(day, am_selected, pm_selected):
     selected_hours = timedelta(hours=8, minutes=30), timedelta(hours=17, minutes=30)
     if day is None:
         if am_selected:
-            selected_hours = timedelta(hours=8, minutes=30), timedelta(hours=12, minutes=30)
+            selected_hours = timedelta(hours=8, minutes=30), timedelta(
+                hours=12, minutes=30
+            )
         elif pm_selected:
-            selected_hours = timedelta(hours=13, minutes=30), timedelta(hours=17, minutes=30)
+            selected_hours = timedelta(hours=13, minutes=30), timedelta(
+                hours=17, minutes=30
+            )
     return selected_hours
 
 
@@ -146,7 +150,7 @@ def create_reservation(start_date, end_date, formation, responsable):
         start_date=start_date,
         end_date=end_date,
         formation=formation,
-        responsable=responsable
+        responsable=responsable,
     )
 
 
