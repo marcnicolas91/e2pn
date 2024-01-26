@@ -3,114 +3,8 @@
 {% block head %}
     <meta charset="UTF-8">
     <script src="https://unpkg.com/alpinejs@3.13.0/dist/cdn.min.js" defer></script>
-    <script type="text/javascript">
+    <script src="/static/js/room_booking.js"></script>
 
-        function checkInput(input){
-            let bool;
-            let msg;
-            if(input.value != ""){
-                bool = true;
-                msg = "";
-            }else{
-                bool = false;
-                msg = "Problème avec l'input : "+ input.name+" ! ";
-                alert(msg);
-            }
-            return bool;
-        }
-
-        function checkRoom(salles){
-            let bool;
-            let msg;
-            if(salles.selectedOptions.length == 0 || (salles.selectedOptions.length == 1 &&
-                salles.selectedOptions[0].value == "")){
-                bool = false;
-                msg = "Pas de salles sélectionnées !";
-                alert(msg);
-            }else{
-                bool = true;
-                msg = "";
-            }
-            return bool;
-        }
-
-        function checkDate(start, end){
-            let bool;
-            var startDate = Date.parse(start.value);
-            var endDate = Date.parse(end.value);
-            var now = new Date();
-
-            if (startDate > endDate){
-                bool = false;
-                msg = "La date du début est après la date de fin !";
-                alert(msg);
-                start.value = "";
-                end.value = "";
-            }else{
-                if(startDate < now){
-                    bool = false;
-                    msg = "La date de début est antérieur à aujourd'hui";
-                    alert(msg);
-                    start.value = "";
-                }else{
-                    bool = true;
-                }
-                if (endDate < now){
-                    bool = false;
-                    msg = "La date de fin est antérieur à aujourd'hui";
-                    alert(msg);
-                    end.value = "";
-                }else{
-                    bool = true;
-                }
-            }
-            return bool;
-        }
-
-        function checkParamsForms(){
-            resp = document.getElementById("responsable");
-            formation = document.getElementById("form-select");
-            salles = document.getElementById("places-select");
-            startDate = document.getElementById("debutdate");
-            finDate = document.getElementById("findate");
-            var am = document.getElementById("am");
-            var pm = document.getElementById("pm");
-
-            let checkResp = checkInput(resp);
-            let checkStartDate = checkInput(startDate);
-            let checkEndDate = checkInput(finDate);
-            let checkForm = checkInput(formation);
-            let checkSalles = checkRoom(salles);
-            let checkDates = checkDate(startDate, finDate);
-            form = document.querySelector('form');
-            if(checkDates && checkResp && checkStartDate && checkEndDate && checkForm && checkSalles){
-                form.action = "reservation/reservation/"
-                form.submit();
-                return new Boolean(true);
-            }else{
-                return new Boolean(false);
-            }
-        };
-
-        function checkBoxTest(element){
-            if (element.checked){
-                var am = document.getElementById("am");
-                am.checked = true;
-                var pm = document.getElementById("pm");
-                pm.checked = true;
-            }else{
-                var am = document.getElementById("am");
-                am.checked = false;
-                var pm = document.getElementById("pm");
-                pm.checked = false;
-            }
-        };
-
-        function fillFindDate(element){
-            var finDate = document.getElementById("findate");
-            finDate.value = element.value
-        };
-    </script>
     <style>
         table, th, td {
             border:1px solid black;
@@ -176,9 +70,9 @@
                     required
                 />
                 <br><br>
-                <label>Matin (8h - 12h) </label>&nbsp;<input type="checkbox" checked=true id ="am" name="AM" value="AM">
-                <label>Après midi (14h - 18h) </label>&nbsp;<input type="checkbox" checked=true id="pm" name="PM" value="PM">
-                <label>Toute la journée </label>&nbsp;<input type="checkbox" checked=true name="day" value="day" onchange="checkBoxTest(this)">
+                <label>Matin (8h - 12h) </label>&nbsp;<input type="checkbox" id ="am" name="AM" value="AM">
+                <label>Après midi (14h - 18h) </label>&nbsp;<input type="checkbox" id="pm" name="PM" value="PM">
+                <label>Toute la journée </label>&nbsp;<input type="checkbox" name="day" value="day" onchange="checkBoxTest(this)">
             </div>
             <button type="submit" id="show-selected" class="btn btn-primary" onclick="checkParamsForms()">Réserver</button>
             <div></div>
