@@ -104,6 +104,7 @@ def create_app(config_name) -> Flask:
     # Add administrative views to Flask-Admin
     admin.add_view(MaterialView(Material, db.session, name="Matériel"))
     admin.add_view(DetailsCommentView(Comment, db.session, name="Commentaires"))
+    admin.add_view(ReservationView(Reservation, db.session, name="Reservation"))
     # Add Category "Autres" in menu
     admin.add_view(
         FormationView(Formation, db.session, name="Formation", category="Autres")
@@ -111,9 +112,7 @@ def create_app(config_name) -> Flask:
     admin.add_view(PlaceView(Place, db.session, name="Lieux", category="Autres"))
     admin.add_view(BrandView(Brand, db.session, name="Marque", category="Autres"))
     admin.add_view(OwnerView(Owner, db.session, name="Propriétaire", category="Autres"))
-    admin.add_view(
-        ReservationView(Reservation, db.session, name="Reservation", category="Autres")
-    )
+
     admin.add_view(TypeLOVView(TypeLOV, db.session, name="Type", category="Autres"))
     admin.add_view(
         TypeModelView(Type, db.session, name="Type Original", category="Autres")

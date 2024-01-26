@@ -98,47 +98,64 @@ def validate_edition():
     return redirect("/")
 
 
-@main_bp.route("/reservation/reservation/", methods=["GET", "POST"])
+@main_bp.route("/reservation/new/reservation/reservation/", methods=["GET", "POST"])
 @login_required
 def validate_reservation():
-    if request.form.get("day") is None:
-        if request.form.get("AM") is not None:
-            start_hour = timedelta(hours=8, minutes=30, seconds=00)
-            end_hour = timedelta(hours=12, minutes=30, seconds=00)
-        if request.form.get("PM") is not None:
-            start_hour = timedelta(hours=13, minutes=30, seconds=00)
-            end_hour = timedelta(hours=17, minutes=30, seconds=00)
-    else:
-        start_hour = timedelta(hours=8, minutes=30, seconds=00)
-        end_hour = timedelta(hours=17, minutes=30, seconds=00)
-    if request.form.get("debutdate") is not None:
-        start_date_0 = datetime.strptime(request.form.get("debutdate"), "%Y-%m-%d")
-        start_date = start_date_0 + start_hour
-    if request.form.get("findate") is not None:
-        end_date_0 = datetime.strptime(request.form.get("findate"), "%Y-%m-%d")
-        end_date = end_date_0 + end_hour
-    if request.form.get("formation") is not None:
-        form = request.form.get("formation")
-    if request.form.get("responsable"):
-        responsable = request.form.get("responsable")
+    day = request.form.get("day")
+    am_selected = request.form.get("AM") is not None
+    pm_selected = request.form.get("PM") is not None
+    debut_date = request.form.get("debutdate")
+    fin_date = request.form.get("findate")
+    formation = request.form.get("formation")
+    responsable = request.form.get("responsable")
+    places_to_add = request.form.getlist("places")
 
-    if len(request.form.getlist("places")) is not None:
-        places_to_add = request.form.getlist("places")
+    start_hour, end_hour = calculate_hours(day, am_selected, pm_selected)
+    start_date = calculate_datetime(debut_date, start_hour)
+    end_date = calculate_datetime(fin_date, end_hour)
 
-    reservation = Reservation(
-        start_date=start_date,
-        end_date=end_date,
-        formation=form,
-        responsable=responsable,
-    )
+    reservation = create_reservation(start_date, end_date, formation, responsable)
 
-    for place in places_to_add:
-        _place = Place.query.filter_by(id=int(place)).first()
-        reservation.places.append(_place)
+    add_places_to_reservation(reservation, places_to_add)
 
     db.session.add(reservation)
     db.session.commit()
 
-    db.session.commit()
-
     return redirect("/reservation")
+
+
+def calculate_hours(day, am_selected, pm_selected):
+    selected_hours = timedelta(hours=8, minutes=30), timedelta(hours=17, minutes=30)
+    if day is None:
+        if am_selected:
+            selected_hours = timedelta(hours=8, minutes=30), timedelta(
+                hours=12, minutes=30
+            )
+        elif pm_selected:
+            selected_hours = timedelta(hours=13, minutes=30), timedelta(
+                hours=17, minutes=30
+            )
+    return selected_hours
+
+
+def calculate_datetime(date_str, time_delta):
+    if date_str is not None:
+        _start_date = datetime.strptime(date_str, "%Y-%m-%d")
+        return _start_date + time_delta
+    return None
+
+
+def create_reservation(start_date, end_date, formation, responsable):
+    return Reservation(
+        start_date=start_date,
+        end_date=end_date,
+        formation=formation,
+        responsable=responsable,
+    )
+
+
+def add_places_to_reservation(reservation, places_to_add):
+    for place_id in places_to_add:
+        _place = Place.query.filter_by(id=int(place_id)).first()
+        if _place:
+            reservation.places.append(_place)
