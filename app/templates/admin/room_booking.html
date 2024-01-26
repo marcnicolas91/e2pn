@@ -3,27 +3,8 @@
 {% block head %}
     <meta charset="UTF-8">
     <script src="https://unpkg.com/alpinejs@3.13.0/dist/cdn.min.js" defer></script>
-    <script type="text/javascript">
-        function myFunction(){
-            console.log("test");
-            document.getElementById("form").submit();
-        };
+    <script src="/static/js/room_booking.js"></script>
 
-        function testing(element)
-        {
-            if (element.checked){
-                var am = document.getElementById("am");
-                am.checked = true;
-                var pm = document.getElementById("pm");
-                pm.checked = true;
-            }else{
-                var am = document.getElementById("am");
-                am.checked = false;
-                var pm = document.getElementById("pm");
-                pm.checked = false;
-            }
-        }
-    </script>
     <style>
         table, th, td {
             border:1px solid black;
@@ -37,21 +18,22 @@
 
 {% block body %}
 
-<p style="font-weight: bold;">Commencer votre réservation...</p><br>
+<h2>Commencer la réservation...</h2>
+<br>
 <div x-data="{lists: [{id: 1, name: 'Réservation Unique'}, {id: 2, name: 'Réservation Récurrente', disabled : true}], selectedListID: ''}">
     <template x-for="list in lists" :key="list.id">
         <div>
-            <input name="type_reser" x-model="selectedListID" type="radio" :value="list.id.toString()" :id="list.name">
+            <input name="type_reser" x-model="selectedListID" type="radio" :value="list.id.toString()" :id="list.name" />
             <label :for="list.name" x-text="list.name"></label>
         </div>
     </template>
     <template x-if="selectedListID == 1">
-        <form class="form-inline" method="POST" action="{{ url_for('main.validate_reservation') }}" id="form">
+        <form class="form-inline" method="POST" id="formReservation">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
             {% set formations = get_formation() %}
             {% set places = get_all_places() %}
             <label> Formation : </label>
-            <select name="formation" id="form-select">
+            <select name="formation" id="form-select" required>
                 <option value="">Formation ?</option>
                     {% for form in formations %}
                         <option value={{ form.id }}>{{ form.name }}</option>
@@ -59,42 +41,47 @@
             </select>
             <br>
             <label> Responsable : </label>
-            <input type="text" id="responsable" name="responsable" />
+            <input type="text" id="responsable" name="responsable" required/>
             <br>
             <label> Salles : </label>
-            <select name="places" id="places-select" multiple>
+            <select name="places" id="places-select" multiple required>
                 <option value=""></option>
                     {% for place in places %}
                         <option value={{ place.id }}>{{ place.building }} - {{ place.room }}</option>
                     {% endfor %}
             </select>
-            <div><br>Date de Début :
+            <div><br>Date de début :
                 <input
                     id="debutdate"
                     name="debutdate"
                     type="date"
                     x-data="{date: new Date($el.dataset.value)}"
                     :value="date.toLocaleDateString('fr')"
-                >
-                <br><br>Date de Fin : &nbsp;&nbsp;&nbsp;&nbsp;
+                    oninput="fillFindDate(this)"
+                    required
+                />
+                <br><br>Date de fin : &nbsp;&nbsp;&nbsp;&nbsp;
                 <input
                     id="findate"
                     name="findate"
                     type="date"
                     x-data="{date: new Date($el.dataset.value)}"
                     :value="date.toLocaleDateString('fr')"
-                >
+                    required
+                />
                 <br><br>
                 <label>Matin (8h - 12h) </label>&nbsp;<input type="checkbox" id ="am" name="AM" value="AM">
-                <label>Après Midi (14h - 18h) </label>&nbsp;<input type="checkbox" id="pm" name="PM" value="PM">
-                <label>Toute la journée </label>&nbsp;<input type="checkbox" name="day" value="day" onchange="testing(this)">
+                <label>Après midi (14h - 18h) </label>&nbsp;<input type="checkbox" id="pm" name="PM" value="PM">
+                <label>Toute la journée </label>&nbsp;<input type="checkbox" name="day" value="day" onchange="checkBoxTest(this)">
             </div>
-            <button type="submit" id="show-selected" class="btn btn-primary" onclick="myFunction()">Submit</button>
+            <button type="submit" id="show-selected" class="btn btn-primary" onclick="checkParamsForms()">Réserver</button>
+            <div></div>
         </form>
     </template>
         <template x-if="selectedListID == 2">
             <div>
-                <div>Récurente</div>
+                <h4>TO BE IMPLEMENTED</h4>
+<!--                <div>Récurrente</div>
                 <br>
                 {% call lib.form_tag(form) %}
                 {{ lib.render_form_fields(form, form_opts=form_opts) }}
@@ -102,26 +89,29 @@
                   {{ lib.render_form_buttons(return_url, extra()) }}
                 </div>
                 {% endcall %}
-            </div>
+-->            </div>
         </template>
+
     {% set reservations = get_reservations() %}
-    {% set reser = get_reservations() %}
     <div>
-        {% if reser|length > 0 %}
-        <h2>Salles Déjà Réservées : </h2>
-        {% for place in places %}
-        <ul><li><h4>{{ place }}</h4></li>
-            {% for resa in reservations %}
-                {% for pl in  resa.places %}
-                <ul>
-                    {% if pl == place %}
-                        <li>{{ resa }}</li>
-                    {% endif %}
-                </ul>
+        <br><br>
+        {% if reservations|length > 0 %}
+            <h3>Salles réservées : </h3>
+            {% for place in places %}
+                <ul><li><h4>{{ place }}</h4></li>
+                {% for resa in reservations|sort(attribute='start_date') %}
+                {% if resa.start_date > resa.start_date.now() %}
+                     {% for pl in  resa.places %}
+                     <ul>
+                         {% if pl == place %}
+                             {{ resa }}
+                         {% endif %}
+                     </ul>
+                     {% endfor %}
+                {% endif %}
                 {% endfor %}
+                </ul>
             {% endfor %}
-            </ul>
-        {% endfor %}
         {% endif %}
     </div>
 
