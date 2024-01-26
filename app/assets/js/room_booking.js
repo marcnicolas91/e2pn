@@ -13,21 +13,21 @@ function checkInput(input) {
 }
 
 function checkRoom(salles) {
-  let bool;
+  let inputStatus;
   let msg;
   if (
     salles.selectedOptions.length == 0 ||
     (salles.selectedOptions.length == 1 &&
       salles.selectedOptions[0].value == "")
   ) {
-    bool = false;
+    inputStatus = false;
     msg = "Pas de salles sélectionnées !";
     alert(msg);
   } else {
-    bool = true;
+    inputStatus = true;
     msg = "";
   }
-  return bool;
+  return inputStatus;
 }
 
 function checkDate(start, end) {
