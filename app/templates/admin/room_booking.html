@@ -4,6 +4,21 @@
     <meta charset="UTF-8">
     <script src="https://unpkg.com/alpinejs@3.13.0/dist/cdn.min.js" defer></script>
     <script src="/static/js/room_booking.js"></script>
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+          initialView: 'dayGridMonth',
+          headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay'
+            },
+        });
+        calendar.render();
+      });
+</script>
 
     <style>
         table, th, td {
@@ -20,6 +35,8 @@
 
 <h2>Commencer la réservation...</h2>
 <br>
+      {% set formations = get_formation() %}
+      {% set places = get_all_places() %}
 <div x-data="{lists: [{id: 1, name: 'Réservation Unique'}, {id: 2, name: 'Réservation Récurrente', disabled : true}], selectedListID: ''}">
     <template x-for="list in lists" :key="list.id">
         <div>
@@ -30,8 +47,7 @@
     <template x-if="selectedListID == 1">
         <form class="form-inline" method="POST" id="formReservation">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-            {% set formations = get_formation() %}
-            {% set places = get_all_places() %}
+
             <label> Formation : </label>
             <select name="formation" id="form-select" required>
                 <option value="">Formation ?</option>
@@ -114,6 +130,61 @@
             {% endfor %}
         {% endif %}
     </div>
+
+    <br><br>
+
+
+
+    <br><br>
+
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+<script type="text/javascript">
+  google.charts.load("current", {packages:["timeline"]});
+  google.charts.setOnLoadCallback(drawChart);
+  function drawChart() {
+    var container = document.getElementById('example5.2');
+    var chart = new google.visualization.Timeline(container);
+    var dataTable = new google.visualization.DataTable();
+
+
+
+    var dataTest = [];
+    var forma;
+
+    {% for resa in reservations %}
+        {% if resa.start_date > resa.start_date.now() %}
+            {% for pl in resa.places %}
+                var sDate = "{{ resa.start_date }}".split(" ")[0]+"T"+"{{ resa.start_date }}".split(" ")[1]
+                var eDate = "{{ resa.end_date }}".split(" ")[0]+"T"+"{{ resa.end_date }}".split(" ")[1]
+                {% for formation in formations %}
+                    {% if resa.formation|int == formation.id|int %}
+                        forma = "{{ formation.name }}"
+                    {% endif %}
+                {% endfor %}
+                dataTest.push(["{{ pl }}", forma, new Date(sDate), new Date(eDate)]);
+            {% endfor %}
+        {% endif %}
+    {% endfor %}
+
+    dataTable.addColumn({ type: 'string', id: 'Room' });
+    dataTable.addColumn({ type: 'string', id: 'Name' });
+    dataTable.addColumn({ type: 'date', id: 'Start' });
+    dataTable.addColumn({ type: 'date', id: 'End' });
+    for (let i = 0; i < dataTest.length-1; i++) {
+        dataTable.addRows([
+            dataTest[i],
+        ]);
+    }
+    var options = {
+      timeline: { singleColor: '#8d8' },
+    };
+
+    chart.draw(dataTable, options);
+  }
+</script>
+
+<div id="example5.2" style="height: 850px;"></div>
 
     </div>
 
