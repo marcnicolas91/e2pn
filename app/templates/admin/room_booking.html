@@ -13,10 +13,10 @@
     var chart = new google.visualization.Timeline(container);
     var dataTable = new google.visualization.DataTable();
 
-
-
     var dataTest = [];
     var forma;
+    {% set reservations = get_reservations() %}
+    {% set formations = get_formation() %}
 
     {% for resa in reservations %}
         {% if resa.start_date > resa.start_date.now() %}
@@ -32,6 +32,8 @@
             {% endfor %}
         {% endif %}
     {% endfor %}
+
+
 
     dataTable.addColumn({ type: 'string', id: 'Room' });
     dataTable.addColumn({ type: 'string', id: 'Name' });
@@ -162,9 +164,7 @@
 
     <br>
 
-<div id="timeline" style="height: 850px;"></div>
-
-    </div>
+    <div id="timeline" style="height: 850px;"></div>
 
 </div>
 
