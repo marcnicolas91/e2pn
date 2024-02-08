@@ -256,27 +256,6 @@ derived from this CSS on this page: https://popper.js.org/tooltip-examples.html
         </template>
 
     {% set reservations = get_reservations() %}
-    <div>
-        <br>
-        {% if reservations|length > 0 %}
-            <h3>Salles réservées : </h3>
-            {% for place in places %}
-                <ul><li><h4>{{ place }}</h4></li>
-                {% for resa in reservations|sort(attribute='start_date') %}
-                {% if resa.start_date > resa.start_date.now() %}
-                     {% for pl in  resa.places %}
-                     <ul>
-                         {% if pl == place %}
-                             {{ resa }}
-                         {% endif %}
-                     </ul>
-                     {% endfor %}
-                {% endif %}
-                {% endfor %}
-                </ul>
-            {% endfor %}
-        {% endif %}
-    </div>
 
     <div id='calendar'></div>
 
