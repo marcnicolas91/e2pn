@@ -3,13 +3,12 @@
 
 The routes are the different URLs that the application implements.
 """
-from flask import redirect, url_for, request
+from flask import redirect, url_for, request, json
 from flask_login import current_user, login_required
-
 from datetime import datetime, timedelta
 from app import db
 from app.main import main_bp
-from app.models import Comment, Material, Reservation, Place
+from app.models import Comment, Material, Reservation, Place, Formation
 
 
 @main_bp.route("/")
@@ -121,7 +120,7 @@ def validate_reservation():
     db.session.add(reservation)
     db.session.commit()
 
-    return redirect("/reservation")
+    return redirect("/reservation/new")
 
 
 def calculate_hours(day, am_selected, pm_selected):
@@ -159,3 +158,48 @@ def add_places_to_reservation(reservation, places_to_add):
         _place = Place.query.filter_by(id=int(place_id)).first()
         if _place:
             reservation.places.append(_place)
+
+
+@main_bp.route("/get/events", methods=["GET"])
+@login_required
+def get_events():
+    reservations = Reservation.query.all()
+    formations = Formation.query.all()
+    form = {}
+    for formation in formations:
+        form.update({formation.id: formation.name})
+
+    events = []
+    for reserva in reservations:
+        st_obj = reserva.start_date.timestamp() * 1000
+        end_obj = reserva.end_date.timestamp() * 1000
+
+        for place in reserva.places:
+            event = {
+                "resourceId": place.id,
+                "title": form[int(reserva.formation)],
+                "start": st_obj,
+                "end": end_obj,
+            }
+            events.append(event)
+
+    return json.dumps(events)
+
+
+@main_bp.route("/get/resources", methods=["GET"])
+@login_required
+def get_resources():
+
+    places = Place.query.all()
+    resources = []
+
+    for place in places:
+        resource = {
+            "id": place.id,
+            "title": place.room,
+            "type1": place.room,
+            "type2": place.building,
+        }
+        resources.append(resource)
+
+    return json.dumps(resources)
