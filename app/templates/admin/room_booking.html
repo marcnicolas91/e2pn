@@ -37,13 +37,15 @@
     events: '/get/events',
 
     eventMouseEnter: function(info) {
-        console.log("info : "+ info.event.extendProp);
+        console.log("type start " + info.event.start.getHours()+ ":" +info.event.start.getMinutes());
+        var tool = info.event.title + " / Horaires : " + info.event.start.getHours()+ ":" +info.event.start.getMinutes() + " à " + info.event.end.getHours()+ ":" +info.event.end.getMinutes();
         var tooltip = new Tooltip(info.el, {
-            title: info.event.start,
+            title: tool,
             placement: 'top',
             trigger: 'hover',
             container: 'div'
         });
+
     }
   });
 
@@ -66,7 +68,7 @@ html, body {
 }
 
 #calendar {
-  max-width: 1100px;
+  max-width: 100%;
   margin: 40px auto;
 }
 
@@ -257,8 +259,11 @@ derived from this CSS on this page: https://popper.js.org/tooltip-examples.html
 
     {% set reservations = get_reservations() %}
 
-    <div id='calendar'></div>
+
 
 </div>
+
+
+<div id='calendar'></div>
 
 {% endblock body %}
