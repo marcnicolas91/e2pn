@@ -196,7 +196,7 @@ def get_resources():
     for place in places:
         resource = {
             "id": place.id,
-            "title": place.room,
+            "title": place.building + " : " + place.room,
             "type1": place.room,
             "type2": place.building,
         }

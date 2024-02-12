@@ -18,6 +18,12 @@ body {
   margin: 40px auto;
 }
 
+#calendar table,
+th,
+td {
+  text-align: left;
+}
+
 /*
 i wish this required CSS was better documented :(
 https://github.com/FezVrasta/popper.js/issues/674
