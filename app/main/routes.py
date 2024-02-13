@@ -170,16 +170,17 @@ def get_events():
         form.update({formation.id: formation.name})
 
     events = []
-    for reserva in reservations:
-        st_obj = reserva.start_date.timestamp() * 1000
-        end_obj = reserva.end_date.timestamp() * 1000
+    for reservation in reservations:
+        st_obj = reservation.start_date.timestamp() * 1000
+        end_obj = reservation.end_date.timestamp() * 1000
 
-        for place in reserva.places:
+        for place in reservation.places:
             event = {
                 "resourceId": place.id,
-                "title": form[int(reserva.formation)],
+                "title": form[int(reservation.formation)],
                 "start": st_obj,
                 "end": end_obj,
+                "id": reservation.id,
             }
             events.append(event)
 

@@ -16,6 +16,9 @@ class ReservationView(ModelView):
 
     column_details_list = form_columns
 
+    def get_save_return_url(self, model, is_created):
+        return self.get_url(".create_view")
+
     def is_accessible(self):
         return (
             current_user.is_active

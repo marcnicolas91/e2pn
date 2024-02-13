@@ -40,7 +40,6 @@
     events: '/get/events',
 
     eventMouseEnter: function(info) {
-        console.log("type start " + info.event.start.getHours()+ ":" +info.event.start.getMinutes());
         var tool = info.event.title + " / Horaires : " + info.event.start.getHours()+ ":" +info.event.start.getMinutes() + " à " + info.event.end.getHours()+ ":" +info.event.end.getMinutes();
         var tooltip = new Tooltip(info.el, {
             title: tool,
@@ -49,6 +48,11 @@
             container: 'div'
         });
 
+    },
+
+    eventClick: function(info) {
+        lien = "/reservation/edit/?id=" + info.event.id;
+        window.open(lien,"_self");
     }
   });
 
@@ -65,8 +69,8 @@
 
 <h2>Commencer la réservation...</h2>
 <br>
-      {% set formations = get_formation() %}
-      {% set places = get_all_places() %}
+{% set formations = get_formation() %}
+{% set places = get_all_places() %}
 <div x-data="{lists: [{id: 1, name: 'Réservation Unique'}, {id: 2, name: 'Réservation Récurrente', disabled : true}], selectedListID: '1'}">
     <template x-for="list in lists" :key="list.id">
         <div>
@@ -137,14 +141,9 @@
                 {% endcall %}
 -->            </div>
         </template>
-
-    {% set reservations = get_reservations() %}
-
-
-
 </div>
 
-
 <div id='calendar'></div>
+<a id="edit_calendar" target="_blank" hidden="true"></a>
 
 {% endblock body %}
