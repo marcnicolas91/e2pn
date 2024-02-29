@@ -14,7 +14,7 @@ body {
 }
 
 #calendar {
-  max-width: 100%;
+  max-width: 90%;
   margin: 40px auto;
 }
 
@@ -23,6 +23,12 @@ th,
 td {
   text-align: left;
 }
+
+/*
+.calendar-time{
+  visibility: hidden;
+}
+*/
 
 .popper,
 .tooltip {
