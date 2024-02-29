@@ -5,7 +5,7 @@ The routes are the different URLs that the application implements.
 """
 from flask import redirect, url_for, request, json
 from flask_login import current_user, login_required
-from datetime import datetime, timedelta
+from datetime import datetime
 from app import db
 from app.main import main_bp
 from app.models import Comment, Material, Reservation, Place, Formation
@@ -97,78 +97,16 @@ def validate_edition():
     return redirect("/")
 
 
-@main_bp.route("/reservation/new/reservation/reservation/", methods=["GET", "POST"])
-@login_required
-def validate_reservation():
-    day = request.form.get("day")
-    am_selected = request.form.get("AM") is not None
-    pm_selected = request.form.get("PM") is not None
-    debut_date = request.form.get("debutdate")
-    fin_date = request.form.get("findate")
-    formation = request.form.get("formation")
-    responsable = request.form.get("responsable")
-    places_to_add = request.form.getlist("places")
-
-    start_hour, end_hour = calculate_hours(day, am_selected, pm_selected)
-    start_date = calculate_datetime(debut_date, start_hour)
-    end_date = calculate_datetime(fin_date, end_hour)
-
-    reservation = create_reservation(start_date, end_date, formation, responsable)
-
-    add_places_to_reservation(reservation, places_to_add)
-
-    db.session.add(reservation)
-    db.session.commit()
-
-    return redirect("/reservation/new")
-
-
-def calculate_hours(day, am_selected, pm_selected):
-    selected_hours = timedelta(hours=8, minutes=30), timedelta(hours=17, minutes=30)
-    if day is None:
-        if am_selected:
-            selected_hours = timedelta(hours=8, minutes=30), timedelta(
-                hours=12, minutes=30
-            )
-        elif pm_selected:
-            selected_hours = timedelta(hours=13, minutes=30), timedelta(
-                hours=17, minutes=30
-            )
-    return selected_hours
-
-
-def calculate_datetime(date_str, time_delta):
-    if date_str is not None:
-        _start_date = datetime.strptime(date_str, "%Y-%m-%d")
-        return _start_date + time_delta
-    return None
-
-
-def create_reservation(start_date, end_date, formation, responsable):
-    return Reservation(
-        start_date=start_date,
-        end_date=end_date,
-        formation=formation,
-        responsable=responsable,
-    )
-
-
-def add_places_to_reservation(reservation, places_to_add):
-    for place_id in places_to_add:
-        _place = Place.query.filter_by(id=int(place_id)).first()
-        if _place:
-            reservation.places.append(_place)
-
-
 @main_bp.route("/get/events", methods=["GET"])
 @login_required
 def get_events():
     reservations = Reservation.query.all()
     formations = Formation.query.all()
-    form = {}
+    form_name = {}
+    form_color = {}
     for formation in formations:
-        form.update({formation.id: formation.name})
-
+        form_name.update({formation.id: formation.name})
+        form_color.update({formation.id: formation.color})
     events = []
     for reservation in reservations:
         st_obj = reservation.start_date.timestamp() * 1000
@@ -177,10 +115,11 @@ def get_events():
         for place in reservation.places:
             event = {
                 "resourceId": place.id,
-                "title": form[int(reservation.formation)],
+                "title": form_name[int(reservation.formation)],
                 "start": st_obj,
                 "end": end_obj,
                 "id": reservation.id,
+                "color": form_color[int(reservation.formation)],
             }
             events.append(event)
 

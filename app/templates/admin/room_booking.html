@@ -110,7 +110,7 @@
                     oninput="fillFindDate(this)"
                     required
                 />
-                <br><br>Date de fin : &nbsp;&nbsp;&nbsp;&nbsp;
+                <br><br>Date de fin :
                 <input
                     id="findate"
                     name="findate"
@@ -125,7 +125,7 @@
                 <label>Toute la journée </label>&nbsp;<input type="checkbox" name="day" value="day" onchange="checkBoxTest(this)">
             </div>
             <button type="submit" id="show-selected" class="btn btn-primary" onclick="checkParamsForms()">Réserver</button>
-            <div></div>
+            {% if errors  %} <span>{{ errors }}</span>{% endif %}
         </form>
     </template>
         <template x-if="selectedListID == 2">
