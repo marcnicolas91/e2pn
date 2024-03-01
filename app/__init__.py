@@ -98,7 +98,7 @@ def create_app(config_name) -> Flask:
         FormationView,
     )
 
-    admin.name = "E2PN Materials - " + app.config["VERSION"]
+    admin.name = "E2PN - " + app.config["VERSION"]
     admin.init_app(app, index_view=MaterialsAdminIndexView(name="Accueil"), url="/")
 
     # Add administrative views to Flask-Admin

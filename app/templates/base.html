@@ -9,7 +9,7 @@
 {% endblock %}
 
 {% block title %}
-  {% if title %}{{ title }} - Material{% else %}E2PN Material Db{% endif %}
+  {% if title %}{{ title }} - Material{% else %}E2PN Db{% endif %}
 {% endblock %}
 
 {% block navbar %}
@@ -21,7 +21,7 @@
           <img height="32px" width="32px" src="/static/image/e2pn_logo.png" />
         </div>
         <a class="navbar-brand" href="{{ url_for('admin.index') }}"
-          >E2PN Materials - {{ config.VERSION }}</a
+          >E2PN - {{ config.VERSION }}</a
         >
       </div>
       <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
