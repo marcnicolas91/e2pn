@@ -6,7 +6,8 @@
   {{ super() }}
   {{ lib.form_css() }}
 
-<script src="https://cdn.jsdelivr.net/npm/fullcalendar-scheduler@6.1.10/index.global.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar-scheduler@6.1.10/index.global.min.js"
+        xmlns="http://www.w3.org/1999/html"></script>
 <script src="https://unpkg.com/popper.js/dist/umd/popper.min.js"></script>
 <script src="https://unpkg.com/tooltip.js/dist/umd/tooltip.min.js"></script>
 <script src="https://static.cloudflareinsights.com/beacon.min.js"></script>
@@ -83,6 +84,13 @@
 {% block tail %}
   {{ super() }}
   {{ lib.form_js() }}
-<div id='calendar'></div>
-<a id="edit_calendar" target="_blank" hidden="true"></a>
+  <div id='calendar'></div>
+
+  {% set formations = get_formation() %}
+  <div style="position:absolute; left:40%">
+  {% for form in formations -%}
+    <div style="align:center; margin-right:20px; float:left; background-color:{{ form.color }}; font-weight:bold; color:black;">{{ form.name }}</div><span style="width:10px; clear: right;"></span>
+  {%- endfor %}
+  </div>
+  <a id="edit_calendar" target="_blank" hidden="true"></a>
 {% endblock %}
