@@ -1,122 +1,96 @@
-{% extends 'admin/model/create.html' %}
+{% extends 'admin/master.html' %}
+{% import 'admin/lib.html' as lib with context %}
+{% from 'admin/lib.html' import extra with context %} {# backward compatible #}
 
 {% block head %}
-    <meta charset="UTF-8">
-    <script src="https://unpkg.com/alpinejs@3.13.0/dist/cdn.min.js" defer></script>
-    <script src="/static/js/room_booking.js"></script>
+  {{ super() }}
+  {{ lib.form_css() }}
 
-    <style>
-        table, th, td {
-            border:1px solid black;
-            text-align: center;
-        }
-    </style>
-    <title>Réservation de Salle</title>
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar-scheduler@6.1.10/index.global.min.js"
+        xmlns="http://www.w3.org/1999/html"></script>
+<script src="https://unpkg.com/popper.js/dist/umd/popper.min.js"></script>
+<script src="https://unpkg.com/tooltip.js/dist/umd/tooltip.min.js"></script>
+<script src="https://static.cloudflareinsights.com/beacon.min.js"></script>
+<script src='https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.10/locales-all.global.min.js'></script>
 
+<link rel="stylesheet" href="/static/css/room_booking.css">
+
+<script>
+
+  document.addEventListener('DOMContentLoaded', function() {
+  var calendarEl = document.getElementById('calendar');
+
+  var calendar = new FullCalendar.Calendar(calendarEl, {
+
+    schedulerLicenseKey: 'CC-Attribution-NonCommercial-NoDerivatives',
+    initialView: 'resourceTimelineMonth',
+    locale: 'fr',
+    height: "auto",
+    buttonIcons: false, // show the prev/next text
+    weekNumbers: true,
+    navLinks: true, // can click day/week names to navigate views
+    editable: true,
+    dayMaxEvents: true, // allow "more" link when too many events
+    headerToolbar: {
+      left: 'prev,next',
+      center: 'title',
+      right: 'resourceTimelineDay,resourceTimelineWeek,resourceTimelineMonth,resourceTimelineYear'
+    },
+    resourceAreaWidth: '12%',
+    resourceAreaHeaderContent: 'Salle de TP',
+    resources: '/get/resources',
+    events: '/get/events',
+
+    eventMouseEnter: function(info) {
+        var tool = info.event.title + " / Horaires : " + info.event.start.getHours()+ ":" +info.event.start.getMinutes() + " à " + info.event.end.getHours()+ ":" +info.event.end.getMinutes();
+        var tooltip = new Tooltip(info.el, {
+            title: tool,
+            placement: 'top',
+            trigger: 'hover',
+            container: 'div'
+        });
+
+    },
+
+    eventClick: function(info) {
+        lien = "/reservation/edit/?id=" + info.event.id;
+        window.open(lien,"_self");
+    }
+  });
+
+  calendar.render();
+
+});
+</script>
 
 {% endblock %}
 
 {% block body %}
+  {% block navlinks %}
+  <ul class="nav nav-tabs">
+    <li>
+        <a href="{{ return_url }}">{{ _gettext('List') }}</a>
+    </li>
+    <li class="active">
+        <a href="javascript:void(0)">{{ _gettext('Create') }}</a>
+    </li>
+  </ul>
+  {% endblock %}
+  {% block create_form %}
+    {{ lib.render_form(form, return_url, extra(), form_opts) }}
+  {% endblock %}
+{% endblock %}
 
-<h2>Commencer la réservation...</h2>
-<br>
-<div x-data="{lists: [{id: 1, name: 'Réservation Unique'}, {id: 2, name: 'Réservation Récurrente', disabled : true}], selectedListID: ''}">
-    <template x-for="list in lists" :key="list.id">
-        <div>
-            <input name="type_reser" x-model="selectedListID" type="radio" :value="list.id.toString()" :id="list.name" />
-            <label :for="list.name" x-text="list.name"></label>
-        </div>
-    </template>
-    <template x-if="selectedListID == 1">
-        <form class="form-inline" method="POST" id="formReservation">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
-            {% set formations = get_formation() %}
-            {% set places = get_all_places() %}
-            <label> Formation : </label>
-            <select name="formation" id="form-select" required>
-                <option value="">Formation ?</option>
-                    {% for form in formations %}
-                        <option value={{ form.id }}>{{ form.name }}</option>
-                    {% endfor %}
-            </select>
-            <br>
-            <label> Responsable : </label>
-            <input type="text" id="responsable" name="responsable" required/>
-            <br>
-            <label> Salles : </label>
-            <select name="places" id="places-select" multiple required>
-                <option value=""></option>
-                    {% for place in places %}
-                        <option value={{ place.id }}>{{ place.building }} - {{ place.room }}</option>
-                    {% endfor %}
-            </select>
-            <div><br>Date de début :
-                <input
-                    id="debutdate"
-                    name="debutdate"
-                    type="date"
-                    x-data="{date: new Date($el.dataset.value)}"
-                    :value="date.toLocaleDateString('fr')"
-                    oninput="fillFindDate(this)"
-                    required
-                />
-                <br><br>Date de fin : &nbsp;&nbsp;&nbsp;&nbsp;
-                <input
-                    id="findate"
-                    name="findate"
-                    type="date"
-                    x-data="{date: new Date($el.dataset.value)}"
-                    :value="date.toLocaleDateString('fr')"
-                    required
-                />
-                <br><br>
-                <label>Matin (8h - 12h) </label>&nbsp;<input type="checkbox" id ="am" name="AM" value="AM">
-                <label>Après midi (14h - 18h) </label>&nbsp;<input type="checkbox" id="pm" name="PM" value="PM">
-                <label>Toute la journée </label>&nbsp;<input type="checkbox" name="day" value="day" onchange="checkBoxTest(this)">
-            </div>
-            <button type="submit" id="show-selected" class="btn btn-primary" onclick="checkParamsForms()">Réserver</button>
-            <div></div>
-        </form>
-    </template>
-        <template x-if="selectedListID == 2">
-            <div>
-                <h4>TO BE IMPLEMENTED</h4>
-<!--                <div>Récurrente</div>
-                <br>
-                {% call lib.form_tag(form) %}
-                {{ lib.render_form_fields(form, form_opts=form_opts) }}
-                <div class="form-buttons">
-                  {{ lib.render_form_buttons(return_url, extra()) }}
-                </div>
-                {% endcall %}
--->            </div>
-        </template>
+{% block tail %}
+  {{ super() }}
+  {{ lib.form_js() }}
+  <div id='calendar'></div>
 
-    {% set reservations = get_reservations() %}
-    <div>
-        <br><br>
-        {% if reservations|length > 0 %}
-            <h3>Salles réservées : </h3>
-            {% for place in places %}
-                <ul><li><h4>{{ place }}</h4></li>
-                {% for resa in reservations|sort(attribute='start_date') %}
-                {% if resa.start_date > resa.start_date.now() %}
-                     {% for pl in  resa.places %}
-                     <ul>
-                         {% if pl == place %}
-                             {{ resa }}
-                         {% endif %}
-                     </ul>
-                     {% endfor %}
-                {% endif %}
-                {% endfor %}
-                </ul>
-            {% endfor %}
-        {% endif %}
-    </div>
-
-    </div>
-
-</div>
-
-{% endblock body %}
+  {% set formations = get_formation() %}
+  <div style="position:absolute; left:40%">
+  {% for form in formations -%}
+    <div style="align:center; margin-right:20px; float:left; background-color:{{ form.color }}; font-weight:bold; color:black;">{{ form.name }}</div><span style="width:10px; clear: right;"></span>
+  {%- endfor %}
+  </div>
+  <a id="edit_calendar" target="_blank" hidden="true"></a>
+{% endblock %}

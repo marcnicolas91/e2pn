@@ -71,14 +71,12 @@ def get_ids_new_comment():
 
 @app.template_global()
 def get_all_places():
-
     places = Place.query.all()
     return places
 
 
 @app.template_global()
 def get_formation():
-
     formations = Formation.query.all()
     return formations
 
