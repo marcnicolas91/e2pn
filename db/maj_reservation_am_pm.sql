@@ -1,0 +1,4 @@
+ALTER TABLE Reservation
+	 ADD COLUMN am INTEGER;
+ALTER TABLE Reservation
+         ADD COLUMN pm INTEGER;
