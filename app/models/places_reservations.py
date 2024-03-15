@@ -42,7 +42,6 @@ class Reservation(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     start_date = db.Column(db.DateTime, nullable=False)
     end_date = db.Column(db.DateTime, nullable=False)
-
     formation = db.Column(db.Integer, db.ForeignKey(Formation.id), nullable=False)
     formations = db.relationship(Formation)
 
@@ -53,6 +52,9 @@ class Reservation(db.Model):
     )
 
     responsable = db.Column(db.String(30), nullable=False, default="")
+
+    am = db.Column(db.Boolean, default=False)
+    pm = db.Column(db.Boolean, default=False)
 
     def __str__(self):
         return f"Responsable : {self.responsable.upper()} -- {self.start_date.strftime('%d/%m/%y')} à {self.end_date.strftime('%d/%m/%y')}"
