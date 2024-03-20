@@ -83,16 +83,11 @@ class ReservationView(ModelView):
                 if end_date < now:
                     flash("La réservation ne peut pas être passée !")
                     return False
+                if not am and not pm:
+                    flash("Vous devez choisir les heures de la réservation !")
+                    return False
 
-                if am and pm:
-                    debut = datetime.timedelta(hours=8, minutes=30)
-                    fin = datetime.timedelta(hours=17, minutes=30)
-                elif am and not pm:
-                    debut = datetime.timedelta(hours=8, minutes=30)
-                    fin = datetime.timedelta(hours=12, minutes=30)
-                elif pm and not am:
-                    debut = datetime.timedelta(hours=13, minutes=30)
-                    fin = datetime.timedelta(hours=17, minutes=30)
+                debut, fin = calculate_start_end_hour(am, pm)
 
                 if am or pm:
                     date_list = date_range_list(start_date, end_date)
@@ -124,6 +119,7 @@ class ReservationView(ModelView):
                         id_list.append(reserv.id)
 
                 reservations = Reservation.query.all()
+
                 for reser in reservations:
 
                     for place in reser.places:
@@ -142,10 +138,13 @@ class ReservationView(ModelView):
                                                 month=reser.end_date.month,
                                                 day=reser.end_date.day,
                                             )
+                                            hours = calculate_start_end_hour(
+                                                reser.am, reser.pm
+                                            )
                                             if (
-                                                start + debut
+                                                start + hours[0]
                                                 <= date + debut
-                                                <= end + debut
+                                                <= end + hours[0]
                                             ):
                                                 flash(
                                                     "Il y a déjà une réservation couvrant vos dates pour la salle "
@@ -154,7 +153,11 @@ class ReservationView(ModelView):
                                                 if not edit_item:
                                                     delete_reser(id_list)
                                                 return False
-                                            elif start + fin <= date + fin <= end + fin:
+                                            elif (
+                                                start + hours[1]
+                                                <= date + fin
+                                                <= end + hours[1]
+                                            ):
                                                 flash(
                                                     "Il y a déjà une réservation couvrant vos dates pour la salle "
                                                     + pl.room
@@ -182,3 +185,18 @@ def delete_reser(id_list):
     for id_to_del in id_list:
         Reservation.query.filter(Reservation.id == id_to_del).delete()
         db.session.commit()
+
+
+def calculate_start_end_hour(am, pm):
+
+    if am and pm:
+        debut = datetime.timedelta(hours=8, minutes=30)
+        fin = datetime.timedelta(hours=17, minutes=30)
+    elif am and not pm:
+        debut = datetime.timedelta(hours=8, minutes=30)
+        fin = datetime.timedelta(hours=12, minutes=30)
+    elif pm and not am:
+        debut = datetime.timedelta(hours=13, minutes=30)
+        fin = datetime.timedelta(hours=17, minutes=30)
+
+    return (debut, fin)
