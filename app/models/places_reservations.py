@@ -40,8 +40,8 @@ class Reservation(db.Model):
     __tablename__ = "Reservation"
 
     id = db.Column(db.Integer, primary_key=True)
-    start_date = db.Column(db.DateTime, nullable=False)
-    end_date = db.Column(db.DateTime, nullable=False)
+    start_date = db.Column(db.Date, nullable=False)
+    end_date = db.Column(db.Date, nullable=False)
     formation = db.Column(db.Integer, db.ForeignKey(Formation.id), nullable=False)
     formations = db.relationship(Formation)
 
