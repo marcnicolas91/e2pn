@@ -3,7 +3,7 @@ import datetime
 
 from flask_admin.contrib.sqla import ModelView
 from flask_login import current_user
-from flask import flash
+from flask import flash, request
 from flask_admin.helpers import is_form_submitted
 from app.models import Reservation
 from app import db
@@ -39,9 +39,6 @@ class ReservationView(ModelView):
 
     column_details_list = form_columns
 
-    def get_save_return_url(self, model, is_created):
-        return self.get_url(".create_view")
-
     def is_accessible(self):
         return (
             current_user.is_active
@@ -51,6 +48,7 @@ class ReservationView(ModelView):
         )
 
     def validate_form(self, form):
+
         if (
             not str(type(form))
             == "<class 'flask_admin.model.base.BaseModelView.get_action_form.<locals>.ActionForm'>"
@@ -60,6 +58,7 @@ class ReservationView(ModelView):
             "DeleteForm'>"
         ):
             if is_form_submitted():
+
                 start_date = form.start_date.data
                 end_date = form.end_date.data
                 resp = form.responsable.data
@@ -78,10 +77,10 @@ class ReservationView(ModelView):
                 if start_date > end_date:
                     flash("La date de début doit etre antérieur à celle de fin")
                     return False
-                if start_date.date() < now:
+                if start_date < now:
                     flash("La réservation doit être à une date future !")
                     return False
-                if end_date.date() < now:
+                if end_date < now:
                     flash("La réservation ne peut pas être passée !")
                     return False
 
@@ -100,6 +99,12 @@ class ReservationView(ModelView):
 
                     reserv_list = []
                     id_list = []
+
+                    edit_item = False
+
+                    if len(request.url.split("id=")) == 2:
+                        id_list.append(int(request.url.split("id=")[1]))
+                        edit_item = True
 
                     form.start_date.data = date_list[0] + debut
                     form.end_date.data = date_list[0] + fin
@@ -127,41 +132,36 @@ class ReservationView(ModelView):
                                 if reser.id not in id_list:
                                     if am or pm:
                                         for date in date_list:
+                                            start = datetime.datetime(
+                                                year=reser.start_date.year,
+                                                month=reser.start_date.month,
+                                                day=reser.start_date.day,
+                                            )
+                                            end = datetime.datetime(
+                                                year=reser.end_date.year,
+                                                month=reser.end_date.month,
+                                                day=reser.end_date.day,
+                                            )
                                             if (
-                                                reser.start_date
+                                                start + debut
                                                 <= date + debut
-                                                <= reser.end_date
+                                                <= end + debut
                                             ):
                                                 flash(
-                                                    "AA Il y a déjà une réservation couvrant vos dates pour la salle "
+                                                    "Il y a déjà une réservation couvrant vos dates pour la salle "
                                                     + pl.room
                                                 )
-                                                delete_reser(id_list)
+                                                if not edit_item:
+                                                    delete_reser(id_list)
                                                 return False
-                                            elif (
-                                                reser.start_date
-                                                <= date + fin
-                                                <= reser.end_date
-                                            ):
+                                            elif start + fin <= date + fin <= end + fin:
                                                 flash(
-                                                    "AA Il y a déjà une réservation couvrant vos dates pour la salle "
+                                                    "Il y a déjà une réservation couvrant vos dates pour la salle "
                                                     + pl.room
                                                 )
-                                                delete_reser(id_list)
+                                                if not edit_item:
+                                                    delete_reser(id_list)
                                                 return False
-                                else:
-                                    if reser.start_date < start_date < reser.end_date:
-                                        flash(
-                                            "Il y a déjà une réservation couvrant vos dates pour la salle "
-                                            + pl.room
-                                        )
-                                        return False
-                                    elif reser.start_date <= end_date <= reser.end_date:
-                                        flash(
-                                            "Il y a déjà une réservation couvrant vos dates pour la salle "
-                                            + pl.room
-                                        )
-                                        return False
 
         return super(ReservationView, self).validate_form(form)
 
@@ -172,7 +172,7 @@ def date_range_list(start_date, end_date):
     my_time = datetime.datetime.min.time()
     curr_date = start_date
     while curr_date <= end_date:
-        _date = curr_date.date()
+        _date = curr_date
         date_list.append(datetime.datetime.combine(_date, my_time))
         curr_date += datetime.timedelta(days=1)
     return date_list

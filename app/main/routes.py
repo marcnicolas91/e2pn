@@ -5,7 +5,7 @@ The routes are the different URLs that the application implements.
 """
 from flask import redirect, url_for, request, json
 from flask_login import current_user, login_required
-from datetime import datetime
+import datetime
 from app import db
 from app.main import main_bp
 from app.models import Comment, Material, Reservation, Place, Formation
@@ -80,7 +80,7 @@ def validate_edition():
     ens_name = request.args.get("ens_name")
     ens_mail = request.args.get("ens_mail")
     added_on_str = request.args.get("added_on")
-    added_on = datetime.strptime(added_on_str, "%Y-%m-%d %H:%M:%S")
+    added_on = datetime.datetime.strptime(added_on_str, "%Y-%m-%d %H:%M:%S")
 
     _material = Material.query.filter_by(id=int(material)).first()
     _comments = Comment.query.filter_by(id=comment_id).first()
@@ -109,8 +109,25 @@ def get_events():
         form_color.update({formation.id: formation.color})
     events = []
     for reservation in reservations:
-        st_obj = reservation.start_date.timestamp() * 1000
-        end_obj = reservation.end_date.timestamp() * 1000
+        am = reservation.am
+        pm = reservation.pm
+        if am and pm:
+            debut = datetime.timedelta(hours=8, minutes=30)
+            fin = datetime.timedelta(hours=17, minutes=30)
+        elif am and not pm:
+            debut = datetime.timedelta(hours=8, minutes=30)
+            fin = datetime.timedelta(hours=12, minutes=30)
+        elif pm and not am:
+            debut = datetime.timedelta(hours=13, minutes=30)
+            fin = datetime.timedelta(hours=17, minutes=30)
+        start = (
+            datetime.datetime.combine(reservation.start_date, datetime.time.min) + debut
+        )
+        st_obj = start.timestamp() * 1000
+        end = datetime.datetime.combine(reservation.end_date, datetime.time.min) + fin
+        end_obj = end.timestamp() * 1000
+        # st_obj = reservation.start_date.timestamp() * 1000
+        # end_obj = reservation.end_date.timestamp() * 1000
 
         for place in reservation.places:
             event = {
