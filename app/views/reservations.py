@@ -189,14 +189,14 @@ def delete_reser(id_list):
 
 def calculate_start_end_hour(am, pm):
 
-    if am and pm:
-        debut = datetime.timedelta(hours=8, minutes=30)
-        fin = datetime.timedelta(hours=17, minutes=30)
-    elif am and not pm:
+    if am and not pm:
         debut = datetime.timedelta(hours=8, minutes=30)
         fin = datetime.timedelta(hours=12, minutes=30)
     elif pm and not am:
         debut = datetime.timedelta(hours=13, minutes=30)
+        fin = datetime.timedelta(hours=17, minutes=30)
+    else:
+        debut = datetime.timedelta(hours=8, minutes=30)
         fin = datetime.timedelta(hours=17, minutes=30)
 
     return (debut, fin)
