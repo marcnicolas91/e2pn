@@ -84,13 +84,12 @@
 {% block tail %}
   {{ super() }}
   {{ lib.form_js() }}
-  <div id='calendar'></div>
-
   {% set formations = get_formation() %}
   <div style="position:absolute; left:40%">
   {% for form in formations -%}
     <a href="/formation/details/?id={{ form.id }}"><div style="align:center; margin-right:20px; float:left; background-color:{{ form.color }}; font-weight:bold; color:black;">{{ form.name }}</div></a><span style="width:10px; clear: right;"></span>
   {%- endfor %}
   </div>
+  <div id='calendar'></div>
   <a id="edit_calendar" target="_blank" hidden="true"></a>
 {% endblock %}
