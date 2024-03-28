@@ -71,7 +71,7 @@
 {% set formations = get_formation() %}
   <div style="position:absolute; left:30%">
   {% for form in formations -%}
-    <div style="align:center; margin-right:20px; float:left; background-color:{{ form.color }}; font-weight:bold; color:black;">{{ form.name }}</div><span style="width:10px; clear: right;"></span>
+    <a href="/formation/details/?id={{ form.id }}"><div style="align:center; margin-right:20px; float:left; background-color:{{ form.color }}; font-weight:bold; color:black;">{{ form.name }}</div></a><span style="width:10px; clear: right;"></span>
   {%- endfor %}
   </div>
   <div id='calendar'></div>

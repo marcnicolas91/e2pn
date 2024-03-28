@@ -17,6 +17,29 @@ def color_random():
 class FormationView(ModelView):
     """Customized Formation View"""
 
+    can_view_details = True
+
+    column_list = [
+        "name",
+        "responsable",
+        "status",
+        "level",
+    ]
+    column_details_list = column_list
+
+    column_labels = {
+        "name": "Nom",
+        "status": "Statut",
+        "level": "Niveau",
+    }
+
+    form_columns = (
+        "name",
+        "responsable",
+        "status",
+        "level",
+    )
+
     def is_accessible(self):
         return (
             current_user.is_active
