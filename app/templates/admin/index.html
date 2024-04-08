@@ -81,13 +81,13 @@ function searchKeyPress(e)
     <div>
       {% if current_user.is_authenticated %}
       <p class="title">
-        Base de données de la plateforme
+        Gestion de la plateforme
         <a
           href="https://www.ijclab.in2p3.fr/enseignement/plateforme-e2pn/"
           target="_blank"
           >E2PN</a
         >
-        de l'université Paris-Saclay à l'IJCLab.
+	de l'université Paris-Saclay à l'<a href="https://www.ijclab.in2p3.fr/" target="_blank">IJCLab</a>
       </p>
       <p>Vous êtes connectés en tant que {{ current_user.roles[0].name }}.</p>
       <div>
@@ -135,7 +135,7 @@ function searchKeyPress(e)
 
       <p class="p-center">
         Pour toute question relative à l'usage de la plateforme vous pouvez
-        contacter <strong>Thibaut Houdy</strong> (lien annuaire).
+	contacter <a href="https://annuaire.in2p3.fr/2636-9665/thibaut-houdy" target="_blank"><strong>Thibaut Houdy</strong></a> (lien annuaire).
       </p>
       {% else %}
       <form method="POST" action="">
