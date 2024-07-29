@@ -111,6 +111,9 @@ function searchKeyPress(e)
         </ul>
       </div>
       <ul class="list">
+        {% if current_user.has_role('superadmin') or current_user.has_role('admin')  %}
+        <li>Lien vers depot de fichier : <a href="https://box.in2p3.fr/s/GJtCABMGmzpK95o" target="_blank">ICI</a></li>
+        {% endif %}
         {% if current_user.has_role('superadmin') %}
         <li>
           Nouveau(x) commentaire(s) :
