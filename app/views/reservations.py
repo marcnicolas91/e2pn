@@ -6,6 +6,7 @@ from flask_login import current_user
 from flask import flash, request
 from flask_admin.helpers import is_form_submitted
 from app.models import Reservation
+import app.utils as utils
 from app import db
 
 
@@ -165,7 +166,7 @@ class ReservationView(ModelView):
                                                 if not edit_item:
                                                     delete_reser(id_list)
                                                 return False
-
+                utils.create_calendar()
         return super(ReservationView, self).validate_form(form)
 
 
