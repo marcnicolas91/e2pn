@@ -1,12 +1,13 @@
 """Material utilities."""
 
 import os
-
+import plotly.express as px
+import pandas as pd
 import pyqrcode
 from sqlalchemy import desc
 from sqlalchemy.exc import NoResultFound
-
-from app.models import Material, TypeLOV
+import datetime
+from app.models import Material, TypeLOV, Reservation, Formation
 from config import Config
 
 
@@ -118,3 +119,70 @@ def create_one_qrcode(_id):
     qrcode.png(filepath, scale=1)
     qrcode.png(filepath_thumb, scale=1)
     return filename
+
+
+def create_calendar():
+    reservations = (
+        Reservation.query.filter(
+            Reservation.start_date.between("2024-09-01", "2025-06-30")
+        )
+        .order_by(Reservation.start_date)
+        .all()
+    )
+    list_formations = Formation.query.all()
+    prev_reservation = None
+    list_reservation = []
+    dict_formations = {}
+    reservation_count = 0
+    for reservation in reservations:
+
+        reservation_count += 1
+        if prev_reservation is not None:
+            if (
+                prev_reservation.end_date + datetime.timedelta(days=1)
+                == reservation.start_date
+                and prev_reservation.formation == reservation.formation
+                and prev_reservation.responsable == reservation.responsable
+            ):
+                prev_reservation = create_reservation(prev_reservation, reservation)
+                if reservation_count == len(reservations):
+                    list_reservation.append(prev_reservation)
+            else:
+                list_reservation.append(prev_reservation)
+                prev_reservation = reservation
+        else:
+            prev_reservation = reservation
+
+    for formation in list_formations:
+        dict_formations.update({formation.id: formation.name})
+    d = []
+    for res in list_reservation:
+        if (res.end_date - res.start_date).days > 0:
+            d.append(
+                {
+                    "Resource": dict_formations[int(res.formation)],
+                    "Start": res.start_date,
+                    "Finish": res.end_date,
+                }
+            )
+    df = pd.DataFrame(d)
+    date_start = datetime.date(year=2024, month=9, day=1)
+    date_end = datetime.date(year=2025, month=6, day=1)
+    fig = px.timeline(
+        df,
+        range_x=[date_start, date_end],
+        x_start="Start",
+        x_end="Finish",
+        y="Resource",
+        color="Resource",
+    )
+    fig.write_image("app/assets/image/fig1.png", width=1000, height=750)
+
+
+def create_reservation(prev_reservation, reservation):
+    reser = Reservation()
+    reser.start_date = prev_reservation.start_date
+    reser.end_date = reservation.end_date
+    reser.formation = reservation.formation
+    reser.responsable = reservation.responsable
+    return reser
