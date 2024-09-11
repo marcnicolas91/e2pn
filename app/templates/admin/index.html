@@ -138,7 +138,8 @@ function searchKeyPress(e)
         Pour toute question relative à l'usage de la plateforme vous pouvez
 	contacter <a href="https://annuaire.in2p3.fr/2636-9665/thibaut-houdy" target="_blank"><strong>Thibaut Houdy</strong></a> (lien annuaire).
         {% if current_user.has_role('superadmin') or current_user.has_role('admin')  %}
-          <p class="p-center">Lien vers depot de fichier : <a href="https://box.in2p3.fr/s/GJtCABMGmzpK95o" target="_blank">ICI</a></p>
+          <p class="p-center">Déposer/ Télécharger ou consulter des documents lié à l'usage de la plateforme :
+              <a href="https://box.in2p3.fr/s/GJtCABMGmzpK95o" target="_blank">box.in2p3.fr</a></p>
         {% endif %}
       </p>
       {% else %}
