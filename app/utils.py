@@ -176,7 +176,12 @@ def create_calendar():
         y="Resource",
         color="Resource",
     )
-    fig.write_image("app/assets/image/fig1.svg", width=1000, height=550, scale=4)
+    fig.write_image(
+        "app/assets/image/calendrier_reservations_annuel.svg",
+        width=1000,
+        height=550,
+        scale=4,
+    )
 
 
 def create_reservation(prev_reservation, reservation):
