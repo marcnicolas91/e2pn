@@ -137,6 +137,14 @@ def create_app(config_name) -> Flask:
             target="_blank",
         )
     )
+    admin.add_link(
+        MenuLink(
+            name="Box.in2p3.fr",
+            url="https://box.in2p3.fr/s/GJtCABMGmzpK95o",
+            category="Liens",
+            target="_blank",
+        )
+    )
 
     # Register Blueprints
     # pylint: disable=import-outside-toplevel
