@@ -176,6 +176,8 @@ def create_calendar():
         y="Resource",
         color="Resource",
     )
+    fig.update_yaxes(automargin=True)
+    fig.update_xaxes(automargin=True)
     fig.write_image(
         "app/assets/image/calendrier_reservations_annuel.svg",
         width=1000,

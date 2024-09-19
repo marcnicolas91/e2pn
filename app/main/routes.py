@@ -9,6 +9,7 @@ import datetime
 from app import db
 from app.main import main_bp
 from app.models import Comment, Material, Reservation, Place, Formation
+import app.utils as utils
 
 
 @main_bp.route("/")
@@ -139,6 +140,8 @@ def get_events():
                 "color": form_color[int(reservation.formation)],
             }
             events.append(event)
+
+    utils.create_calendar()
 
     return json.dumps(events)
 
