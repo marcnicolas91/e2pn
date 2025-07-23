@@ -124,7 +124,7 @@ def create_one_qrcode(_id):
 def create_calendar():
     reservations = (
         Reservation.query.filter(
-            Reservation.start_date.between("2024-09-01", "2025-06-30")
+            Reservation.start_date.between("2025-09-01", "2026-06-30")
         )
         .order_by(Reservation.start_date)
         .all()
