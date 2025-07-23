@@ -17,6 +17,7 @@ def index():
     """Manage the default URLs."""
     if not current_user.is_authenticated:
         return redirect(url_for("security.login"))
+    utils.create_calendar()
     return redirect("/admin")
 
 
