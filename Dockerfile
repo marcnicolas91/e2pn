@@ -16,7 +16,7 @@ COPY . .
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-# IMPORTANT: Flask config for your app
+
 ENV FLASK_APP=material.py
 ENV FLASK_ENV=development
 

@@ -129,6 +129,9 @@ def create_calendar():
         .order_by(Reservation.start_date)
         .all()
     )
+    if not reservations: ######this will be removed after we have reservation data
+      return
+
     list_formations = Formation.query.all()
     prev_reservation = None
     list_reservation = []

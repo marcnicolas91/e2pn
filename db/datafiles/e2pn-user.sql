@@ -5,4 +5,6 @@ INSERT INTO user(id, username, email, role_id, password, active) VALUES
 , (4,'ens','ens@ijclab.in2p3.fr',NULL,'$2b$12$KWFFCJzIymnXYzyE3NTpjuIVluUZpI.tKFFnNIJKKo86QmLPwLk8e',1)
 , (5,'admin','admin@ijclab.in2p3.fr',NULL,'$2b$12$II8oRiUYaHqMSQtvrFNWN.fsDD0VN5cPAZHIGRDuyUhNn3Etupxbi',1)
 , (6,'carole','carole@gmail.com',NULL,'$2b$12$KuymLr5QPtFdq/WVV78oI.1.78575K3mnbo5P1GHjf9pZMpVNZ1m.',1)
+
 ;
+

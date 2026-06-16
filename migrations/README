@@ -1,1 +1,4 @@
 Generic single-database configuration.
+
+#use psql -h localhost -U e2pn_user -d e2pn 
+#to connect
