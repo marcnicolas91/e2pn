@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:16
+    container_name: e2pn-db
+    restart: always
+
+    environment:
+      POSTGRES_USER: e2pn_user
+      POSTGRES_PASSWORD: admin
+      POSTGRES_DB: e2pn
+
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+    ports:
+      - "5433:5432"
+
+  web:
+    build: .
+    container_name: e2pn-web
+    depends_on:
+      - db
+
+    environment:
+      DATABASE_URL: postgresql://e2pn_user:admin@db:5432/e2pn
+     
+
+    ports:
+      - "5000:5000"
+
+volumes:
+  pgdata:
