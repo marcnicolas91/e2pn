@@ -12,7 +12,7 @@ class Brand(db.Model):
     and Brand.
     """
 
-    __tablename__ = "Brand"
+    __tablename__ = "brand"
 
     id_brand = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(20), nullable=False, default="")

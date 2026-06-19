@@ -9,28 +9,25 @@ from flask import Flask
 from flask_bootstrap import Bootstrap
 from flask_login import LoginManager
 from flask_mail import Mail
-from flask_migrate import Migrate
 from flask_sqlalchemy import SQLAlchemy
 from flask_admin import Admin
 from flask_admin.menu import MenuLink
-
 from flask_wtf.csrf import CSRFProtect
+from flask_migrate import Migrate  # <-- Déplacé ici
 
 from config import config
 
 # Globally accessible libraries
 db = SQLAlchemy()  # pylint: disable=invalid-name
-migrate = Migrate()  # pylint: disable=invalid-name
-
 login = LoginManager()  # pylint: disable=invalid-name
-# The name of the view to redirect to when the user needs to log in
 login.login_view = "auth.login"
 
 bootstrap = Bootstrap()  # pylint: disable=invalid-name
 mail = Mail()  # pylint: disable=invalid-name
 
-admin = Admin(base_template="e2pn_layout.html", template_mode="bootstrap3")
-
+admin = Admin()
+admin.base_template = "e2pn_layout.html"
+admin.template_mode = "bootstrap3"
 
 def create_app(config_name) -> Flask:
     """Create an application instance to run.
@@ -49,7 +46,6 @@ def create_app(config_name) -> Flask:
 
     app.config["SECURITY_PASSWORD_SALT"] = "AZERTYSDFRT"
     app.config["SECURITY_LOGIN_USER_TEMPLATE"] = "auth/login.html"
-    # Configuration pour ignorer les champs non utilisés  dans le User modèle
     app.config["SECURITY_CONFIRMABLE"] = False
     app.config["SECURITY_TRACKABLE"] = False
     app.config["SECURITY_TWO_FACTOR"] = False
@@ -62,15 +58,24 @@ def create_app(config_name) -> Flask:
 
     # Initialize Plugins
     db.init_app(app)
-    migrate.init_app(app, db)
-    csrf = CSRFProtect()
-    csrf.init_app(app)
     login.init_app(app)
     bootstrap.init_app(app)
     mail.init_app(app)
 
+    # Initialise Flask-Migrate APRES db.init_app
+    migrate = Migrate(app, db)  # <-- Initialisation ici
+
+    csrf = CSRFProtect()
+    csrf.init_app(app)
+
+    # Initialise Flask-Security-Too
+    from flask_security import Security
+    from flask_security.datastore import SQLAlchemyUserDatastore
+    from app.models import User, Role  # Remplace par tes modèles
+    user_datastore = SQLAlchemyUserDatastore(db, User, Role)
+    security = Security(app, user_datastore)
+
     # Customized admin views
-    # pylint: disable=import-outside-toplevel
     from app.models import (
         Brand,
         Comment,
@@ -105,7 +110,6 @@ def create_app(config_name) -> Flask:
     admin.add_view(MaterialView(Material, db.session, name="Matériel"))
     admin.add_view(DetailsCommentView(Comment, db.session, name="Commentaires"))
     admin.add_view(ReservationView(Reservation, db.session, name="Réservations"))
-    # Add Category "Autres" in menu
     admin.add_view(
         FormationView(Formation, db.session, name="Formation", category="Autres")
     )
@@ -147,22 +151,15 @@ def create_app(config_name) -> Flask:
     )
 
     # Register Blueprints
-    # pylint: disable=import-outside-toplevel
     from app.errors import errors_bp
-
     app.register_blueprint(errors_bp)
 
-    # pylint: disable=import-outside-toplevel
     from app.auth import auth_bp
-
     app.register_blueprint(auth_bp, url_prefix="/auth")
 
-    # pylint: disable=import-outside-toplevel
     from app.main import main_bp
-
     app.register_blueprint(main_bp)
 
-    # pylint: disable=no-member
     if not app.debug and not app.testing:
         if app.config["MAIL_SERVER"]:
             auth = None
@@ -199,10 +196,5 @@ def create_app(config_name) -> Flask:
 
     return app
 
-
-# Bottom import is a workaround to circular imports, a common problem with Flask applications.
-# The model module needs to import the app variable defined in this script, so putting one
-# of the reciprocal imports at the bottom avoids the error that results from the mutual
-# references between these two files.
-# pylint: disable=wrong-import-position
+# Bottom import is a workaround to circular imports
 from app import models  # noqa: E402, F401

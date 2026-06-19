@@ -1,5 +1,8 @@
 # flake8: noqa
 """ E2PN Models module."""
+from flask_sqlalchemy import SQLAlchemy
+
+db = SQLAlchemy()
 
 __all__ = [
     "Brand",

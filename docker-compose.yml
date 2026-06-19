@@ -9,8 +9,17 @@ services:
       POSTGRES_PASSWORD: admin
       POSTGRES_DB: e2pn
 
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U e2pn_user -d e2pn"]
+      interval: 5s
+      timeout: 0s
+      retries: 5
+
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # Tout fichier .sql dans ce dossier est exécuté automatiquement
+      # au 1er démarrage (quand pgdata est vide)
+      - ./init-db:/docker-entrypoint-initdb.d:ro
 
     ports:
       - "5433:5432"
@@ -19,11 +28,12 @@ services:
     build: .
     container_name: e2pn-web
     depends_on:
-      - db
+      db:
+        condition: service_healthy
 
     environment:
+      FLASK_DEBUG: 1
       DATABASE_URL: postgresql://e2pn_user:admin@db:5432/e2pn
-     
 
     ports:
       - "5000:5000"

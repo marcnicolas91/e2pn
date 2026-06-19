@@ -6,7 +6,7 @@ from app import db
 class Formation(db.Model):
     """Define a Formation."""
 
-    __tablename__ = "Formation"
+    __tablename__ = "formation"
 
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(50), nullable=False, default="")

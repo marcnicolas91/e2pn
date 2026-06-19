@@ -13,10 +13,10 @@ class Type(db.Model):
     and Type.
     """
 
-    __tablename__ = "Type"
+    __tablename__ = "type"
 
     id_type = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(20), nullable=False, default="")
+    name = db.Column(db.String(30), nullable=False, default="")
     subtype_of = db.Column(db.Integer)
     ref_prefix = db.Column(db.String(12), nullable=True)
 
@@ -30,7 +30,7 @@ class TypeLOV(db.Model):
     """Define Type LOV (List Of Values) model to get specification from
     the SQL view Type_lov as defined in 'type_lov.sql' script."""
 
-    __tablename__ = "Type_lov"
+    __tablename__ = "type_lov"
 
     id_type = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(20))
@@ -45,7 +45,7 @@ class TypeLOV(db.Model):
 class TypeView(db.Model):
     """Define TypeView model to get specification from the sql view TypeView."""
 
-    __tablename__ = "Type_view"
+    __tablename__ = "type_view"
 
     id_type = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String(20))

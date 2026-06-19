@@ -31,7 +31,7 @@ class Material(db.Model):
       + Material <- 1 --- 1..* - Stored - 1..* --- 1 -> Place
     """
 
-    __tablename__ = "Material"
+    __tablename__ = "material"
 
     id = db.Column(db.Integer, primary_key=True)
     reference = db.Column(db.String(15), unique=True)

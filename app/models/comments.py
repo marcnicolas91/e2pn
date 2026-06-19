@@ -14,11 +14,11 @@ class Comment(db.Model):
     and Comment.
     """
 
-    __tablename__ = "Comment"
+    __tablename__ = "comment"
 
     id = db.Column(db.Integer, primary_key=True)
     id_material = db.Column(
-        db.Integer, db.ForeignKey("Material.id", ondelete="CASCADE", onupdate="CASCADE")
+        db.Integer, db.ForeignKey("material.id", ondelete="CASCADE", onupdate="CASCADE")
     )
 
     comment_txt = db.Column(db.Text, nullable=False)
