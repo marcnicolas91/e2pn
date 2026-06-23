@@ -176,7 +176,7 @@ INSERT INTO Type VALUES(104,'TEST RAJOUT',2,NULL);
 
 -- Place
 CREATE TABLE IF NOT EXISTS Place (
-	id	INTEGER NOT NULL,
+	id	SERIAL NOT NULL,
 	building	TEXT DEFAULT 'Bat.100',
 	room	TEXT DEFAULT 'réserve', id_reservation INTEGER,
 	PRIMARY KEY(id)
@@ -191,7 +191,7 @@ INSERT INTO Place VALUES(7,'Bat.100','M929',NULL);
 
 -- user
 CREATE TABLE IF NOT EXISTS "user" (
-	id	INTEGER NOT NULL,
+	id	SERIAL NOT NULL,
 	username	VARCHAR(64),
 	email	VARCHAR(120),
 	role_id	INT,
@@ -236,7 +236,7 @@ INSERT INTO roles_users VALUES(15,14,2);
 
 -- Formation
 CREATE TABLE IF NOT EXISTS Formation (
-	id	INTEGER NOT NULL,
+	id	SERIAL NOT NULL,
 	name	TEXT NOT NULL,
 	responsable	TEXT NOT NULL,
 	status	TEXT,
@@ -255,7 +255,7 @@ INSERT INTO Formation VALUES(9,'Autres','Iolanda Matea','','testes/stages','#15c
 
 -- Material
 CREATE TABLE IF NOT EXISTS Material (
-	id	INTEGER NOT NULL,
+	id	SERIAL NOT NULL,
 	reference	TEXT,
 	type	INT NOT NULL DEFAULT 1,
 	status	VARCHAR(45) NOT NULL DEFAULT 'inconnu',
@@ -900,7 +900,7 @@ CREATE TABLE IF NOT EXISTS Repair (
 
 -- Comment
 CREATE TABLE IF NOT EXISTS Comment (
-	id	INTEGER NOT NULL,
+	id	SERIAL NOT NULL,
 	id_material	INT NOT NULL,
 	comment_txt	TEXT NOT NULL,
 	ens_name	TEXT,
@@ -1258,7 +1258,7 @@ INSERT INTO Reservation VALUES(490,'2026-05-18','2026-05-18',1,'Iolanda M. (for 
 CREATE TABLE IF NOT EXISTS PlacesReservations (
 	place_id	INTEGER,
 	reservation_id	INTEGER,
-	id	INTEGER,
+	id	SERIAL,
 	PRIMARY KEY(id),
 	CONSTRAINT fk_place_reservations FOREIGN KEY(place_id) REFERENCES place(id),
 	CONSTRAINT fk_reservation_places FOREIGN KEY(reservation_id) REFERENCES reservation(id)
@@ -2157,5 +2157,11 @@ SELECT setval(pg_get_serial_sequence('owner', 'id_owner'), MAX(id_owner)) FROM o
 SELECT setval(pg_get_serial_sequence('roles_users', 'id'), MAX(id)) FROM roles_users;
 SELECT setval(pg_get_serial_sequence('brand', 'id_brand'), MAX(id_brand)) FROM brand;
 SELECT setval(pg_get_serial_sequence('reservation', 'id'), MAX(id)) FROM reservation;
+SELECT setval(pg_get_serial_sequence('material', 'id'), MAX(id)) FROM material;
+SELECT setval(pg_get_serial_sequence('place', 'id'), MAX(id)) FROM place;
+SELECT setval(pg_get_serial_sequence('"user"', 'id'), MAX(id)) FROM "user";
+SELECT setval(pg_get_serial_sequence('formation', 'id'), MAX(id)) FROM formation;
+SELECT setval(pg_get_serial_sequence('comment', 'id'), MAX(id)) FROM comment;
+SELECT setval(pg_get_serial_sequence('placesreservations', 'id'), MAX(id)) FROM placesreservations;
 
 COMMIT;

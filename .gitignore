@@ -9,7 +9,7 @@ site
 db/e2pn.db
 
 # QRCode assets
-app/assets/qrcode
+app/assets/qrcode/*
 
 # MySQLWorkbench stuff
 *.mwb*
