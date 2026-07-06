@@ -1,9 +1,13 @@
-# E2PN git ignore
-venv/*
-venv/lib/python3.10/site-packages/_distutils_hack/__pycache__/__init__.cpython-310.pyc
+# Python / virtual environment
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.Python
 
 # Documentation site
-site
+site/
 
 # Database file
 db/e2pn.db
@@ -11,5 +15,5 @@ db/e2pn.db
 # QRCode assets
 app/assets/qrcode/*
 
-# MySQLWorkbench stuff
+# MySQLWorkbench
 *.mwb*
