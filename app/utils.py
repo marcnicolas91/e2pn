@@ -169,8 +169,8 @@ def create_calendar():
                 }
             )
     df = pd.DataFrame(d)
-    date_start = datetime.date(year=2024, month=9, day=1)
-    date_end = datetime.date(year=2025, month=6, day=1)
+    date_start = datetime.date(year=2025, month=9, day=1)
+    date_end = datetime.date(year=2026, month=6, day=1)
     fig = px.timeline(
         df,
         range_x=[date_start, date_end],

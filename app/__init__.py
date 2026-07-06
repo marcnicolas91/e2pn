@@ -13,7 +13,8 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_admin import Admin
 from flask_admin.menu import MenuLink
 from flask_wtf.csrf import CSRFProtect
-from flask_migrate import Migrate  # <-- Déplacé ici
+from flask_migrate import Migrate
+#from flask_admin.theme import Bootstrap4Theme
 
 from config import config
 
@@ -26,17 +27,18 @@ bootstrap = Bootstrap()  # pylint: disable=invalid-name
 mail = Mail()  # pylint: disable=invalid-name
 
 admin = Admin()
-admin.base_template = "e2pn_layout.html"
-admin.template_mode = "bootstrap3"
 
 def create_app(config_name) -> Flask:
     """Create an application instance to run.
 
     :return: a Flask object
     """
+    current_dir = os.path.dirname(__file__)
+
     app = Flask(
         __name__,
         instance_relative_config=False,
+        template_folder=os.path.join(current_dir, "templates"),
         static_folder=os.path.abspath(os.path.dirname(__file__)) + "/assets/",
         static_url_path="/static",
     )
@@ -63,7 +65,7 @@ def create_app(config_name) -> Flask:
     mail.init_app(app)
 
     # Initialise Flask-Migrate APRES db.init_app
-    migrate = Migrate(app, db)  # <-- Initialisation ici
+    migrate = Migrate(app, db)
 
     csrf = CSRFProtect()
     csrf.init_app(app)
@@ -102,9 +104,13 @@ def create_app(config_name) -> Flask:
         ReservationView,
         FormationView,
     )
-
+    
+    admin.init_app(
+        app,
+        index_view=MaterialsAdminIndexView(name="Accueil"),
+        url="/"
+    )
     admin.name = "E2PN - " + app.config["VERSION"]
-    admin.init_app(app, index_view=MaterialsAdminIndexView(name="Accueil"), url="/")
 
     # Add administrative views to Flask-Admin
     admin.add_view(MaterialView(Material, db.session, name="Matériel"))
