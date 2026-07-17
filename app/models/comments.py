@@ -2,7 +2,7 @@
 
 from app import db
 
-status_Comment_Enum = db.Enum("en attente", "validé", "archivé")
+status_Comment_Enum = db.Enum("en attente", "validé", "archivé", name="comment_status")
 
 
 # pylint: disable=too-few-public-methods

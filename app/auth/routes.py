@@ -5,7 +5,7 @@ from datetime import datetime
 
 from flask import flash, redirect, url_for, request
 from flask_login import current_user, login_user, logout_user
-from werkzeug.urls import url_parse
+from urllib.parse import urlparse
 
 from app import db
 from app.auth import auth_bp
@@ -34,7 +34,7 @@ def login():
             return redirect(url_for("auth.login"))
         login_user(user, remember=form.remember_me.data)
         next_page = request.args.get("next")
-        if not next_page or url_parse(next_page).netloc != "":
+        if not next_page or urlparse(next_page).netloc != "":
             next_page = url_for("main.index")
         return redirect(next_page)
     return redirect(url_for("security.login", next=request.url))

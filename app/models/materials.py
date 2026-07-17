@@ -39,6 +39,7 @@ class Material(db.Model):
         db.Integer, db.ForeignKey(TypeLOV.id_type), nullable=False, default=1
     )
     types = db.relationship(TypeLOV)
+    test = db.Column(db.String(15), nullable=False, default="blabla")
     model = db.Column(db.String(15))
     status = db.Column(status_Enum, nullable=False, default="inconnu")
 
