@@ -15,14 +15,12 @@ from flask_admin import Admin
 from flask_admin.menu import MenuLink
 from flask_wtf.csrf import CSRFProtect
 from flask_migrate import Migrate
-from flask_alembic import Alembic
 #from flask_admin.theme import Bootstrap4Theme
 
 from config import config
 
 # Globally accessible libraries
 db = SQLAlchemy()  # pylint: disable=invalid-name
-alembic = Alembic()
 login = LoginManager()  # pylint: disable=invalid-name
 login.login_view = "auth.login"
 
@@ -63,7 +61,6 @@ def create_app(config_name) -> Flask:
 
     # Initialize Plugins
     db.init_app(app)
-    alembic.init_app(app)
     login.init_app(app)
     bootstrap.init_app(app)
     mail.init_app(app)
