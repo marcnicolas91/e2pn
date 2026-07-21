@@ -19,7 +19,7 @@ services:
       - pgdata:/var/lib/postgresql/data
       # Tout fichier .sql dans ce dossier est exécuté automatiquement
       # au 1er démarrage (quand pgdata est vide)
-      - ./init-db:/docker-entrypoint-initdb.d:ro
+      # - ./init-db:/docker-entrypoint-initdb.d:ro
 
     ports:
       - "5433:5432"
