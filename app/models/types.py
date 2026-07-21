@@ -40,17 +40,3 @@ class TypeLOV(db.Model):
 
     def __str__(self):
         return f"{self.specification}"
-
-
-class TypeView(db.Model):
-    """Define TypeView model to get specification from the sql view TypeView."""
-
-    __tablename__ = "type_view"
-
-    id_type = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String(20))
-    subtype_of = db.Column(db.Integer)
-    specification = db.Column(db.String, name="specification")
-
-    def __str__(self):
-        return f"{self.specification}"
