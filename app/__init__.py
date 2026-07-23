@@ -5,7 +5,6 @@ import logging
 import os
 from logging.handlers import SMTPHandler, RotatingFileHandler
 
-
 from flask import Flask
 from flask_bootstrap import Bootstrap
 from flask_login import LoginManager
@@ -15,7 +14,6 @@ from flask_admin import Admin
 from flask_admin.menu import MenuLink
 from flask_wtf.csrf import CSRFProtect
 from flask_migrate import Migrate
-#from flask_admin.theme import Bootstrap4Theme
 
 from config import config
 
@@ -26,8 +24,6 @@ login.login_view = "auth.login"
 
 bootstrap = Bootstrap()  # pylint: disable=invalid-name
 mail = Mail()  # pylint: disable=invalid-name
-
-admin = Admin()
 
 def create_app(config_name) -> Flask:
     """Create an application instance to run.
@@ -71,14 +67,7 @@ def create_app(config_name) -> Flask:
     csrf = CSRFProtect()
     csrf.init_app(app)
 
-    # Initialise Flask-Security-Too
-    from flask_security import Security
-    from flask_security.datastore import SQLAlchemyUserDatastore
-    from app.models import User, Role  # Remplace par tes modèles
-    user_datastore = SQLAlchemyUserDatastore(db, User, Role)
-    security = Security(app, user_datastore)
-
-    # Customized admin views
+    # Importe les modèles AVANT de les utiliser dans Flask-Admin ou Flask-Security
     from app.models import (
         Brand,
         Comment,
@@ -90,12 +79,15 @@ def create_app(config_name) -> Flask:
         User,
         Reservation,
         Formation,
+        Role,
     )
+
+    # Importe les vues Flask-Admin AVANT de les utiliser
     from app.views import (
         BrandView,
         CommentsView,
         DetailsCommentView,
-        MaterialsAdminIndexView,
+        MaterialsAdminIndexView,  # Importé ici
         MaterialView,
         OwnerView,
         PlaceView,
@@ -105,57 +97,65 @@ def create_app(config_name) -> Flask:
         ReservationView,
         FormationView,
     )
-    
-    admin.init_app(
-        app,
-        index_view=MaterialsAdminIndexView(name="Accueil"),
-        url="/"
-    )
-    admin.name = "E2PN - " + app.config["VERSION"]
 
-    # Add administrative views to Flask-Admin
-    admin.add_view(MaterialView(Material, db.session, name="Matériel"))
-    admin.add_view(DetailsCommentView(Comment, db.session, name="Commentaires"))
-    admin.add_view(ReservationView(Reservation, db.session, name="Réservations"))
-    admin.add_view(
-        FormationView(Formation, db.session, name="Formation", category="Autres")
-    )
-    admin.add_view(PlaceView(Place, db.session, name="Lieux", category="Autres"))
-    admin.add_view(BrandView(Brand, db.session, name="Marque", category="Autres"))
-    admin.add_view(OwnerView(Owner, db.session, name="Propriétaire", category="Autres"))
-    admin.add_view(TypeLOVView(TypeLOV, db.session, name="Type", category="Autres"))
-    admin.add_view(
-        TypeModelView(Type, db.session, name="Type Original", category="Autres")
-    )
-    admin.add_view(UserAdmin(User, db.session, name="Utilisateurs", category="Autres"))
+    # Initialise Flask-Security-Too
+    from flask_security import Security
+    from flask_security.datastore import SQLAlchemyUserDatastore
+    user_datastore = SQLAlchemyUserDatastore(db, User, Role)
+    security = Security(app, user_datastore)
 
-    admin.add_view(CommentsView("CommentsView", url="/get_new_comments"))
+    # Initialise Flask-Admin avec une NOUVELLE instance pour chaque application
+    if not hasattr(app, 'admin_initialized'):
+        admin = Admin()  # Crée une nouvelle instance Admin pour cette application
+        admin.init_app(
+            app,
+            index_view=MaterialsAdminIndexView(name="Accueil"),  # Maintenant importé !
+            url="/"
+        )
+        admin.name = "E2PN - " + app.config["VERSION"]
 
-    # Add administrative links Menus to Flask-Admin
-    admin.add_link(
-        MenuLink(
-            name="Plateforme E2PN",
-            url="https://www.ijclab.in2p3.fr/enseignement/plateforme-e2pn/",
-            category="Liens",
-            target="_blank",
+        # Ajoute les vues Flask-Admin avec des endpoints uniques
+        admin.add_view(MaterialView(Material, db, name="Matériel", endpoint="material"))
+        admin.add_view(DetailsCommentView(Comment, db, name="Commentaires", endpoint="comments"))
+        admin.add_view(ReservationView(Reservation, db, name="Réservations", endpoint="reservations"))
+        admin.add_view(FormationView(Formation, db, name="Formation", category="Autres", endpoint="formation"))
+        admin.add_view(PlaceView(Place, db, name="Lieux", category="Autres", endpoint="places"))
+        admin.add_view(BrandView(Brand, db, name="Marque", category="Autres", endpoint="brands"))
+        admin.add_view(OwnerView(Owner, db, name="Propriétaire", category="Autres", endpoint="owners"))
+        admin.add_view(TypeLOVView(TypeLOV, db, name="Type", category="Autres", endpoint="types"))
+        admin.add_view(TypeModelView(Type, db, name="Type Original", category="Autres", endpoint="type_model"))
+        admin.add_view(UserAdmin(User, db, name="Utilisateurs", category="Autres", endpoint="users"))
+
+        admin.add_view(CommentsView("CommentsView", url="/get_new_comments"))
+
+        # Ajoute les liens du menu
+        admin.add_link(
+            MenuLink(
+                name="Plateforme E2PN",
+                url="https://www.ijclab.in2p3.fr/enseignement/plateforme-e2pn/",
+                category="Liens",
+                target="_blank",
+            )
         )
-    )
-    admin.add_link(
-        MenuLink(
-            name="Documentation",
-            url="https://web-ijclab.pages.in2p3.fr/e2pn",
-            category="Liens",
-            target="_blank",
+        admin.add_link(
+            MenuLink(
+                name="Documentation",
+                url="https://web-ijclab.pages.in2p3.fr/e2pn",
+                category="Liens",
+                target="_blank",
+            )
         )
-    )
-    admin.add_link(
-        MenuLink(
-            name="Box.in2p3.fr",
-            url="https://box.in2p3.fr/s/GJtCABMGmzpK95o",
-            category="Liens",
-            target="_blank",
+        admin.add_link(
+            MenuLink(
+                name="Box.in2p3.fr",
+                url="https://box.in2p3.fr/s/GJtCABMGmzpK95o",
+                category="Liens",
+                target="_blank",
+            )
         )
-    )
+
+        # Marque l'application comme initialisée
+        app.admin_initialized = True
 
     # Register Blueprints
     from app.errors import errors_bp
@@ -202,6 +202,3 @@ def create_app(config_name) -> Flask:
         app.logger.info("E2PN Materials startup")
 
     return app
-
-# Bottom import is a workaround to circular imports
-from app import models  # noqa: E402, F401

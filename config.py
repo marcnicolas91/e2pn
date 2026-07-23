@@ -77,8 +77,20 @@ class DevelopmentConfig(Config):
     ) or "sqlite:///" + os.path.join(basedir, "db/e2pn.db")
 
 
+# Ajoute cette classe à la fin de ton fichier config.py
+class TestingConfig(Config):
+    """Testing config vars."""
+    TESTING = True
+    DEBUG = False  # Désactive le mode debug pour les tests
+    SQLALCHEMY_DATABASE_URI = 'sqlite:///:memory:'  # Base éphémère
+    WTF_CSRF_ENABLED = False  # Désactive CSRF pour les tests
+    SECURITY_PASSWORD_SALT = 'test-salt'  # Nécessaire pour Flask-Security
+    SECURITY_PASSWORD_HASH = 'plaintext'  # Désactive le hachage des mots de passe (UNIQUEMENT pour les tests !)
+
+# Mets à jour le dictionnaire config
 config = {
     "development": DevelopmentConfig,
     "production": ProductionConfig,
+    "testing": TestingConfig,  # Ajoute la configuration de test
     "default": DevelopmentConfig,
 }
