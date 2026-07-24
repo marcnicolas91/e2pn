@@ -106,25 +106,28 @@ def create_app(config_name) -> Flask:
 
     # Initialise Flask-Admin avec une NOUVELLE instance pour chaque application
     if not hasattr(app, 'admin_initialized'):
-        admin = Admin()  # Crée une nouvelle instance Admin pour cette application
+        admin = Admin(
+            name="E2PN",
+            template_mode="bootstrap4"
+    )  # Crée une nouvelle instance Admin pour cette application
         admin.init_app(
             app,
             index_view=MaterialsAdminIndexView(name="Accueil"),  # Maintenant importé !
-            url="/"
+            url="/",
         )
         admin.name = "E2PN - " + app.config["VERSION"]
 
         # Ajoute les vues Flask-Admin avec des endpoints uniques
-        admin.add_view(MaterialView(Material, db, name="Matériel", endpoint="material"))
-        admin.add_view(DetailsCommentView(Comment, db, name="Commentaires", endpoint="comments"))
-        admin.add_view(ReservationView(Reservation, db, name="Réservations", endpoint="reservations"))
-        admin.add_view(FormationView(Formation, db, name="Formation", category="Autres", endpoint="formation"))
-        admin.add_view(PlaceView(Place, db, name="Lieux", category="Autres", endpoint="places"))
-        admin.add_view(BrandView(Brand, db, name="Marque", category="Autres", endpoint="brands"))
-        admin.add_view(OwnerView(Owner, db, name="Propriétaire", category="Autres", endpoint="owners"))
-        admin.add_view(TypeLOVView(TypeLOV, db, name="Type", category="Autres", endpoint="types"))
-        admin.add_view(TypeModelView(Type, db, name="Type Original", category="Autres", endpoint="type_model"))
-        admin.add_view(UserAdmin(User, db, name="Utilisateurs", category="Autres", endpoint="users"))
+        admin.add_view(MaterialView(Material, db.session, name="Matériel", endpoint="material"))
+        admin.add_view(DetailsCommentView(Comment, db.session, name="Commentaires", endpoint="comments"))
+        admin.add_view(ReservationView(Reservation, db.session, name="Réservations", endpoint="reservations"))
+        admin.add_view(FormationView(Formation, db.session, name="Formation", category="Autres", endpoint="formation"))
+        admin.add_view(PlaceView(Place, db.session, name="Lieux", category="Autres", endpoint="places"))
+        admin.add_view(BrandView(Brand, db.session, name="Marque", category="Autres", endpoint="brands"))
+        admin.add_view(OwnerView(Owner, db.session, name="Propriétaire", category="Autres", endpoint="owners"))
+        admin.add_view(TypeLOVView(TypeLOV, db.session, name="Type", category="Autres", endpoint="types"))
+        admin.add_view(TypeModelView(Type, db.session, name="Type Original", category="Autres", endpoint="type_model"))
+        admin.add_view(UserAdmin(User, db.session, name="Utilisateurs", category="Autres", endpoint="users"))
 
         admin.add_view(CommentsView("CommentsView", url="/get_new_comments"))
 

@@ -171,8 +171,8 @@ WITH RECURSIVE h AS (
 -- varchar(30) in the current models; a few real type names exceed 20 chars.
 SELECT id_type, left(name, 20), subtype_of, prefix, trim(specification) FROM h;
 
-INSERT INTO type_view (id_type, name, subtype_of, specification)
-SELECT id_type, name, subtype_of, specification FROM type_lov;
+-- INSERT INTO type_view (id_type, name, subtype_of, specification)
+-- SELECT id_type, name, subtype_of, specification FROM type_lov;
 
 -- place (7 rows)
 INSERT INTO "place" (id, building, room) VALUES (1, 'Bat.100', 'réserve');
@@ -1887,6 +1887,6 @@ SELECT setval(pg_get_serial_sequence('comment', 'id'), COALESCE((SELECT MAX(id) 
 SELECT setval(pg_get_serial_sequence('reservation', 'id'), COALESCE((SELECT MAX(id) FROM "reservation"), 1), (SELECT MAX(id) FROM "reservation") IS NOT NULL);
 SELECT setval(pg_get_serial_sequence('placesreservations', 'id'), COALESCE((SELECT MAX(id) FROM "placesreservations"), 1), (SELECT MAX(id) FROM "placesreservations") IS NOT NULL);
 SELECT setval(pg_get_serial_sequence('type_lov', 'id_type'), COALESCE((SELECT MAX(id_type) FROM "type_lov"), 1), (SELECT MAX(id_type) FROM "type_lov") IS NOT NULL);
-SELECT setval(pg_get_serial_sequence('type_view', 'id_type'), COALESCE((SELECT MAX(id_type) FROM "type_view"), 1), (SELECT MAX(id_type) FROM "type_view") IS NOT NULL);
+--SELECT setval(pg_get_serial_sequence('type_view', 'id_type'), COALESCE((SELECT MAX(id_type) FROM "type_view"), 1), (SELECT MAX(id_type) FROM "type_view") IS NOT NULL);
 
 COMMIT;
