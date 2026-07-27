@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """ E2PN Material views."""
-
+from flask_admin.form import FileUploadField
 import os
 
 from flask import current_app, redirect, request, send_file, url_for
@@ -37,6 +37,9 @@ views_dir = os.path.dirname(__file__)
 base_dir = os.path.abspath(os.path.dirname(views_dir))
 assets_dirpath = os.path.join(base_dir, "assets/")
 
+images_dirpath = os.path.join(assets_dirpath, "image/materials/")################
+if not os.path.exists(images_dirpath):
+    os.makedirs(images_dirpath)
 
 # pylint: disable=missing-class-docstring
 class FilterStatusNotDefaillant(BaseSQLAFilter):
@@ -83,6 +86,7 @@ class MaterialView(ModelView):
         "serial_id",
         "comments",
         "qrcode_path",
+        "image",
     ]
     column_sortable_list = [
         ("types", "types.specification"),
@@ -125,10 +129,19 @@ class MaterialView(ModelView):
         "serial_id",
         "comments",
         "qrcode_path",
+        "image",
     )
     form_excluded_columns = ("added_on",)
 
     form_args = {"status": {"validators": [validators.DataRequired()]}}
+
+    form_extra_fields = {
+      "image": FileUploadField(
+        "Image",
+        base_path=images_dirpath,
+        relative_path="image/materials/",
+       )
+    }
 
     form_ajax_refs = {
         "brand": {"fields": (Brand.name,)},
@@ -172,6 +185,19 @@ class MaterialView(ModelView):
             f'<a href="{file_url}" target="_blank"><p>&#10004 </p<a>'
         )
 
+    def _image_thumbnail(self, context, model, name):
+      if not model.image:
+        return markupsafe.Markup("<p>∅</p>")
+
+      file_url = url_for(
+        "static",
+        filename=model.image
+      )
+
+      return markupsafe.Markup(
+        f'<img src="{file_url}" width="100">'
+      )
+
     def _html_link_reference(self, context, model, name):
         material_url = f"{request.host_url}material/details/?id={model.id}"
         if material_url:
@@ -185,6 +211,7 @@ class MaterialView(ModelView):
 
     column_formatters = {
         "qrcode_path": _list_thumbnail,
+        "image": _image_thumbnail,
         "reference": _html_link_reference,
         "comments": _show_last_comment,
     }
@@ -331,3 +358,4 @@ class MaterialView(ModelView):
             if _material.reference is None:
                 _material.reference = app.utils.build_reference(_material.types)
             db.session.commit()
+

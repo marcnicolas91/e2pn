@@ -90,7 +90,13 @@ function searchKeyPress(e)
         >
 	de l'université Paris-Saclay à l'<a href="https://www.ijclab.in2p3.fr/" target="_blank">IJCLab</a>
       </p>
-      <p class="planning">Vous êtes connectés en tant que {{ current_user.roles[0].name }}.</p>
+      <p class="planning"> Vous êtes connectés en tant que
+             {% if current_user.roles %}
+                {{ current_user.roles[0].name }}.
+             {% else %}
+               utilisateur.
+            {% endif %} 
+      </p>
       <div>
         <ul class="liste">
           <li>
@@ -104,7 +110,7 @@ function searchKeyPress(e)
                   placeholder="référence"
                   onkeypress="return searchKeyPress(event);"
                 />
-                <input type="hidden" id="user_id" value="{{ current_user.roles[0].name }}">
+                <input type="hidden" id="user_id" value="{% if current_user.roles %}{{ current_user.roles[0].name }}{% endif %}">
                 <input type="hidden" id="btnSearch" onclick="search_multi_reference()" value="Rechercher"/>
               </div>
             </form>

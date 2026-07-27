@@ -82,6 +82,13 @@ def create_app(config_name) -> Flask:
         Role,
     )
 
+    @app.context_processor
+    def inject_functions():
+        def get_formation():
+            return Formation.query.all()
+
+        return dict(get_formation=get_formation)
+    
     # Importe les vues Flask-Admin AVANT de les utiliser
     from app.views import (
         BrandView,
@@ -107,8 +114,8 @@ def create_app(config_name) -> Flask:
     # Initialise Flask-Admin avec une NOUVELLE instance pour chaque application
     if not hasattr(app, 'admin_initialized'):
         admin = Admin(
-            name="E2PN",
-            template_mode="bootstrap4"
+            # name="E2PN",
+            # template_mode="bootstrap4"
     )  # Crée une nouvelle instance Admin pour cette application
         admin.init_app(
             app,

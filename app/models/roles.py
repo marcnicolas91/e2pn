@@ -1,5 +1,3 @@
-"""Brand Database Model."""
-
 from flask_security.models import fsqla
 
 from app import db
