@@ -66,7 +66,8 @@ class Material(db.Model):
 
     qrcode_path = db.Column(db.String(250), unique=True)
 
-    image = db.Column(db.String(255), nullable=True)######################
+    characteristics  = db.Column(db.Text, nullable=True)
+    image = db.Column(db.String(255), nullable=True)
 
     comments = db.relationship(Comment, backref="material")
     comment = db.Column(db.String(100), nullable=True)

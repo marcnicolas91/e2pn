@@ -26,6 +26,7 @@ from app.models import (
 
 import app.utils
 
+
 # TODO: À définir dans `config/Config()` en récupérant le contexte de l'application
 # cf #70 (https://gitlab.in2p3.fr/Web-IJCLab/e2pn/-/issues/70)
 ITEMS_PER_PAGE = 1000
@@ -37,7 +38,7 @@ views_dir = os.path.dirname(__file__)
 base_dir = os.path.abspath(os.path.dirname(views_dir))
 assets_dirpath = os.path.join(base_dir, "assets/")
 
-images_dirpath = os.path.join(assets_dirpath, "image/materials/")################
+images_dirpath = os.path.join(assets_dirpath, "image/materials/")
 if not os.path.exists(images_dirpath):
     os.makedirs(images_dirpath)
 
@@ -87,6 +88,7 @@ class MaterialView(ModelView):
         "comments",
         "qrcode_path",
         "image",
+        "characteristics",
     ]
     column_sortable_list = [
         ("types", "types.specification"),
@@ -113,6 +115,7 @@ class MaterialView(ModelView):
         "serial_id": "Numéro de série",
         "comments": "Commentaires",
         "qrcode_path": "QRCode",
+        "characteristics": "Caractéristiques",
     }
 
     column_hide_backrefs = False
@@ -130,17 +133,19 @@ class MaterialView(ModelView):
         "comments",
         "qrcode_path",
         "image",
+        "characteristics"
     )
     form_excluded_columns = ("added_on",)
 
     form_args = {"status": {"validators": [validators.DataRequired()]}}
 
     form_extra_fields = {
-      "image": FileUploadField(
+        "image": FileUploadField(
         "Image",
         base_path=images_dirpath,
-        relative_path="image/materials/",
-       )
+        relative_path="",
+        allow_overwrite=True,
+        )
     }
 
     form_ajax_refs = {
@@ -347,6 +352,15 @@ class MaterialView(ModelView):
             db.session.commit()
 
     # pylint:disable=no-member
+    def on_model_change(self, form, model, is_created):
+     if hasattr(form.image.data, "filename") and form.image.data.filename:
+        file = form.image.data
+        print(file.filename)
+        model.image = f"image/materials/{file.filename}"
+
+     return super().on_model_change(form, model, is_created)
+
+
     def after_model_change(self, form, model, is_created):
         if is_created:
             _id = db.session.query(Material.id).order_by(Material.id.desc()).first()
